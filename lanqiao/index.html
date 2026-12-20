@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>蓝桥杯复习 · C/C++ 大学 A 组</title>
-<meta name="description" content="蓝桥杯 C/C++ 大学 A 组复习站：章节学习、177 道在线判题（177 道详细讲解，1014 个测试点）、模拟考试（40 道填空题池、防重复组卷）、55 张模板闪卡、13 个算法动画。">
+<meta name="description" content="蓝桥杯 C/C++ 大学 A 组复习站：章节学习、189 道在线判题（189 道详细讲解，1086 个测试点）、模拟考试（40 道填空题池、防重复组卷）、55 张模板闪卡、13 个算法动画。">
 <link rel="preload" href="data.js" as="script">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -1277,7 +1277,7 @@ customLists=customLists.filter(l=>l&&typeof l.name==='string'&&Array.isArray(l.i
  {id:'problems',name:'题库与在线判题',desc:'题目列表、分栏编辑器、Judge0 逐测试点判题',core:true,menu:{label:'题库',hash:'#/problems'}},
  {id:'learn',name:'章节学习',desc:'复习手册章节与打卡',core:true,menu:{label:'学习',hash:'#/learn'}},
  {id:'status',name:'记录 / 成就 / 进度码',desc:'提交记录、成就、复盘清单、LQPROG1 导出导入',core:true,menu:{label:'记录',hash:'#/status'}},
- {id:'paths',name:'学习路径 / 掌握度',desc:'四条题单路线（177 题全覆盖）、专题掌握度看板、下一题推荐',menu:{label:'路径',hash:'#/paths'},route:'paths'},
+ {id:'paths',name:'学习路径 / 掌握度',desc:'四条题单路线（189 题全覆盖，含真题变式题组）、专题掌握度看板、下一题推荐',menu:{label:'路径',hash:'#/paths'},route:'paths'},
  {id:'cards',name:'模板闪卡',desc:'算法模板翻卡记忆',menu:{label:'闪卡',hash:'#/cards'},route:'cards'},
  {id:'anim',name:'算法动画',desc:'排序/搜索/DP 等算法可视化',menu:{label:'动画',hash:'#/anim'},route:'anim'},
  {id:'exam',name:'模拟省赛',desc:'全真/弱项/随机组卷，题池防重复抽题，赛后报告与历史对比',menu:{label:'模拟考',hash:'#/exam'},route:'exam'},
@@ -3083,13 +3083,14 @@ const PATHS=[
    {t:'阶段 3 · DP 进阶',goal:'分组/多重背包、区间/树形/数位 DP',ids:['edit-distance','group-knapsack','multiple-knapsack','stone-merge','tree-independent-set','digit-sum-count','bracket-sequences-count']},
    {t:'阶段 4 · 数学进阶',goal:'矩阵快速幂、Catalan、期望、高精度',ids:['matrix-fib','catalan-number','geometric-series-mod','expected-steps','big-add','big-mul-small']}
   ]},
- {id:'extra',icon:'🧩',title:'扩容专题线（全覆盖补缺）',desc:'前三条路线未收录的 94 题全在这里，按难度与专题分五阶段；走完四条路线即覆盖全部 177 题。适合主线走完后清题库、查漏补缺。',
+ {id:'extra',icon:'🧩',title:'扩容专题线（全覆盖补缺）',desc:'前三条路线未收录的 106 题全在这里，按难度与专题分六阶段（末阶段为真题考点变式题组）；走完四条路线即覆盖全部 189 题。适合主线走完后清题库、查漏补缺。',
   stages:[
    {t:'阶段 1 · 简单热身补缺',goal:'堆、哈希、数论入门、博弈、差分与前缀和',ids:['merge-stones-cost','diff-pair-count','divisor-sum','palindromic-prime-count','fraction-add','derangement-count','take-stones-game','nim-game','leaf-count','stairs-123','multiples-or','dedup-runs','stack-ops','queue-wait','triple-sum-zero','set-ops','diff-range-add','prefix-2d-query','factorial-trailing-zeros','polygon-diagonals','power-last-k']},
    {t:'阶段 2 · 中等技巧与字符串',goal:'约瑟夫、二分、日期、KMP 周期、哈希与贪心',ids:['josephus','pair-sum-count','floor-sqrt','divisor-count','date-add','weekday','gas-station-circle','string-period','palindrome-substrings','prime-factorization','phi-sum','exgcd-solve','longest-pal-substring','distinct-substrings','lru-cache','topk-frequent','word-search','min-jumps','rescue-boats']},
    {t:'阶段 3 · 中等图论 DP 与新题',goal:'Bellman-Ford、BFS 计数、背包变体、二分答案、区间贪心',ids:['bellman-ford','bipartite-check','shortest-path-count','coin-ways','house-robber-circle','lps-length','weighted-interval-scheduling','matrix-chain','multi-source-bfs','floyd-warshall','z-algorithm-count','string-hash-queries','segmented-sieve','sparse-table-rmq','monotonic-queue-max','aggressive-cows','shortest-subarray-sum','diff-2d-range-add','interval-cover-min','date-diff-days','knapsack-exact-fill','longest-bitonic','longest-common-substring']},
    {t:'阶段 4 · 较难进阶专题',goal:'Tarjan、状压 DP、数位 DP、线段树、AC 自动机、带权并查集',ids:['scc-count','dag-longest-path','tsp-bitmask','mertens-sum','ac-automaton-count','segtree-lazy','lis-count','reroot-distance-sum','zero-one-bfs','lca-queries','bridge-count','crt-congruence','lucas-combination','median-stream','trie-xor-max','tree-path-max-sum','bipartite-matching','digit-dp-no-four','weighted-union-find']},
-   {t:'阶段 5 · 收尾补缺（第 5 轮新增）',goal:'堆贪心、二分答案、逆序对、离线并查集、主席树',ids:['meeting-rooms','split-array-minmax','subarray-sum-k','perfect-squares','inversion-count','trapping-rain-water','offline-edge-deletion','tree-centroid','gcd-pair-count','assignment-bitmask','min-representation','kth-smallest-range']}
+   {t:'阶段 5 · 收尾补缺（第 5 轮新增）',goal:'堆贪心、二分答案、逆序对、离线并查集、主席树',ids:['meeting-rooms','split-array-minmax','subarray-sum-k','perfect-squares','inversion-count','trapping-rain-water','offline-edge-deletion','tree-centroid','gcd-pair-count','assignment-bitmask','min-representation','kth-smallest-range']},
+   {t:'阶段 6 · 真题考点变式（第 6 轮新增）',goal:'按蓝桥云课/历年 A 组真题考点自拟变式：枚举、模拟、Flood Fill、DP 计数、位贡献、贪心翻转、分数背包、约束枚举',ids:['nth-prime-variant','ticket-gap-duplicate','flight-duration-variant','island-shrink-variant','score-reset-dp','square-diff-count','substring-head-tail','subarray-xor-sum','coin-flip-pair','melon-cut-variant','binary-board-count','tree-level-sum-variant']}
   ]}
 ];
 function pathProgress(path){
