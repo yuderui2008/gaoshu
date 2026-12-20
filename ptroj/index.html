@@ -1,0 +1,2184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PtrOJ · 指针特训营</title>
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --surface2:#f1f5f9; --text:#1e293b; --text2:#64748b;
+  --border:#e2e8f0; --accent:#2f6fed; --accent2:#1d4ed8; --weak:#e9effd;
+  --ok:#16a34a; --okbg:#e8f7ee; --warn:#d97706; --bad:#dc2626; --badbg:#fdecec;
+  --purple:#7c3aed; --amber:#b45309;
+  --radius:12px; --mono:ui-monospace,'SF Mono','JetBrains Mono',Consolas,'Liberation Mono',monospace;
+}
+[data-theme="dark"]{
+  --bg:#0b1020; --surface:#131a2e; --surface2:#0f1628; --text:#e2e8f0; --text2:#8ea0bf;
+  --border:#253049; --accent:#5b8cff; --accent2:#7ea2ff; --weak:#1a2440;
+  --ok:#34d399; --okbg:#0d2a1e; --warn:#fbbf24; --bad:#f87171; --badbg:#31121b; --purple:#c4b5fd; --amber:#fcd34d;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:15px/1.75 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif}
+a{color:var(--accent);text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+nav#topnav{position:sticky;top:0;z-index:50;background:var(--surface);
+  border-bottom:1px solid var(--border);box-shadow:0 1px 2px rgba(15,23,42,.05)}
+#topnav .wrap{display:flex;align-items:center;gap:2px;height:56px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;color:var(--text);margin-right:12px}
+.brand .logo{width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;font:700 15px var(--mono)}
+#topnav a.nlink{padding:6px 12px;border-radius:8px;color:var(--text2);font-size:14.5px}
+#topnav a.nlink:hover{color:var(--text);background:var(--surface2)}
+#topnav a.nlink.on{color:var(--accent);background:var(--weak);font-weight:600}
+.spacer{flex:1}
+.pill{font-size:12.5px;color:var(--accent);background:var(--weak);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.ghost-btn{background:transparent;border:1px solid var(--border);color:var(--text2);
+  border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:15px}
+.ghost-btn:hover{color:var(--text)}
+main{min-height:calc(100vh - 140px);padding:20px 0 40px}
+footer{border-top:1px solid var(--border);color:var(--text2);font-size:12.5px;padding:16px 0 26px}
+.hidden{display:none}
+.mono{font-family:var(--mono)}
+.dim{color:var(--text2)}
+.muted{color:var(--text2);font-size:13px}
+.flex-sp{flex:1}
+h1.pg-t{font-size:24px;margin:4px 0 14px}
+h2{font-size:16.5px;margin:20px 0 8px}
+h3{font-size:15px;margin:14px 0 6px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin:12px 0}
+.btn{border:none;border-radius:9px;cursor:pointer;font:600 14px/1 inherit;
+  padding:10px 16px;color:#fff;background:var(--accent);min-height:40px}
+.btn:hover{background:var(--accent2)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface2)}
+.btn-sm{padding:7px 12px;min-height:34px;font-size:13px;border-radius:8px}
+.btn-danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.bdg{display:inline-block;padding:1px 9px;border-radius:6px;font-size:12px;font-weight:600;color:#fff;vertical-align:2px}
+.tag{display:inline-block;border:1px solid var(--border);color:var(--text2);border-radius:6px;padding:0 8px;font-size:12px;margin-left:6px}
+.notice{border-left:3px solid var(--warn);background:var(--surface2);border-radius:0 10px 10px 0;
+  padding:8px 12px;font-size:13.5px;color:var(--text2);margin:12px 0}
+.tip{border-left:3px solid var(--accent);background:var(--surface2);border-radius:0 10px 10px 0;
+  padding:8px 12px;font-size:13.5px;color:var(--text2);margin:12px 0}
+.warnbox{border-left:3px solid var(--warn);background:var(--surface2);border-radius:0 10px 10px 0;
+  padding:8px 12px;font-size:13.5px;color:var(--text2);margin:12px 0}
+code{font:12.5px var(--mono);background:var(--surface2);border:1px solid var(--border);
+  border-radius:6px;padding:1px 5px;white-space:nowrap}
+pre.code{font:12.5px/1.65 var(--mono);background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:10px 12px;overflow-x:auto;margin:10px 0}
+pre.code .k{color:var(--accent);font-weight:600}
+pre.code .c{color:var(--text2)}
+pre.code .s{color:var(--warn)}
+pre.code .n{color:var(--ok)}
+pre.code .f{font-weight:600}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;color:var(--text2);font-weight:600;font-size:12.5px;
+  padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td{padding:10px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tr.rrow{cursor:pointer}
+.tbl tr.rrow:hover{background:var(--surface2)}
+.table-card{padding:6px 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-height:38px;padding:5px 14px;border-radius:19px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text2);font-size:13px;cursor:pointer}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chip.seen:not(.on){border-color:var(--ok);color:var(--text)}
+.hero{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:34px 30px 30px;position:relative;overflow:hidden;margin-top:6px}
+.hero .wm{position:absolute;right:14px;top:-34px;font:800 150px/1 var(--mono);color:var(--weak);
+  user-select:none;pointer-events:none}
+.hero h1{font-size:27px;margin:0 0 8px;position:relative}
+.hero p{color:var(--text2);margin:0 0 18px;position:relative;max-width:560px}
+.hero .btn{margin-right:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.stat b{display:block;font-size:24px;font-family:var(--mono)}
+.stat span{color:var(--text2);font-size:13px}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:760px){.cards3{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat b{font-size:19px}.hero{padding:24px 20px}.hero h1{font-size:22px}}
+.crumb{color:var(--text2);font-size:13px;margin:2px 0 8px}
+.p-head h1{font-size:21px;margin:0 0 8px;display:inline;margin-right:8px}
+.p-head{margin-bottom:12px}
+.pid{font-family:var(--mono);color:var(--accent)}
+.p-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media(min-width:980px){.p-grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.stmt h2{font-size:15.5px;color:var(--text2);border-bottom:1px solid var(--border);padding-bottom:6px}
+.smp{margin:10px 0}
+.smp-h{font-size:12.5px;color:var(--text2);font-weight:600;margin:8px 0 4px}
+pre.io{background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  font:13px/1.6 var(--mono);padding:8px 12px;margin:0;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+details.fold{border:1px solid var(--border);border-radius:10px;margin:12px 0;background:var(--surface)}
+details.fold summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size:14px;color:var(--accent);list-style:none}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold[open] summary{border-bottom:1px solid var(--border)}
+details.fold.sol summary{color:var(--purple)}
+.fold-body{padding:10px 14px;font-size:14px}
+.ed{padding:0;overflow:hidden}
+.ed-bar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--border)}
+.ed-body{display:flex;height:340px;background:var(--surface)}
+@media(max-width:760px){.ed-body{height:300px}}
+pre.gutter{margin:0;padding:10px 8px 10px 0;width:42px;text-align:right;color:var(--text2);
+  font:12.5px/1.6 var(--mono);background:var(--surface2);border-right:1px solid var(--border);
+  overflow:hidden;user-select:none;flex:0 0 auto}
+.ed-stack{position:relative;flex:1;min-width:0}
+.hl-layer,#codeTa{font:12.5px/1.6 var(--mono);tab-size:4}
+.hl-layer{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;padding:10px 12px;overflow:auto;background:var(--surface);
+  white-space:pre;pointer-events:none;scrollbar-width:none}
+.hl-layer::-webkit-scrollbar{display:none}
+.hl-layer code{font:inherit;white-space:pre;background:none;border:none;padding:0;border-radius:0}
+.hl-layer .k{color:var(--accent);font-weight:600}
+.hl-layer .c{color:var(--text2)}
+.hl-layer .s{color:var(--warn)}
+.hl-layer .n{color:var(--ok)}
+.hl-layer .f{font-weight:600}
+.hl-layer .brk{background:var(--weak);box-shadow:inset 0 0 0 1px var(--accent);border-radius:3px}
+#codeTa{position:absolute;top:0;left:0;width:100%;height:100%;border:none;outline:none;resize:none;
+  padding:10px 12px;background:transparent;color:transparent;-webkit-text-fill-color:transparent;
+  caret-color:var(--text);white-space:pre;overflow:auto}
+details.stdin summary{padding:8px 12px;cursor:pointer;color:var(--text2);font-size:13px;list-style:none}
+details.stdin summary::-webkit-details-marker{display:none}
+details.stdin[open] summary{border-bottom:1px solid var(--border)}
+#stdinTa{width:100%;min-height:88px;border:none;outline:none;resize:vertical;display:block;
+  padding:10px 12px;background:var(--surface);color:var(--text);font:12.5px/1.6 var(--mono)}
+.console{background:var(--surface2);border-top:1px solid var(--border);padding:10px 14px;
+  font:12.5px/1.7 var(--mono);white-space:pre-wrap;word-break:break-all;max-height:300px;overflow:auto}
+.judge{border-top:1px solid var(--border);padding:12px 14px}
+.jd-head{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-bottom:8px}
+.verdict{display:inline-block;padding:6px 16px;border-radius:10px;font-weight:700;color:#fff;
+  font-family:var(--mono);font-size:15px;letter-spacing:.3px}
+.v-AC{background:var(--ok)}.v-WA{background:var(--bad)}.v-RE{background:var(--purple)}
+.v-CE{background:var(--warn)}.v-TLE{background:var(--amber)}
+.v-PART{background:var(--bad)}
+.tp-list{margin-top:8px;border-top:1px dashed var(--border)}
+.tp{display:flex;gap:12px;padding:8px 6px;border-bottom:1px dashed var(--border);
+  cursor:pointer;align-items:baseline;font-size:13.5px;flex-wrap:wrap}
+.tp:hover{background:var(--surface2)}
+.tp-n{font-family:var(--mono);color:var(--text2);min-width:26px}
+.tp-s{font-weight:700;font-family:var(--mono);min-width:120px}
+.tp-ms{font-family:var(--mono);color:var(--text2);min-width:60px}
+.tp-note{color:var(--text2);font-size:12.5px}
+.st-AC{color:var(--ok)}.st-WA{color:var(--bad)}.st-RE{color:var(--purple)}
+.st-CE{color:var(--warn)}.st-TLE{color:var(--amber)}.st-PD{color:var(--text2)}
+.tp-d{display:none;width:100%;padding:8px 12px;background:var(--surface2);border-radius:8px;margin-top:4px}
+.tp.open .tp-d{display:block}
+.tp-d .smp-h{margin-top:6px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--border);
+  border-top-color:var(--accent);border-radius:50%;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:640px){.hide-m{display:none}}
+/* —— 学习手册（沿用交互演示样式） —— */
+.learn-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media(min-width:980px){.learn-grid{grid-template-columns:220px minmax(0,1fr)}}
+.lnav{position:sticky;top:72px}
+.lnav .chip{display:block;width:100%;text-align:left;margin-bottom:8px}
+.demo{border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin:12px 0;background:var(--surface)}
+.cap{font-size:12.5px;color:var(--text2);margin:0 0 8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.out{font:12.5px/1.8 var(--mono);background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:8px 11px;margin-top:8px;min-height:40px;
+  white-space:pre-wrap;word-break:break-all;color:var(--text2)}
+.out .good{color:var(--ok)}.out .warn{color:var(--warn)}.out .bad{color:var(--bad)}.out .val{color:var(--text);font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.seg button{min-height:40px;padding:6px 10px;border-radius:10px;background:transparent;color:var(--text);
+  border:1px solid var(--border);font:13px var(--mono);cursor:pointer}
+.seg button.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+.bdg2{display:inline-block;font-size:12px;border-radius:6px;padding:1px 8px;border:1px solid var(--border);color:var(--text2)}
+.bdg2.ok{color:var(--ok);border-color:var(--ok)}
+.bdg2.no{color:var(--bad);border-color:var(--bad)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono)}
+svg text.v{font-size:14px;font-weight:600;fill:var(--text)}
+svg text.a{font-size:9.5px;fill:var(--text2)}
+svg text.l{font-family:inherit;font-size:11px;font-weight:600;fill:var(--text2)}
+svg rect.bx{fill:var(--surface2);stroke:var(--border);stroke-width:1.5}
+svg rect.bc{fill:var(--surface2);stroke:var(--border);stroke-width:1.5;cursor:pointer}
+svg rect.bc.cur{stroke:var(--accent);stroke-width:2.5}
+svg rect.fr{fill:none;stroke:var(--border);stroke-dasharray:5 4}
+svg rect.freed{stroke:var(--bad)!important;stroke-dasharray:4 3}
+svg path.ar{fill:none;stroke:var(--accent);stroke-width:2}
+.opt{display:block;width:100%;min-height:44px;text-align:left;padding:10px 14px;margin:8px 0;
+  border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);
+  font:14px inherit;cursor:pointer}
+.opt.right{border-color:var(--ok);color:var(--ok)}
+.opt.wrong{border-color:var(--bad);color:var(--bad)}
+.opt.dim{opacity:.45}
+.why{border-left:3px solid var(--accent);background:var(--surface2);border-radius:0 10px 10px 0;
+  padding:8px 12px;margin:10px 0;font-size:13.5px;color:var(--text2)}
+.pager{display:flex;gap:8px;margin:16px 0 4px}
+.pager .btn{flex:1}
+</style>
+</head>
+<body>
+<nav id="topnav"><div class="wrap">
+  <a class="brand" href="#/"><span class="logo">P*</span>PtrOJ <span style="font-weight:400;font-size:13px;color:var(--text2)">指针特训营</span></a>
+  <a class="nlink" data-nav="home" href="#/">首页</a>
+  <a class="nlink" data-nav="problems" href="#/problems">题库</a>
+  <a class="nlink" data-nav="learn" href="#/learn">学习</a>
+  <a class="nlink" data-nav="status" href="#/status">记录</a>
+  <span class="spacer"></span>
+  <span class="pill" id="navProg"></span>
+  <button class="ghost-btn" id="themeBtn" title="切换深浅色">☾</button>
+</div></nav>
+<main id="app"></main>
+<footer><div class="wrap">PtrOJ · 指针特训营 — 纯前端单文件网页，手机 / 电脑浏览器直接打开 ·
+评测通道：Godbolt（主）/ Piston / Wandbox · 学习进度与提交记录保存在本机浏览器</div></footer>
+<noscript>本站需要启用 JavaScript。</noscript>
+<script>
+/* ================= 工具 ================= */
+const $ = id => document.getElementById(id);
+/* 安全存储：部分环境（file:// WebView 等）访问 localStorage 会抛异常 */
+const store = {
+  get(k){ try { return window.localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { window.localStorage.setItem(k,v); } catch(e){} }
+};
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function hl(src){
+  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\]|\\.)*")|\b(int|char|void|long|short|unsigned|const|static|struct|if|else|for|while|do|return|sizeof|typedef)\b|\b(NULL|malloc|free|printf|scanf|strcmp|strcpy|strlen|swap|main)\b|(0x[0-9A-Fa-f]+|\b\d+\b)/g;
+  return esc(src).replace(re, (m,c,s,k,f,n) => {
+    if (c) return '<span class="c">'+c+'</span>';
+    if (s) return '<span class="s">'+s+'</span>';
+    if (k) return '<span class="k">'+k+'</span>';
+    if (f) return '<span class="f">'+f+'</span>';
+    return '<span class="n">'+n+'</span>';
+  });
+}
+function code(src){ return '<pre class="code">'+hl(src)+'</pre>'; }
+const DIFF = [
+  { n:'入门',  c:'#22c55e' },
+  { n:'普及−', c:'#3b82f6' },
+  { n:'普及',  c:'#f59e0b' },
+];
+function diffBadge(p){ const d = DIFF[p.diff]; return '<span class="bdg" style="background:'+d.c+'">'+d.n+'</span>'; }
+
+/* ================= 题库 ================= */
+const PROBLEMS = [
+
+{ id:'P1001', title:'交换两个数', diff:0, tags:['指针','函数'], tokens:['*'],
+  desc:`<p>输入两个整数，编写 <code>swap</code> 函数，通过<b>指针</b>在函数内部交换它们，然后输出交换后的结果。</p><p>注意：交换必须发生在函数里（main 里直接换不算），函数要通过指针修改 main 的变量。</p>`,
+  inFmt:`<p>一行，两个整数 a、b，以空格分隔（−10⁹ ≤ a,b ≤ 10⁹）。</p>`,
+  outFmt:`<p>一行，两个整数，交换后的 a、b，以空格分隔。</p>`,
+  samples:[{ in:'3 5', out:'5 3' }],
+  tests:[
+    { in:'3 5', out:'5 3' },
+    { in:'1 2', out:'2 1' },
+    { in:'-7 9', out:'9 -7' },
+    { in:'1000000 999999', out:'999999 1000000' },
+    { in:'0 -3', out:'-3 0' } ],
+  hint:`<p>函数签名 <code>void swap(int *x, int *y)</code>：内部用临时变量通过 <code>*x</code>、<code>*y</code> 交换；调用时传地址 <code>swap(&amp;a, &amp;b)</code>。</p>`,
+  starter:`#include <stdio.h>
+
+void swap(int *x, int *y) {
+    /* TODO: 通过指针交换 *x 和 *y */
+}
+
+int main(void) {
+    int a, b;
+    scanf("%d %d", &a, &b);
+    swap(&a, &b);
+    printf("%d %d\\n", a, b);
+    return 0;
+}`,
+  sol:{ explain:`<ul>
+    <li>C 的函数参数是<b>值传递</b>：传 <code>a</code>、<code>b</code> 进去，函数拿到的是副本，怎么改都不影响外面。</li>
+    <li>把<b>地址</b>传进去（<code>&amp;a</code>、<code>&amp;b</code>），函数里 <code>*x</code> 就是 <code>a</code> 本身，<code>*y</code> 就是 <code>b</code> 本身。</li>
+    <li>经典三步：把 <code>*x</code> 存进临时变量 → <code>*x = *y</code> → <code>*y = t</code>。</li>
+    <li>这就是"传值拿副本，传址改本体"的最小示例，后面很多题都靠这一招。</li></ul>`,
+  code:`#include <stdio.h>
+
+void swap(int *x, int *y) {
+    int t = *x;
+    *x = *y;
+    *y = t;
+}
+
+int main(void) {
+    int a, b;
+    scanf("%d %d", &a, &b);
+    swap(&a, &b);
+    printf("%d %d\\n", a, b);
+    return 0;
+}` } },
+
+{ id:'P1002', title:'最大值与最小值', diff:0, tags:['指针','数组'], tokens:['*'],
+  desc:`<p>输入 n 个整数，用<b>指针遍历</b>找出最小值和最大值。要求：写一个函数 <code>minmax</code>，通过两个指针参数把结果"带回"给 main。</p>`,
+  inFmt:`<p>第一行一个整数 n（1 ≤ n ≤ 100）；第二行 n 个整数，绝对值 ≤ 10⁹。</p>`,
+  outFmt:`<p>一行：<code>min max</code>，最小值在前，以空格分隔。</p>`,
+  samples:[{ in:'5\n3 7 2 9 4', out:'2 9' }],
+  tests:[
+    { in:'5\n3 7 2 9 4', out:'2 9' },
+    { in:'1\n42', out:'42 42' },
+    { in:'6\n-1 -5 0 3 -9 8', out:'-9 8' },
+    { in:'3\n5 5 5', out:'5 5' },
+    { in:'4\n10 -10 10 -10', out:'-10 10' } ],
+  hint:`<p>一个函数要"返回"两个值，就用指针参数：<code>minmax(int *a, int n, int *mn, int *mx)</code>，内部 <code>*mn</code>、<code>*mx</code> 直接写结果，调用时传 <code>&amp;mn</code>、<code>&amp;mx</code>。遍历可以用 <code>int *p</code> 从 <code>a</code> 走到 <code>a+n</code>。</p>`,
+  starter:`#include <stdio.h>
+
+void minmax(int *a, int n, int *mn, int *mx) {
+    /* TODO: 用指针遍历 a，把最小/最大写进 *mn 和 *mx */
+}
+
+int main(void) {
+    int n, mn, mx;
+    scanf("%d", &n);
+    int a[100];
+    for (int i = 0; i < n; i++) scanf("%d", &a[i]);
+    minmax(a, n, &mn, &mx);
+    printf("%d %d\\n", mn, mx);
+    return 0;
+}`,
+  sol:{ explain:`<ul>
+    <li>初值都取第一个元素 <code>*mn = *mx = a[0]</code>（注意连等号的写法）。</li>
+    <li>用指针 <code>p</code> 从 <code>a+1</code> 走到 <code>a+n-1</code>：<code>for (int *p = a + 1; p &lt; a + n; p++)</code>。</li>
+    <li><code>*p &lt; *mn</code> 就更新最小，<code>*p &gt; *mx</code> 就更新最大。</li>
+    <li>复杂度 O(n)，一次遍历同时求出两个值。</li></ul>`,
+  code:`#include <stdio.h>
+
+void minmax(int *a, int n, int *mn, int *mx) {
+    *mn = *mx = a[0];
+    for (int *p = a + 1; p < a + n; p++) {
+        if (*p < *mn) *mn = *p;
+        if (*p > *mx) *mx = *p;
+    }
+}
+
+int main(void) {
+    int n, mn, mx;
+    scanf("%d", &n);
+    int a[100];
+    for (int i = 0; i < n; i++) scanf("%d", &a[i]);
+    minmax(a, n, &mn, &mx);
+    printf("%d %d\\n", mn, mx);
+    return 0;
+}` } },
+
+{ id:'P1003', title:'数组逆序（双指针）', diff:0, tags:['指针','数组','双指针'], tokens:['*'],
+  desc:`<p>输入 n 个整数，用<b>两个指针</b>一个从头、一个从尾向中间走，原地交换，把数组逆序后输出。要求逆序过程使用指针完成。</p>`,
+  inFmt:`<p>第一行一个整数 n（1 ≤ n ≤ 1000）；第二行 n 个整数，绝对值 ≤ 10⁹。</p>`,
+  outFmt:`<p>一行，逆序后的 n 个整数，以空格分隔。</p>`,
+  samples:[{ in:'5\n1 2 3 4 5', out:'5 4 3 2 1' }],
+  tests:[
+    { in:'5\n1 2 3 4 5', out:'5 4 3 2 1' },
+    { in:'3\n10 20 30', out:'30 20 10' },
+    { in:'1\n7', out:'7' },
+    { in:'4\n1 2 2 1', out:'1 2 2 1' },
+    { in:'2\n-5 8', out:'8 -5' } ],
+  hint:`<p><code>int *l = a, *r = a + n - 1;</code>，循环条件 <code>while (l &lt; r)</code>：交换 <code>*l</code> 和 <code>*r</code>，然后 <code>l++</code>、<code>r--</code>。奇数个元素时中间那个不用动。</p>`,
+  starter:`#include <stdio.h>
+
+int main(void) {
+    int n, a[1000];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) scanf("%d", &a[i]);
+    /* TODO: 双指针原地逆序 */
+    for (int i = 0; i < n; i++)
+        printf(i ? " %d" : "%d", a[i]);
+    printf("\\n");
+    return 0;
+}`,
+  sol:{ explain:`<ul>
+    <li>左指针 <code>l</code> 指向首元素，右指针 <code>r</code> 指向末元素 <code>a + n - 1</code>。</li>
+    <li>只要 <code>l &lt; r</code> 就交换 <code>*l</code>、<code>*r</code>，然后两头各进一步。</li>
+    <li>相遇或交叉时停止：n 为奇数时中间元素恰好在正中，无需处理。</li>
+    <li>原地完成，空间 O(1)，时间 O(n)。</li></ul>`,
+  code:`#include <stdio.h>
+
+int main(void) {
+    int n, a[1000];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) scanf("%d", &a[i]);
+    int *l = a, *r = a + n - 1;
+    while (l < r) {
+        int t = *l;
+        *l = *r;
+        *r = t;
+        l++;
+        r--;
+    }
+    for (int i = 0; i < n; i++)
+        printf(i ? " %d" : "%d", a[i]);
+    printf("\\n");
+    return 0;
+}` } },
+
+{ id:'P1004', title:'指针版 strlen', diff:1, tags:['指针','字符串'], tokens:['*'],
+  desc:`<p>不使用 <code>&lt;string.h&gt;</code>，编写函数 <code>my_strlen</code>：只用指针走到字符串结尾，返回长度。字符串以 <code>'\\0'</code> 结尾。</p>`,
+  inFmt:`<p>一行，一个不含空格的字符串，长度 1 ≤ L ≤ 1000。</p>`,
+  outFmt:`<p>一行，一个整数：字符串长度。</p>`,
+  samples:[{ in:'hello', out:'5' }],
+  tests:[
+    { in:'hello', out:'5' },
+    { in:'a', out:'1' },
+    { in:'PtrOJ', out:'5' },
+    { in:'pointer', out:'7' },
+    { in:'practice123', out:'11' } ],
+  hint:`<p><code>const char *p = s;</code>，循环 <code>while (*p) p++;</code>，结束时 <code>p - s</code> 就是长度——指针相减的结果是<b>元素个数</b>，不是字节数。</p>`,
+  starter:`#include <stdio.h>
+
+int my_strlen(const char *s) {
+    /* TODO: 只用指针计算长度，不许调用 strlen */
+}
+
+int main(void) {
+    char s[1005];
+    scanf("%1004s", s);
+    printf("%d\\n", my_strlen(s));
+    return 0;
+}`,
+  sol:{ explain:`<ul>
+    <li>字符串结尾的标志是 <code>'\\0'</code>（值为 0），所以 <code>while (*p)</code> 就能走到结尾。</li>
+    <li>起点记在 <code>s</code>，终点记在 <code>p</code>，<code>p - s</code> 即元素个数——这是"同一数组内指针相减"的合法用法。</li>
+    <li>另一种等价写法：用计数器 <code>int count = 0;</code> 循环里 <code>count++</code>，最后 <code>return count</code>。计数器是"自己数步数"，<code>p - s</code> 是"直接问地址差"——结果相同，后者少一个变量，还顺便练习了指针相减（结果按元素个数计，不是字节数）。</li>
+    <li>参数写成 <code>const char *</code>：承诺只读不改，和标准库 <code>strlen</code> 的声明一致。</li></ul>`,
+  code:`#include <stdio.h>
+
+int my_strlen(const char *s) {
+    const char *p = s;
+    while (*p) p++;
+    return p - s;
+}
+
+int main(void) {
+    char s[1005];
+    scanf("%1004s", s);
+    printf("%d\\n", my_strlen(s));
+    return 0;
+}` } },
+
+{ id:'P1005', title:'字符串拼接', diff:1, tags:['指针','字符串'], tokens:['*'],
+  desc:`<p>不使用 <code>&lt;string.h&gt;</code>，读入两个字符串，用<b>指针</b>把第二个拼接到第一个后面，输出拼接结果。</p>`,
+  inFmt:`<p>两行，各一个不含空格的字符串，长度 1 ≤ L ≤ 1000。</p>`,
+  outFmt:`<p>一行，拼接后的字符串。</p>`,
+  samples:[{ in:'foo\nBar', out:'fooBar' }],
+  tests:[
+    { in:'foo\nBar', out:'fooBar' },
+    { in:'hello\nworld', out:'helloworld' },
+    { in:'Ptr\nOJ', out:'PtrOJ' },
+    { in:'a\nb', out:'ab' },
+    { in:'abc\nabc', out:'abcabc' } ],
+  hint:`<p>两段循环都是同一个套路 <code>while ((*d++ = *s++))</code>：第一段把 s1 复制进 d，赋值到 <code>'\\0'</code> 时表达式为 0 自动停；第二段前先 <code>d--</code> 回退一步，覆盖掉那个 <code>'\\0'</code> 再拼 s2。</p>`,
+  starter:`#include <stdio.h>
+
+int main(void) {
+    char a[1005], b[1005], d[2010];
+    scanf("%1004s %1004s", a, b);
+    /* TODO: 用指针把 b 拼到 a 的副本后面，输出 d */
+    printf("%s\\n", d);
+    return 0;
+}`,
+  sol:{ explain:`<ul>
+    <li><code>while ((*d++ = *s++))</code> 是字符串复制的惯用法：把 <code>*s</code> 赋给 <code>*d</code>，赋值表达式的值就是 <code>*s</code>；复制到 <code>'\\0'</code> 时值为 0，循环结束——而且 <code>'\\0'</code> 已被复制。</li>
+    <li>拼第二段前要 <code>d--</code>：退回到第一个串的 <code>'\\0'</code> 位置，用第二个串覆盖它。</li>
+    <li>目标缓冲区开 2010，防止两个 1000 长度的串溢出。</li></ul>`,
+  code:`#include <stdio.h>
+
+int main(void) {
+    char a[1005], b[1005], d[2010];
+    scanf("%1004s %1004s", a, b);
+    char *d0 = d;
+    const char *p = a;
+    while ((*d0++ = *p++))
+        ;
+    d0--;                    /* 回退，覆盖第一个串的 '\\0' */
+    p = b;
+    while ((*d0++ = *p++))
+        ;
+    printf("%s\\n", d);
+    return 0;
+}` } },
+
+{ id:'P1006', title:'数字字符统计', diff:1, tags:['指针','字符串'], tokens:['*'],
+  desc:`<p>用<b>指针遍历</b>一个字符串，统计其中数字字符（<code>'0'</code> ~ <code>'9'</code>）的个数。</p>`,
+  inFmt:`<p>一行，一个不含空格的字符串，长度 1 ≤ L ≤ 1000。</p>`,
+  outFmt:`<p>一行，一个整数：数字字符的个数。</p>`,
+  samples:[{ in:'ab12cd3', out:'3' }],
+  tests:[
+    { in:'ab12cd3', out:'3' },
+    { in:'hello', out:'0' },
+    { in:'2026year', out:'4' },
+    { in:'007', out:'3' },
+    { in:'x9y8z7', out:'3' } ],
+  hint:`<p>判断 <code>*p &gt;= '0' &amp;&amp; *p &lt;= '9'</code>；字符在内存里是整数，可以直接比较大小。</p>`,
+  starter:`#include <stdio.h>
+
+int main(void) {
+    char s[1005];
+    scanf("%1004s", s);
+    /* TODO: 指针遍历，统计数字字符个数 */
+    printf("%d\\n", 0);
+    return 0;
+}`,
+  sol:{ explain:`<ul>
+    <li><code>for (const char *p = s; *p; p++)</code> 是指针遍历字符串的固定开场。</li>
+    <li>字符常量 <code>'0'</code> 到 <code>'9'</code> 在 ASCII 表里连续，所以一个区间判断就能覆盖所有数字。</li>
+    <li>本题也可以写成 <code>if (*p &gt;= 48 &amp;&amp; *p &lt;= 57)</code>，但用字符常量可读性更好。</li></ul>`,
+  code:`#include <stdio.h>
+
+int main(void) {
+    char s[1005];
+    scanf("%1004s", s);
+    int cnt = 0;
+    for (const char *p = s; *p; p++)
+        if (*p >= '0' && *p <= '9') cnt++;
+    printf("%d\\n", cnt);
+    return 0;
+}` } },
+
+{ id:'P1007', title:'求和与平均值', diff:0, tags:['指针','数组'], tokens:['*'],
+  desc:`<p>输入 n 个整数，用<b>指针遍历</b>求和与平均值。平均值保留 2 位小数。</p>`,
+  inFmt:`<p>第一行一个整数 n（1 ≤ n ≤ 1000）；第二行 n 个整数，绝对值 ≤ 10⁶。</p>`,
+  outFmt:`<p>一行：<code>sum avg</code>，avg 保留 2 位小数，空格分隔。</p>`,
+  samples:[{ in:'5\n1 2 3 4 5', out:'15 3.00' }],
+  tests:[
+    { in:'5\n1 2 3 4 5', out:'15 3.00' },
+    { in:'3\n2 4 6', out:'12 4.00' },
+    { in:'1\n7', out:'7 7.00' },
+    { in:'4\n-1 -2 -3 -4', out:'-10 -2.50' },
+    { in:'2\n1 2', out:'3 1.50' } ],
+  hint:`<p><code>for (int *p = a; p &lt; a + n; p++) sum += *p;</code>；平均值记得转 double：<code>(double)sum / n</code>，输出用 <code>%.2f</code>。</p>`,
+  starter:`#include <stdio.h>
+
+int main(void) {
+    int n, a[1000];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) scanf("%d", &a[i]);
+    /* TODO: 指针遍历求和，计算平均值 */
+    return 0;
+}`,
+  sol:{ explain:`<ul>
+    <li>指针遍历：<code>p</code> 从 <code>a</code> 到 <code>a + n - 1</code>，累加 <code>*p</code>。</li>
+    <li><b>易错点</b>：<code>sum / n</code> 是整数除法，3/2 得 1；必须 <code>(double)sum / n</code> 先转成浮点。</li>
+    <li><code>%.2f</code> 保留两位小数（自动四舍五入）。</li></ul>`,
+  code:`#include <stdio.h>
+
+int main(void) {
+    int n, a[1000], sum = 0;
+    scanf("%d", &n);
+    for (int *p = a; p < a + n; p++) scanf("%d", p);
+    for (int *p = a; p < a + n; p++) sum += *p;
+    printf("%d %.2f\\n", sum, (double)sum / n);
+    return 0;
+}` } },
+
+{ id:'P1008', title:'冒泡排序（指针版）', diff:1, tags:['指针','数组','排序'], tokens:['*'],
+  desc:`<p>输入 n 个整数，用冒泡排序升序排列后输出。要求：交换操作写成 <code>swap(int*, int*)</code> 函数，调用时传 <code>&amp;a[j]</code>。</p>`,
+  inFmt:`<p>第一行一个整数 n（1 ≤ n ≤ 200）；第二行 n 个整数，绝对值 ≤ 10⁹。</p>`,
+  outFmt:`<p>一行，升序的 n 个整数，空格分隔。</p>`,
+  samples:[{ in:'5\n5 4 3 2 1', out:'1 2 3 4 5' }],
+  tests:[
+    { in:'5\n5 4 3 2 1', out:'1 2 3 4 5' },
+    { in:'4\n3 1 4 1', out:'1 1 3 4' },
+    { in:'1\n0', out:'0' },
+    { in:'6\n2 1 6 5 4 3', out:'1 2 3 4 5 6' },
+    { in:'3\n-2 0 -5', out:'-5 -2 0' } ],
+  hint:`<p>双重循环外层 n−1 轮、内层比较相邻元素；<code>if (a[j] &gt; a[j+1]) swap(&amp;a[j], &amp;a[j+1]);</code>——对数组元素取地址再传参，是指针最常见的用法之一。</p>`,
+  starter:`#include <stdio.h>
+
+void swap(int *x, int *y) {
+    /* TODO */
+}
+
+int main(void) {
+    int n, a[200];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) scanf("%d", &a[i]);
+    /* TODO: 冒泡排序，交换用 swap(&a[j], &a[j+1]) */
+    for (int i = 0; i < n; i++)
+        printf(i ? " %d" : "%d", a[i]);
+    printf("\\n");
+    return 0;
+}`,
+  sol:{ explain:`<ul>
+    <li>冒泡：每轮把当前最大值"冒"到末尾，共 n−1 轮；第 i 轮内层只需比到 <code>n-1-i</code>。</li>
+    <li>相邻比较 <code>a[j] &gt; a[j+1]</code> 成立就交换——交换通过指针函数完成，体会 <code>&amp;a[j]</code> 这种"元素地址"的用法。</li>
+    <li>可加优化：一轮里没发生交换就提前结束（本题数据小，不加也过）。</li></ul>`,
+  code:`#include <stdio.h>
+
+void swap(int *x, int *y) {
+    int t = *x;
+    *x = *y;
+    *y = t;
+}
+
+int main(void) {
+    int n, a[200];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) scanf("%d", &a[i]);
+    for (int i = 0; i < n - 1; i++)
+        for (int j = 0; j < n - 1 - i; j++)
+            if (a[j] > a[j + 1])
+                swap(&a[j], &a[j + 1]);
+    for (int i = 0; i < n; i++)
+        printf(i ? " %d" : "%d", a[i]);
+    printf("\\n");
+    return 0;
+}` } },
+
+{ id:'P1009', title:'行指针求行和', diff:2, tags:['指针','二维数组'], tokens:['*'],
+  desc:`<p>输入一个 3×4 的整数矩阵，用<b>数组指针</b> <code>int (*p)[4]</code> 逐行求和，输出 3 个行和。要求遍历通过行指针完成，体会 <code>p++</code> 一次跳一整行（16 字节）。</p>`,
+  inFmt:`<p>3 行，每行 4 个整数，绝对值 ≤ 1000。</p>`,
+  outFmt:`<p>3 行，每行一个整数：对应行的和。</p>`,
+  samples:[{ in:'1 2 3 4\n5 6 7 8\n9 10 11 12', out:'10\n26\n42' }],
+  tests:[
+    { in:'1 2 3 4\n5 6 7 8\n9 10 11 12', out:'10\n26\n42' },
+    { in:'0 0 0 0\n1 1 1 1\n-1 -1 -1 -1', out:'0\n4\n-4' },
+    { in:'100 200 300 400\n1 2 3 4\n10 20 30 40', out:'1000\n10\n100' },
+    { in:'1 -1 2 -2\n3 -3 4 -4\n5 -5 6 -6', out:'0\n0\n0' } ],
+  hint:`<p><code>int (*p)[4] = m;</code> 后，<code>p</code> 指向第 0 行，<code>(*p)[j]</code> 是这一行的第 j 个元素，<code>p++</code> 跳到下一行。循环 <code>for (; p &lt; m + 3; p++)</code> 累加 <code>(*p)[j]</code>。</p>`,
+  starter:`#include <stdio.h>
+
+int main(void) {
+    int m[3][4];
+    for (int i = 0; i < 3; i++)
+        for (int j = 0; j < 4; j++)
+            scanf("%d", &m[i][j]);
+    /* TODO: 用行指针 int (*p)[4] 遍历，输出每行之和 */
+    return 0;
+}`,
+  sol:{ explain:`<ul>
+    <li><code>int (*p)[4]</code> 是"指向含 4 个 int 的数组"的指针，<code>m</code> 赋给它后指向第 0 行。</li>
+    <li><code>(*p)[j]</code>：先解引用得到"这一行"（一个 <code>int[4]</code>），再取第 j 个。</li>
+    <li><code>p++</code> 步长是一整行（4 个 int = 16 字节），这正是数组指针和普通 <code>int *</code> 的本质区别。</li>
+    <li>循环终止条件 <code>p &lt; m + 3</code>：m+3 是第 3 行（不存在的那一行）的位置，合法比较、不可解引用。</li></ul>`,
+  code:`#include <stdio.h>
+
+int main(void) {
+    int m[3][4];
+    for (int i = 0; i < 3; i++)
+        for (int j = 0; j < 4; j++)
+            scanf("%d", &m[i][j]);
+    for (int (*p)[4] = m; p < m + 3; p++) {
+        int s = 0;
+        for (int j = 0; j < 4; j++) s += (*p)[j];
+        printf("%d\\n", s);
+    }
+    return 0;
+}` } },
+
+{ id:'P1010', title:'动态数组', diff:1, tags:['指针','动态内存'], tokens:['malloc'], tl:2000,
+  desc:`<p>输入 n 个整数，但 n 在运行时才知道——用 <code>malloc</code> 动态申请数组，逆序输出后输出它们的和，最后 <code>free</code> 并把指针置 <code>NULL</code>。</p>`,
+  inFmt:`<p>第一行一个整数 n（1 ≤ n ≤ 10000）；第二行 n 个整数，绝对值 ≤ 10⁹，和不超过 long long 范围。</p>`,
+  outFmt:`<p>两行：第一行逆序的 n 个整数（空格分隔）；第二行它们的和。</p>`,
+  samples:[{ in:'4\n1 2 3 4', out:'4 3 2 1\n10' }],
+  tests:[
+    { in:'4\n1 2 3 4', out:'4 3 2 1\n10' },
+    { in:'1\n42', out:'42\n42' },
+    { in:'5\n9 8 7 6 5', out:'5 6 7 8 9\n35' },
+    { in:'3\n-1 0 1', out:'1 0 -1\n0' },
+    { in:'2\n100000 200000', out:'200000 100000\n300000' } ],
+  hint:`<p><code>int *p = malloc(n * sizeof(int));</code>，判空 <code>if (!p) return 1;</code>，之后 <code>p[i]</code> 当普通数组用；用完 <code>free(p); p = NULL;</code>。</p>`,
+  starter:`#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    /* TODO: malloc 动态数组，读入后逆序输出，再输出和，最后 free */
+    return 0;
+}`,
+  sol:{ explain:`<ul>
+    <li><code>malloc(n * sizeof(int))</code> 在堆上申请一块能放 n 个 int 的空间，返回首地址。</li>
+    <li><b>必须判空</b>：申请失败返回 NULL，直接用会崩。</li>
+    <li>之后 <code>p[i]</code> 完全等价 <code>*(p+i)</code>，当数组用即可。</li>
+    <li>用完 <code>free</code> 归还，并 <code>p = NULL</code> 防止悬空指针；求和用 <code>long long</code> 防溢出。</li></ul>`,
+  code:`#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n;
+    if (scanf("%d", &n) != 1) return 0;
+    int *p = malloc(n * sizeof(int));
+    if (!p) return 1;
+    for (int i = 0; i < n; i++) scanf("%d", &p[i]);
+    for (int i = n - 1; i >= 0; i--)
+        printf(i ? "%d " : "%d\\n", p[i]);
+    long long s = 0;
+    for (int i = 0; i < n; i++) s += p[i];
+    printf("%lld\\n", s);
+    free(p);
+    p = NULL;
+    return 0;
+}` } },
+
+{ id:'P1011', title:'回文判断（双指针）', diff:2, tags:['指针','字符串','双指针'], tokens:['*'],
+  desc:`<p>判断字符串是否回文。用<b>两个指针</b>一个指头、一个指尾，同时向中间走逐个比较。是则输出 <code>Y</code>，否则 <code>N</code>。</p>`,
+  inFmt:`<p>一行，一个不含空格的字符串，长度 1 ≤ L ≤ 1000。</p>`,
+  outFmt:`<p>一行，<code>Y</code> 或 <code>N</code>。</p>`,
+  samples:[{ in:'level', out:'Y' }],
+  tests:[
+    { in:'level', out:'Y' },
+    { in:'abc', out:'N' },
+    { in:'abba', out:'Y' },
+    { in:'a', out:'Y' },
+    { in:'abca', out:'N' } ],
+  hint:`<p>先让 <code>r</code> 走到 <code>'\\0'</code> 再退一步指到末字符；<code>while (l &lt; r)</code> 里 <code>*l != *r</code> 就不是回文；单字符天然是回文（循环一次都不进）。</p>`,
+  starter:`#include <stdio.h>
+
+int main(void) {
+    char s[1005];
+    scanf("%1004s", s);
+    /* TODO: 双指针判断回文 */
+    return 0;
+}`,
+  sol:{ explain:`<ul>
+    <li>右指针定位：<code>while (*r) r++;</code> 走到 <code>'\\0'</code>，再 <code>r--</code> 指向最后一个字符。</li>
+    <li>双指针相向而行，<code>while (l &lt; r)</code>：出现一对不相等立即判负，<code>break</code>。</li>
+    <li>长度为 1 时 <code>l == r</code>，循环不执行，直接是回文。</li>
+    <li>只比较一半，时间 O(L)，比复制再反转省一半工作量。</li></ul>`,
+  code:`#include <stdio.h>
+
+int main(void) {
+    char s[1005];
+    scanf("%1004s", s);
+    char *l = s, *r = s;
+    while (*r) r++;
+    r--;
+    int ok = 1;
+    while (l < r) {
+        if (*l != *r) { ok = 0; break; }
+        l++;
+        r--;
+    }
+    printf(ok ? "Y\\n" : "N\\n");
+    return 0;
+}` } },
+
+{ id:'P1012', title:'三个数排序', diff:1, tags:['指针','函数'], tokens:['*'],
+  desc:`<p>输入 3 个整数，用指针版 <code>swap</code> 函数把它们升序排列后输出。要求排序逻辑由若干次 <code>swap(&amp;x, &amp;y)</code> 调用完成。</p>`,
+  inFmt:`<p>一行，3 个整数 a、b、c（绝对值 ≤ 10⁹）。</p>`,
+  outFmt:`<p>一行，升序的 3 个整数，空格分隔。</p>`,
+  samples:[{ in:'3 1 2', out:'1 2 3' }],
+  tests:[
+    { in:'3 1 2', out:'1 2 3' },
+    { in:'9 4 7', out:'4 7 9' },
+    { in:'5 5 1', out:'1 5 5' },
+    { in:'-3 0 -3', out:'-3 -3 0' },
+    { in:'100 2 33', out:'2 33 100' } ],
+  hint:`<p>三步：先保证 a ≤ b，再保证 a ≤ c（此时 a 已是最小），最后保证 b ≤ c。每步失败就 swap。</p>`,
+  starter:`#include <stdio.h>
+
+void swap(int *x, int *y) {
+    /* TODO */
+}
+
+int main(void) {
+    int a, b, c;
+    scanf("%d %d %d", &a, &b, &c);
+    /* TODO: 三次比较 + swap(&x,&y) 完成升序 */
+    printf("%d %d %d\\n", a, b, c);
+    return 0;
+}`,
+  sol:{ explain:`<ul>
+    <li>只有三个数，不需要排序算法，三次比较即可：<code>a&gt;b</code> 换、<code>a&gt;c</code> 换、<code>b&gt;c</code> 换。</li>
+    <li>前两步做完后 a 一定是三者最小，第三步再理顺 b、c。</li>
+    <li>相等元素不影响逻辑（<code>&gt;</code> 不成立就不换，天然稳定）。</li></ul>`,
+  code:`#include <stdio.h>
+
+void swap(int *x, int *y) {
+    int t = *x;
+    *x = *y;
+    *y = t;
+}
+
+int main(void) {
+    int a, b, c;
+    scanf("%d %d %d", &a, &b, &c);
+    if (a > b) swap(&a, &b);
+    if (a > c) swap(&a, &c);
+    if (b > c) swap(&b, &c);
+    printf("%d %d %d\\n", a, b, c);
+    return 0;
+}` } },
+
+{ id:'P1013', title:'指针数组：月份名', diff:2, tags:['指针','指针数组'], tokens:['*'],
+  desc:`<p>定义一个<b>指针数组</b> <code>char *names[13]</code> 存放 12 个月的英文名（下标 0 空置，让下标直接对应月份），输入月份 m（1 ≤ m ≤ 12），输出对应月份名。</p>`,
+  inFmt:`<p>一行，一个整数 m（1 ≤ m ≤ 12）。</p>`,
+  outFmt:`<p>一行，对应的英文月份名（首字母大写）。</p>`,
+  samples:[{ in:'3', out:'March' }],
+  tests:[
+    { in:'1', out:'January' },
+    { in:'3', out:'March' },
+    { in:'12', out:'December' },
+    { in:'7', out:'July' },
+    { in:'9', out:'September' } ],
+  hint:`<p><code>char *names[13] = {"", "January", ...};</code> 下标 0 放空串占位，这样 <code>names[m]</code> 不用减 1，直接就是 m 月的名字。</p>`,
+  starter:`#include <stdio.h>
+
+int main(void) {
+    /* TODO: 定义 char *names[13] 指针数组 */
+    int m;
+    scanf("%d", &m);
+    printf("%s\\n", "");
+    return 0;
+}`,
+  sol:{ explain:`<ul>
+    <li><code>char *names[13]</code> 是"装 12+1 个 <code>char *</code> 的数组"，每个元素指向一个字符串常量，字符串本体零拷贝。</li>
+    <li>下标 0 放 <code>""</code> 占位，让下标即月份，代码里不用写 <code>m-1</code>，这是指针数组常用的"哨兵"技巧。</li>
+    <li>对比 <code>char names[13][10]</code>（二维字符数组）：指针数组更省内存（只存地址），但字符串本身不可修改。</li></ul>`,
+  code:`#include <stdio.h>
+
+int main(void) {
+    char *names[13] = {"", "January", "February", "March", "April",
+                       "May", "June", "July", "August",
+                       "September", "October", "November", "December"};
+    int m;
+    scanf("%d", &m);
+    if (m >= 1 && m <= 12)
+        printf("%s\\n", names[m]);
+    return 0;
+}` } },
+
+];
+
+/* 时间限制（毫秒/测试点），未标注的默认 1000ms */
+PROBLEMS.forEach(p => { if (!p.tl) p.tl = 1000; });
+/* ================= 学习手册 ================= */
+function defsSvg(m){ return '<defs><marker id="'+m+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker></defs>'; }
+function mBox(id, x, y, w, h, name, addr, valId, val){
+  let s = '<rect id="'+id+'" class="bx" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="9"/>';
+  if (name) s += '<text class="a" x="'+(x+6)+'" y="'+(y+13)+'">'+name+'</text>';
+  if (addr) s += '<text class="a" x="'+(x+6)+'" y="'+(y+h-5)+'">'+addr+'</text>';
+  if (valId !== undefined)
+    s += '<text class="v" id="'+valId+'" x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" text-anchor="middle">'+(val===undefined?'—':val)+'</text>';
+  return s;
+}
+function logTo(id, msg, cls){
+  const o = $(id), d = document.createElement('div');
+  if (cls) d.className = cls;
+  d.textContent = msg;
+  o.appendChild(d); o.scrollTop = o.scrollHeight;
+}
+const HEX = i => '0x' + i.toString(16).toUpperCase().padStart(4,'0');
+
+const LEARN = [];
+
+/* —— 0 导览 —— */
+LEARN.push({ nav:'导览', html: `
+<p>指针是 C 语言的灵魂：它就是一个<b>存地址的变量</b>。数组、字符串、函数改外部变量、动态内存、链表，底层全是指针。本手册 11 章由浅入深，每章都有可动手的内存演示，配合右侧（下方）的题库练习效果最好。</p>
+<div class="card">
+  <h3 style="margin-top:0">学习路线</h3>
+  <ol style="margin:4px 0;padding-left:20px">
+    <li>内存与地址 —— 指针到底存了什么</li>
+    <li>指针与解引用 —— &amp; 和 * 两个符号</li>
+    <li>指针与数组 —— a[i] 的真面目</li>
+    <li>指针运算 —— *p++ 到底先做哪个</li>
+    <li>指针与函数 —— swap 为什么非传地址不可</li>
+    <li>指针数组 vs 数组指针 —— 一字之差</li>
+    <li>二级指针 —— 指向指针的指针</li>
+    <li>动态内存 —— malloc / free 与悬空指针</li>
+    <li>const 与指针 —— 三种锁法</li>
+    <li>随堂测验 —— 10 题验收</li>
+    <li>速查表 —— 忘了随时翻</li>
+  </ol>
+</div>
+<div class="card">
+  <p style="margin:0 0 6px">已读：<b id="gd">0</b> / <span id="gt">12</span> 章 · 测验最好成绩：<b id="gb">未测</b></p>
+  <a class="btn btn-sm" href="#/problems">去做题巩固 →</a>
+</div>
+<div class="tip">建议节奏：看一章 → 立刻去题库做对应题（每章末尾标了推荐题目）。做完题回来翻速查表复习。</div>`,
+init(){
+  $('gd').textContent = readSet.size;
+  $('gt').textContent = LEARN.length;
+  const best = store.get('ptroj_quiz');
+  $('gb').textContent = best ? (best + ' / 10') : '未测';
+}});
+
+/* —— 1 内存与地址 —— */
+LEARN.push({ nav:'内存与地址', rec:'热身：无 · 概念章', html: `
+<h2>内存与地址</h2>
+<p>把内存想成一排很长的小房间，<b>每个字节都有一个门牌号</b>，这个门牌号就是「地址」。变量声明后，编译器给它分配房间：数据住在房间里，房间有编号。</p>
+<ul>
+  <li><code>&amp;x</code> —— 取地址：「x 住在几号房？」</li>
+  <li><code>*p</code> —— 解引用：「按门牌号 p 找到房间，动里面的东西」</li>
+</ul>
+${code(`int a = 5;
+printf("%p\\n", &a);  /* 打印 a 的地址 */`)}
+<div class="demo">
+  <p class="cap">点任意一个内存格子，看它的门牌号（4 个 int，每个占 4 字节）</p>
+  <svg viewBox="0 0 320 96">
+    ${defsSvg('mA1')}
+    ${[0,1,2,3].map(i => {
+      const x = 8 + i*78;
+      return '<g id="w1g'+i+'" style="cursor:pointer">'
+        + '<text class="l" x="'+(x+35)+'" y="12" text-anchor="middle">'+'abcd'[i]+'</text>'
+        + '<rect id="w1c'+i+'" class="bc" x="'+x+'" y="18" width="70" height="44" rx="9"/>'
+        + '<text class="v" x="'+(x+35)+'" y="45" text-anchor="middle">'+[1,2,3,4][i]+'</text>'
+        + '<text class="a" x="'+(x+35)+'" y="88" text-anchor="middle">'+HEX(0x1000+i*4)+'</text></g>';
+    }).join('')}
+  </svg>
+  <div class="out" id="w1out">点一个格子试试…</div>
+</div>
+<div class="tip">要点：地址本质上只是一个数字，所以它可以被存进变量（这个变量就是指针）、比较、加减。<code>%p</code> 是打印地址专用的占位符。</div>
+<div class="tip">配套练习：P1001（交换两个数）</div>`,
+init(){
+  const d = [{n:'a',v:1,ad:0x1000},{n:'b',v:2,ad:0x1004},{n:'c',v:3,ad:0x1008},{n:'d',v:4,ad:0x100C}];
+  d.forEach((c,i) => {
+    $('w1g'+i).addEventListener('click', () => {
+      logTo('w1out', '&'+c.n+' == '+HEX(c.ad)+'   （'+c.n+' 的值是 '+c.v+'）','val');
+      const r = $('w1c'+i); r.classList.add('cur');
+      setTimeout(() => r.classList.remove('cur'), 600);
+    });
+  });
+}});
+
+/* —— 2 指针与解引用 —— */
+LEARN.push({ nav:'指针与解引用', rec:'P1001 · P1012', html: `
+<h2>指针与解引用</h2>
+<p><code>int *p;</code> 定义了一个指针 p，它只能存「int 变量的地址」。刚定义时不指向任何地方——这种「野指针」千万不能直接用。</p>
+${code(`int a = 5;
+int *p;        /* 定义指针 p */
+p = &a;        /* p 指向 a */
+printf("%d\\n", *p);  /* 5 */
+*p = 99;       /* a 变成 99！ */`)}
+<div class="tip">同一个 <code>*</code>，两副面孔：出现在<b>声明</b>里（<code>int *p</code>）是「p 是个指针」；出现在<b>语句</b>里（<code>*p = 99</code>）是「解引用，顺着 p 找到那个变量本身」。<code>*p</code> 可读可写，它就是 a 的另一个名字。</div>
+<div class="demo">
+  <p class="cap">单步操作：让 p 指向 a，再隔空改掉 a</p>
+  <svg viewBox="0 0 320 160">
+    ${defsSvg('mA2')}
+    ${mBox('w2pb',20,22,96,48,'p · 0x2000',null,'w2pv','??')}
+    ${mBox('w2ab',204,96,96,48,'a · 0x1000',null,'w2av','5')}
+    <path id="w2ar" class="ar" d="M68,72 Q68,116 200,104" marker-end="url(#mA2)" style="opacity:0"/>
+    <text class="l" x="120" y="70">指向</text>
+  </svg>
+  <div class="btns">
+    <button id="w2b1">p = &amp;a</button>
+    <button id="w2b2">读 *p</button>
+    <button id="w2b3">*p = 99</button>
+    <button id="w2b4">读 a</button>
+    <button class="btn-ghost btn" id="w2b5">重置</button>
+  </div>
+  <div class="out" id="w2out">a = 5，p 还是野指针，先让它指向 a。</div>
+</div>`,
+init(){
+  let pa = false, a = 5;
+  function r(){
+    $('w2pv').textContent = pa ? HEX(0x1000) : '??';
+    $('w2av').textContent = a;
+    $('w2ar').style.opacity = pa ? 1 : 0;
+  }
+  $('w2b1').onclick = () => { pa = true; logTo('w2out','p = &a   →   p 里存下 0x1000','good'); r(); };
+  $('w2b2').onclick = () => { pa ? logTo('w2out','printf("%d", *p)   →   '+a,'val')
+                                 : logTo('w2out','危险：p 是野指针，还没指向谁，不能 *p','bad'); };
+  $('w2b3').onclick = () => { if (!pa) { logTo('w2out','危险：野指针写入，程序可能当场崩溃','bad'); return; }
+                              a = 99; logTo('w2out','*p = 99   →   a 变成 99（隔空改的）','good'); r(); };
+  $('w2b4').onclick = () => logTo('w2out','a == '+a,'val');
+  $('w2b5').onclick = () => { $('w2out').textContent='a = 5，p 还是野指针。'; pa=false; a=5; r(); };
+  r();
+}});
+
+/* —— 3 指针与数组 —— */
+LEARN.push({ nav:'指针与数组', rec:'P1002 · P1007', html: `
+<h2>指针与数组</h2>
+<p>数组在内存里是<b>连续</b>的一排格子。在表达式里，数组名 <code>a</code> 会自动退化成「首元素的地址」，所以 <code>int *p = a;</code> 合法。</p>
+${code(`int a[5] = {10,20,30,40,50};
+int *p = a;            /* 首元素地址 */
+for (int i = 0; i < 5; i++)
+    printf("%d\\n", *(p + i));
+
+/* a[i] 的真面目就是 *(a + i) */`)}
+<ul>
+  <li><code>a[i]</code> ≡ <code>*(a + i)</code> ≡ <code>*(p + i)</code> ≡ <code>p[i]</code>，四种写法完全等价。</li>
+  <li><code>p++</code> 一次跳<b>一个元素</b>：int 跳 4 字节——编译器按指向的类型算步长。</li>
+</ul>
+<div class="demo">
+  <p class="cap">移动 p，读数组（注意 p 的地址值每次 +4）</p>
+  <svg viewBox="0 0 320 152">
+    ${defsSvg('mA3')}
+    ${[0,1,2,3,4].map(i => {
+      const x = 10 + i*62;
+      return '<rect id="w3c'+i+'" class="bc" x="'+x+'" y="20" width="54" height="42" rx="8"/>'
+        + '<text class="v" x="'+(x+27)+'" y="46" text-anchor="middle">'+(10*(i+1))+'</text>'
+        + '<text class="a" x="'+(x+27)+'" y="78" text-anchor="middle">'+HEX(0x1000+i*4)+'</text>'
+        + '<text class="a" x="'+(x+27)+'" y="12" text-anchor="middle">['+i+']</text>';
+    }).join('')}
+    <g id="w3pg" transform="translate(0,100)">
+      <rect class="bx" x="0" y="0" width="86" height="38" rx="9"/>
+      <text class="a" x="6" y="13">p</text>
+      <text class="v" id="w3pv" x="43" y="25" text-anchor="middle">0x1000</text>
+    </g>
+    <path id="w3ar" class="ar" d="M38,100 L38,66" marker-end="url(#mA3)"/>
+  </svg>
+  <div class="btns">
+    <button id="w3b1">p++</button>
+    <button id="w3b2">p--</button>
+    <button id="w3b3">读 *p</button>
+    <button class="btn-ghost btn" id="w3b4">重置</button>
+  </div>
+  <div class="out" id="w3out">p 指向 a[0]。</div>
+</div>
+<div class="warnbox">注意：数组名不是指针变量，<code>a++</code> 编译不过——a 像个「只读的地址」。能 ++ 的是 p 这种真正的指针。</div>`,
+init(){
+  let i = 0;
+  function r(){
+    for (let k = 0; k < 5; k++) $('w3c'+k).classList.toggle('cur', k === i);
+    const cx = 10 + i*62 + 27;
+    $('w3pg').setAttribute('transform','translate('+(cx-43)+',100)');
+    $('w3ar').setAttribute('d','M'+cx+',100 L'+cx+',66');
+    $('w3pv').textContent = HEX(0x1000 + i*4);
+  }
+  $('w3b1').onclick = () => { if (i >= 4) { logTo('w3out','再 ++ 就越过数组了，停下（越界是未定义行为）','warn'); return; }
+                              i++; logTo('w3out','p++   →   指向 a['+i+']，地址 +4 字节'); r(); };
+  $('w3b2').onclick = () => { if (i <= 0) { logTo('w3out','已经在开头了','warn'); return; }
+                              i--; logTo('w3out','p--   →   指向 a['+i+']'); r(); };
+  $('w3b3').onclick = () => logTo('w3out','*p == '+(10*(i+1))+'   (p == '+HEX(0x1000+i*4)+')','val');
+  $('w3b4').onclick = () => { i = 0; $('w3out').textContent='p 指向 a[0]。'; r(); };
+  r();
+}});
+
+/* —— 4 指针运算 —— */
+LEARN.push({ nav:'指针运算', rec:'P1004 · P1006', html: `
+<h2>指针运算：<code>*p++</code> 辨析</h2>
+<p>指针的合法运算只有几种：加减整数（按类型算步长）、同一数组内两指针相减（差是元素个数）、比较大小。<code>*p++</code> 是最常见的坑题：</p>
+${code(`x = *p++;     /* 先读 *p，然后 p 后移一位 */
+x = (*p)++;   /* 读 *p，然后把"值"加 1 */
+x = *(p + 1); /* 看下一个元素，p 不动 */
+x = p[2];     /* 同 *(p + 2) */`)}
+<div class="tip">口诀：<code>++</code> 是后缀，优先级比 <code>*</code> 高，所以 <code>*p++</code> 解析成 <code>*(p++)</code>——<b>++ 贴着 p，移的是指针</b>；想改数据就加括号 <code>(*p)++</code>。</div>
+<div class="demo">
+  <p class="cap">选一个表达式，按「执行」，看返回值和数组的实际变化</p>
+  <div class="seg" id="w4seg"></div>
+  <svg viewBox="0 0 320 130">
+    ${defsSvg('mA4')}
+    ${[0,1,2,3,4].map(i => {
+      const x = 10 + i*62;
+      return '<rect id="w4c'+i+'" class="bc" x="'+x+'" y="16" width="54" height="42" rx="8"/>'
+        + '<text class="v" id="w4v'+i+'" x="'+(x+27)+'" y="42" text-anchor="middle">'+(i+1)+'</text>'
+        + '<text class="a" x="'+(x+27)+'" y="74" text-anchor="middle">'+HEX(0x1000+i*4)+'</text>';
+    }).join('')}
+    <path id="w4ar" class="ar" d="M38,122 L38,62" marker-end="url(#mA4)"/>
+    <text class="a" x="38" y="90" text-anchor="middle" id="w4ix">p</text>
+  </svg>
+  <div class="btns">
+    <button id="w4run">执行</button>
+    <button class="btn-ghost btn" id="w4rs">重置</button>
+  </div>
+  <div class="out" id="w4out">数组 a = [1, 2, 3, 4, 5]，p 指向 a[0]。</div>
+</div>`,
+init(){
+  const EX = ['x = *p++','x = (*p)++','x = *(p+1)','x = p[2]'];
+  let i = 0, sel = 0, arr = [1,2,3,4,5];
+  function seg(){
+    $('w4seg').innerHTML = EX.map((e,k) =>
+      '<button data-k="'+k+'" class="'+(k===sel?'sel':'')+'">'+esc(e)+'</button>').join('');
+    [...$('w4seg').children].forEach(b => b.onclick = () => { sel = +b.dataset.k; seg(); });
+  }
+  function r(){
+    for (let k = 0; k < 5; k++) $('w4c'+k).classList.toggle('cur', k === i);
+    const cx = 10 + i*62 + 27;
+    $('w4ar').setAttribute('d','M'+cx+',122 L'+cx+',62');
+    $('w4ix').setAttribute('x', cx);
+    arr.forEach((v,k) => $('w4v'+k).textContent = v);
+  }
+  $('w4run').onclick = () => {
+    let out;
+    if (sel === 0) {
+      if (i >= 4) { logTo('w4out','p 已在末尾，再 ++ 会越界——这次不执行','warn'); return; }
+      out = 'x = '+arr[i]+'，p 后移'; i++;
+    } else if (sel === 1) {
+      out = 'x = '+arr[i]+'，然后 a['+i+'] 加 1'; arr[i]++;
+    } else if (sel === 2) {
+      if (i >= 4) { logTo('w4out','*(p+1) 越界，未定义行为——不执行','warn'); return; }
+      out = 'x = '+arr[i+1]+'，p 没动';
+    } else {
+      if (i >= 3) { logTo('w4out','p[2] 越界，未定义行为——不执行','warn'); return; }
+      out = 'x = '+arr[i+2]+'，p 没动';
+    }
+    logTo('w4out', out + '   数组现在是 ['+arr.join(', ')+']','val'); r();
+  };
+  $('w4rs').onclick = () => { i=0; sel=0; arr=[1,2,3,4,5];
+    $('w4out').textContent='数组 a = [1, 2, 3, 4, 5]，p 指向 a[0]。'; seg(); r(); };
+  seg(); r();
+}});
+
+/* —— 5 指针与函数 —— */
+LEARN.push({ nav:'指针与函数', rec:'P1001 · P1002 · P1008', html: `
+<h2>指针与函数</h2>
+<p>C 的函数参数全是<b>值传递</b>：传进去的是副本。想改外面的变量，只能把「地址」传进去，函数顺着地址改本体。</p>
+${code(`void swap(int *a, int *b) {
+    int t = *a;   /* t 拿到 x 的值 */
+    *a = *b;      /* 通过地址改 x 本体 */
+    *b = t;       /* 通过地址改 y 本体 */
+}
+int x = 1, y = 2;
+swap(&x, &y);     /* 之后 x=2, y=1 */`)}
+<div class="demo">
+  <p class="cap">单步执行 swap：上面的格子在 main 里，下面的在 swap 里</p>
+  <svg viewBox="0 0 320 228">
+    ${defsSvg('mA5')}
+    <rect class="fr" x="0" y="6" width="320" height="74" rx="10"/>
+    <text class="l" x="8" y="22">main()</text>
+    ${mBox('w5x',16,26,64,40,'x · 0x1000',null,'w5xv','1')}
+    ${mBox('w5y',116,26,64,40,'y · 0x1004',null,'w5yv','2')}
+    <g id="w5fr" style="opacity:0">
+      <rect class="fr" x="0" y="96" width="320" height="126" rx="10"/>
+      <text class="l" x="8" y="112">swap()</text>
+      ${mBox('w5a',16,122,64,40,'a',null,'w5av','—')}
+      ${mBox('w5b',116,122,64,40,'b',null,'w5bv','—')}
+      ${mBox('w5t',216,122,64,40,'t',null,'w5tv','—')}
+      <path id="w5aa" class="ar" d="M48,122 L48,70" marker-end="url(#mA5)"/>
+      <path id="w5ab" class="ar" d="M148,122 L148,70" marker-end="url(#mA5)"/>
+    </g>
+  </svg>
+  <div class="btns">
+    <button id="w5go">下一步</button>
+    <button class="btn-ghost btn" id="w5rs">重置</button>
+  </div>
+  <div class="out" id="w5out">x=1, y=2。点「下一步」开始执行 swap(&amp;x, &amp;y)。</div>
+</div>
+<div class="warnbox">坑：数组传参会退化成指针，<code>void f(int arr[5])</code> 里 <code>sizeof(arr)</code> 是 8（指针大小），不是 20——所以要把长度一起传：<code>f(arr, 5)</code>。</div>`,
+init(){
+  let st = 0;
+  const NOTE = [
+    'swap(&x, &y)：把 x、y 的地址传进去，形参 a、b 各拿到一份地址副本',
+    'int t = *a：顺着 a 找到 x，t 拿到 1',
+    '*a = *b：顺着地址把 x 改成 2（改的就是 main 里的本体）',
+    '*b = t：把 y 改成 1',
+    '函数返回：a、b、t 销毁。交换成功：x=2, y=1'];
+  function r(){
+    $('w5fr').style.opacity = st === 0 ? 0 : (st === 5 ? 0.4 : 1);
+    $('w5av').textContent = st === 0 ? '—' : '&x';
+    $('w5bv').textContent = st === 0 ? '—' : '&y';
+    $('w5tv').textContent = st >= 2 ? '1' : '—';
+    $('w5xv').textContent = st >= 3 ? '2' : '1';
+    $('w5yv').textContent = st >= 4 ? '1' : '2';
+    $('w5go').disabled = st >= 5;
+  }
+  $('w5go').onclick = () => {
+    st++;
+    logTo('w5out', NOTE[st-1], st === 5 ? 'good' : '');
+    if (st === 5) logTo('w5out','结果：x = 2, y = 1','val');
+    r();
+  };
+  $('w5rs').onclick = () => { st = 0;
+    $('w5out').textContent='x=1, y=2。点「下一步」开始执行 swap(&x, &y)。'; r(); };
+  r();
+}});
+
+/* —— 6 数组 vs 指针 —— */
+LEARN.push({ nav:'数组vs指针', rec:'P1009', html: `
+<h2>指针数组 vs 数组指针</h2>
+<p>一字之差，完全两个东西。判断看<b>优先级</b>：<code>[]</code> 高于 <code>*</code>，先跟 <code>[]</code> 结合的是数组；加括号才先跟 <code>*</code> 结合的才是指针。</p>
+${code(`int *p1[5];    /* 数组：装 5 个 int* */
+int (*p2)[5];  /* 指针：指向"5 个 int" */`)}
+<table class="tbl">
+  <tr><th>写法</th><th>是谁</th><th>典型用途</th></tr>
+  <tr><td><code>int *p1[5]</code></td><td>数组，元素是指针</td><td>字符串表：<code>char *names[3]</code></td></tr>
+  <tr><td><code>int (*p2)[5]</code></td><td>指针，指向整个数组</td><td>遍历二维数组的「一行」</td></tr>
+</table>
+<div class="demo">
+  <p class="cap">指针数组：数组里住的是 3 个 char*（点指针格子看它指向谁）</p>
+  <svg viewBox="0 0 320 178">
+    ${defsSvg('mA6')}
+    ${[0,1,2].map(i => {
+      const x = 10 + i*92;
+      return '<g style="cursor:pointer" id="w6g'+i+'">'
+        + '<rect id="w6c'+i+'" class="bc" x="'+x+'" y="16" width="80" height="38" rx="8"/>'
+        + '<text class="a" x="'+(x+6)+'" y="29">names['+i+']</text>'
+        + '<text class="v" x="'+(x+40)+'" y="47" text-anchor="middle">'+HEX(0x2000+i*16)+'</text>'
+        + '<path class="ar" d="M'+(x+40)+',56 L'+(x+40)+',128" marker-end="url(#mA6)"/></g>';
+    }).join('')}
+    ${[['Li',0],['Wang',1],['Zhao',2]].map(s => {
+      const x = 10 + s[1]*92;
+      return '<rect class="bx" x="'+x+'" y="130" width="80" height="34" rx="8"/>'
+        + '<text class="v" x="'+(x+40)+'" y="152" text-anchor="middle">'+s[0]+'</text>';
+    }).join('')}
+  </svg>
+  <div class="out" id="w6out">排序时交换的是这些指针（名片），字符串本体不动。</div>
+</div>
+<div class="demo">
+  <p class="cap">数组指针：p 指向二维数组的一行，p++ 一次跳一整行（5 个 int = 20 字节）</p>
+  <svg viewBox="0 0 320 168">
+    ${defsSvg('mB6')}
+    <text class="a" x="10" y="12">0x1000 · m[0]</text>
+    ${[0,1,2,3,4].map(i => {
+      const x = 10 + i*58;
+      return '<rect class="bc" id="w6r0c'+i+'" x="'+x+'" y="18" width="50" height="34" rx="7"/>'
+        + '<text class="v" x="'+(x+25)+'" y="40" text-anchor="middle">'+(i+1)+'</text>';
+    }).join('')}
+    <text class="a" x="10" y="70">0x1014 · m[1]</text>
+    ${[0,1,2,3,4].map(i => {
+      const x = 10 + i*58;
+      return '<rect class="bc" id="w6r1c'+i+'" x="'+x+'" y="76" width="50" height="34" rx="7"/>'
+        + '<text class="v" x="'+(x+25)+'" y="98" text-anchor="middle">'+(i+6)+'</text>';
+    }).join('')}
+    <g transform="translate(112,124)">
+      <rect class="bx" x="0" y="0" width="96" height="36" rx="9"/>
+      <text class="a" x="6" y="12">p（行指针）</text>
+      <text class="v" id="w6pv" x="48" y="27" text-anchor="middle">0x1000</text>
+    </g>
+    <path id="w6ar" class="ar" d="M160,124 L40,116" marker-end="url(#mB6)"/>
+  </svg>
+  <div class="btns">
+    <button id="w6b1">p++（跳一行）</button>
+    <button id="w6b2">p--（回一行）</button>
+    <button class="btn-ghost btn" id="w6b3">重置</button>
+  </div>
+  <div class="out" id="w6o2">p 指向第 0 行。(*p)[i] 取这一行里的第 i 个。</div>
+</div>`,
+init(){
+  [0,1,2].forEach(i => $('w6g'+i).addEventListener('click', () => {
+    logTo('w6out','names['+i+'] 存的地址 → 指向字符串 "'+['Li','Wang','Zhao'][i]+'"','val');
+  }));
+  let row = 0;
+  function r(){
+    for (let k = 0; k < 5; k++) {
+      $('w6r0c'+k).classList.toggle('cur', row === 0);
+      $('w6r1c'+k).classList.toggle('cur', row === 1);
+    }
+    $('w6pv').textContent = HEX(0x1000 + row*20);
+    $('w6ar').setAttribute('d', row === 0 ? 'M160,124 L40,56' : 'M160,124 L40,114');
+  }
+  $('w6b1').onclick = () => { if (row >= 1) { logTo('w6o2','只有 2 行，不能再 ++ 了','warn'); return; }
+    row++; logTo('w6o2','p++   →   0x1000 到 0x1014，一次 +20 字节（跳过一整行）','val'); r(); };
+  $('w6b2').onclick = () => { if (row <= 0) { logTo('w6o2','已经在第 0 行了','warn'); return; }
+    row--; logTo('w6o2','p--   →   回到 0x1000'); r(); };
+  $('w6b3').onclick = () => { row = 0; $('w6o2').textContent='p 指向第 0 行。(*p)[i] 取这一行里的第 i 个。'; r(); };
+  r();
+}});
+
+/* —— 7 二级指针 —— */
+LEARN.push({ nav:'二级指针', rec:'P1010', html: `
+<h2>二级指针</h2>
+<p>指针自己也是变量，也有地址。存「指针的地址」的指针就是二级指针：<code>int **pp</code>。读法从右往左：pp 是指针，指向 <code>int *</code>。</p>
+${code(`int x = 5;
+int *p = &x;     /* p 指向 x */
+int **pp = &p;   /* pp 指向 p */
+printf("%d\\n", **pp);  /* 5 */
+**pp = 42;       /* 隔两层改掉 x */`)}
+<p>三个名字的分工：<code>pp</code> 是 p 的地址，<code>*pp</code> 就是 p（里面是 &amp;x），<code>**pp</code> 才是 x。真实用途：<code>char **argv</code>（命令行参数表）、函数内修改调用者的指针、链表头插法。</p>
+<div class="demo">
+  <p class="cap">从零搭出一条二级链：p 指向 x，pp 再指向 p</p>
+  <svg viewBox="0 0 320 236">
+    ${defsSvg('mA7')}
+    ${mBox('w7pp',20,16,96,42,'pp · 0x3000',null,'w7ppv','—')}
+    ${mBox('w7p',20,98,96,42,'p · 0x2000',null,'w7pv','—')}
+    ${mBox('w7x',20,180,96,42,'x · 0x1000',null,'w7xv','5')}
+    <path id="w7a1" class="ar" d="M68,58 L68,98" marker-end="url(#mA7)" style="opacity:0"/>
+    <path id="w7a2" class="ar" d="M68,140 L68,180" marker-end="url(#mA7)" style="opacity:0"/>
+    <text class="l" x="150" y="80">pp 存 p 的地址</text>
+    <text class="l" x="150" y="165">p 存 x 的地址</text>
+  </svg>
+  <div class="btns">
+    <button id="w7b1">p = &amp;x</button>
+    <button id="w7b2">pp = &amp;p</button>
+    <button id="w7b3">读 *pp</button>
+    <button id="w7b4">读 **pp</button>
+    <button id="w7b5">**pp = 42</button>
+    <button class="btn-ghost btn" id="w7b6">重置</button>
+  </div>
+  <div class="out" id="w7out">先让 p 指向 x，再让 pp 指向 p。</div>
+</div>`,
+init(){
+  let pa = false, ppa = false, x = 5;
+  function r(){
+    $('w7pv').textContent = pa ? HEX(0x1000) : '—';
+    $('w7ppv').textContent = ppa ? HEX(0x2000) : '—';
+    $('w7xv').textContent = x;
+    $('w7a1').style.opacity = ppa ? 1 : 0;
+    $('w7a2').style.opacity = pa ? 1 : 0;
+  }
+  $('w7b1').onclick = () => { pa = true; logTo('w7out','p = &x   →   链的第一段接好了','good'); r(); };
+  $('w7b2').onclick = () => { if (!pa) { logTo('w7out','p 还没指向 x，先做上一步','warn'); return; }
+                              ppa = true; logTo('w7out','pp = &p   →   链的第二段接好','good'); r(); };
+  $('w7b3').onclick = () => { ppa ? logTo('w7out','*pp == '+HEX(0x2000)+'   （就是 p 本身）','val')
+                                  : logTo('w7out','pp 还没指向 p','warn'); };
+  $('w7b4').onclick = () => { (pa && ppa) ? logTo('w7out','**pp == '+x,'val')
+    : logTo('w7out','链条还没接完整：先 p = &x，再 pp = &p','warn'); };
+  $('w7b5').onclick = () => { if (!(pa && ppa)) { logTo('w7out','链条没接完整，不能解引用两层','warn'); return; }
+                              x = 42; logTo('w7out','**pp = 42   →   x 变成 42，隔两层改到了本体','good'); r(); };
+  $('w7b6').onclick = () => { pa = ppa = false; x = 5;
+    $('w7out').textContent='先让 p 指向 x，再让 pp 指向 p。'; r(); };
+  r();
+}});
+
+/* —— 8 动态内存 —— */
+LEARN.push({ nav:'动态内存', rec:'P1010', html: `
+<h2>动态内存：malloc 与 free</h2>
+<p>局部变量住在<b>栈</b>上，函数一返回就消失；<code>malloc</code> 在<b>堆</b>上申请空间，用多久自己说了算，但用完必须 <code>free</code> 还回去。</p>
+${code(`int *p = malloc(3 * sizeof(int));
+if (p == NULL) return 1;   /* 可能失败 */
+p[0] = 1; p[1] = 2;
+free(p);       /* 用完归还 */
+p = NULL;      /* 防悬空 */`)}
+<ul>
+  <li><b>内存泄漏</b>：忘记 free，这块堆内存再也要不回来。</li>
+  <li><b>悬空指针</b>：free 之后 p 还记着旧地址，再用就是未定义行为。</li>
+  <li><b>重复释放</b>：同一块 free 两次，glibc 直接中止程序。</li>
+</ul>
+<div class="demo">
+  <p class="cap">堆内存的一生：左边的 p 在栈上，右边的块在堆上（红色按钮是错误示范）</p>
+  <svg viewBox="0 0 320 170">
+    ${defsSvg('mA8')}
+    <rect class="fr" x="0" y="6" width="140" height="86" rx="10"/>
+    <text class="l" x="8" y="22">栈</text>
+    ${mBox('w8p',16,28,96,42,'p',null,'w8pv','—')}
+    <rect class="fr" x="160" y="6" width="152" height="158" rx="10"/>
+    <text class="l" x="168" y="22">堆（动态内存）</text>
+    <g id="w8blk" style="opacity:0">
+      ${[0,1,2].map(i => {
+        const x = 172 + i*46;
+        return '<rect class="bx" id="w8c'+i+'" x="'+x+'" y="46" width="40" height="40" rx="7"/>'
+          + '<text class="v" id="w8cv'+i+'" x="'+(x+20)+'" y="71" text-anchor="middle">—</text>';
+      }).join('')}
+      <text class="a" x="172" y="106">0x3000 · 12 字节</text>
+    </g>
+  </svg>
+  <div class="btns">
+    <button id="w8b1">malloc</button>
+    <button id="w8b2">写入</button>
+    <button id="w8b3">free</button>
+    <button id="w8b4">p = NULL</button>
+    <button class="btn-danger btn" id="w8b5">用 *p（错）</button>
+    <button class="btn-danger btn" id="w8b6">再 free（错）</button>
+    <button class="btn-ghost btn" id="w8b7">重置</button>
+  </div>
+  <div class="out" id="w8out">p 还没指向任何堆内存。</div>
+</div>`,
+init(){
+  let st = 0; /* 0未分配 1已分配 2已写入 3已释放(悬空) 4已释放+NULL */
+  const B = ['w8b1','w8b2','w8b3','w8b4','w8b5','w8b6'];
+  function r(){
+    const pv = $('w8pv');
+    pv.textContent = st === 0 ? '—' : (st === 4 ? 'NULL' : HEX(0x3000));
+    pv.style.fill = st === 3 ? 'var(--bad)'
+                  : (st === 4 ? 'var(--text2)' : 'var(--text)');
+    $('w8blk').style.opacity = (st === 0 || st === 4) ? 0 : 1;
+    for (let k = 0; k < 3; k++) {
+      $('w8cv'+k).textContent = st >= 2 ? (k+1) : '—';
+      $('w8c'+k).classList.toggle('freed', st === 3);
+    }
+    const on = [st===0, st===1, st===1||st===2, st===3, st===3, st===1||st===2||st===3];
+    B.forEach((id,k) => $(id).disabled = !on[k]);
+  }
+  $('w8b1').onclick = () => { st=1; logTo('w8out','malloc(3 * sizeof(int)) 成功，p = 0x3000','good'); r(); };
+  $('w8b2').onclick = () => { st=2; logTo('w8out','p[0..2] = 1, 2, 3   堆上的数据随你用多久'); r(); };
+  $('w8b3').onclick = () => { st=3; logTo('w8out','free(p)：内存已归还（红虚线），但 p 还记着 0x3000 —— 悬空指针','warn'); r(); };
+  $('w8b4').onclick = () => { st=4; logTo('w8out','p = NULL：之后 if (p) 一眼看出它无效，这是好习惯','good'); r(); };
+  $('w8b5').onclick = () => logTo('w8out','*p：未定义行为！可能崩溃，也可能悄悄改坏别人的数据','bad');
+  $('w8b6').onclick = () => logTo('w8out','double free：未定义行为，glibc 直接 abort','bad');
+  $('w8b7').onclick = () => { st=0; $('w8out').textContent='p 还没指向任何堆内存。'; r(); };
+  r();
+}});
+
+/* —— 9 const 与指针 —— */
+LEARN.push({ nav:'const与指针', rec:'复习章', html: `
+<h2>const 与指针：三种锁法</h2>
+<p><code>const</code> 和指针组合有三种，锁的东西不一样。口诀：<b>const 在 <code>*</code> 左边锁内容，在 <code>*</code> 右边锁指针</b>。</p>
+<div class="seg" id="w9seg"></div>
+<div class="card" id="w9card"></div>
+<div class="tip">最常见的是第一种：<code>const char *s</code> 表示「我只读这个字符串，不改它」——<code>strlen</code>、<code>strcmp</code> 的参数都这么声明，读到即承诺不改。</div>`,
+init(){
+  var w9sel = 0;
+  const D = [
+    { c:'const int *p;', also:'int const *p（完全等价）', p:1, v:0,
+      d:'内容被锁：不能 *p = 1，但可以 p = &x 换个指向。' },
+    { c:'int *const p;', also:'定义时必须初始化', p:0, v:1,
+      d:'指针被锁：p 一生只指这一个地方，但 *p = 1 随便改。' },
+    { c:'const int *const p;', also:'双锁', p:0, v:0,
+      d:'内容和指向都锁死，只能读。' }];
+  function r(){
+    $('w9seg').innerHTML = D.map((x,k) =>
+      '<button data-k="'+k+'" class="'+(k===w9sel?'sel':'')+'">'+esc(x.c)+'</button>').join('');
+    [...$('w9seg').children].forEach(b => b.onclick = () => { w9sel = +b.dataset.k; r(); });
+    const x = D[w9sel];
+    $('w9card').innerHTML =
+      '<h3 style="margin:2px 0 6px"><code>'+esc(x.c)+'</code></h3>'
+      + '<p style="margin:4px 0">等价/备注：'+esc(x.also)+'</p>'
+      + '<p style="margin:4px 0">改指向 <code>p = &amp;x</code>：'
+      + (x.p ? '<span class="bdg2 ok">可以</span>' : '<span class="bdg2 no">不行</span>')
+      + '　　改内容 <code>*p = 1</code>：'
+      + (x.v ? '<span class="bdg2 ok">可以</span>' : '<span class="bdg2 no">不行</span>') + '</p>'
+      + '<p style="margin:4px 0;color:var(--text2)">'+x.d+'</p>';
+  }
+  r();
+}});
+
+/* —— 10 随堂测验 —— */
+LEARN.push({ nav:'随堂测验', rec:'10 题验收', html: `
+<h2>随堂测验</h2>
+<p class="muted">10 题，当场判对错并给讲解，成绩记录最好的一次。</p>
+<div id="quiz"></div>` ,
+init(){ quizHome(); }});
+
+/* —— 11 速查表 —— */
+LEARN.push({ nav:'速查表', rec:'常回来看看', html: `
+<h2>速查表</h2>
+<h3>声明读法（从右往左读）</h3>
+<table class="tbl">
+  <tr><th>写法</th><th>读法</th></tr>
+  <tr><td><code>int *p</code></td><td>p 是指针，指向 int</td></tr>
+  <tr><td><code>int **pp</code></td><td>pp 是指针，指向 int*</td></tr>
+  <tr><td><code>int *a[5]</code></td><td>a 是数组，装 5 个 int*</td></tr>
+  <tr><td><code>int (*p)[5]</code></td><td>p 是指针，指向 int[5]</td></tr>
+  <tr><td><code>int *f(void)</code></td><td>函数，返回 int*</td></tr>
+  <tr><td><code>int (*f)(int)</code></td><td>f 是指针，指向「int(int)」函数</td></tr>
+</table>
+<h3>常用操作</h3>
+<table class="tbl">
+  <tr><th>写法</th><th>含义</th></tr>
+  <tr><td><code>&amp;x</code> / <code>*p</code></td><td>取地址 / 解引用（互为逆操作）</td></tr>
+  <tr><td><code>p + i</code></td><td>移动 i 个元素（不是 i 字节）</td></tr>
+  <tr><td><code>a[i]</code></td><td>≡ <code>*(a + i)</code></td></tr>
+  <tr><td><code>p-&gt;m</code></td><td>≡ <code>(*p).m</code>，访问结构体成员</td></tr>
+  <tr><td><code>p2 - p1</code></td><td>同数组内两指针的元素距离</td></tr>
+  <tr><td><code>NULL</code></td><td>「不指向任何地方」，可作判断</td></tr>
+</table>
+<h3>常见坑</h3>
+<ul>
+  <li>野指针：定义后先置 <code>NULL</code> 或立刻赋地址再用。</li>
+  <li>返回局部变量的地址——函数一返回它就没了。</li>
+  <li><code>free</code> 后继续用、或 free 两次；free 完顺手 <code>p = NULL</code>。</li>
+  <li><code>char *s = "abc"; s[0] = 'x';</code> —— 字符串字面量不可改，未定义行为。</li>
+  <li>函数内 <code>sizeof(数组参数)</code> 得到的是指针大小 8。</li>
+  <li><code>*p++</code> 移指针，<code>(*p)++</code> 改值——注意括号。</li>
+</ul>
+<div class="tip">总口诀：<b>指针存地址，* 按址取物，&amp; 取物之址；数组名退化首地址，[] 就是 *(加偏移)；传值拿副本，传址改本体；malloc 配 free，free 完置空。</b></div>` });
+
+/* ================= 测验引擎 ================= */
+const QZ = [
+  { q:'int a = 5; int *p = &a;  此时 *p 的值是？',
+    o:['a 的地址','5','p 自己的地址','未定义'], a:1,
+    w:'* 是解引用：顺着 p 里存的地址找到 a，拿到 5。' },
+  { q:'64 位系统上，sizeof(char *) 和 sizeof(double *) 各是多少？',
+    o:['1 和 8','4 和 8','都是 8','取决于指向的类型'], a:2,
+    w:'指针大小只看平台位数（64 位就是 8 字节），与指向什么类型无关。' },
+  { q:'有 int a[5];，表达式 a 的值是？',
+    o:['首元素 a[0] 的地址','整个数组的地址','a[0] 的值','编译错误'], a:0,
+    w:'数组名在表达式里退化为首元素地址；想要「整个数组」的地址要写 &a。' },
+  { q:'a[3] 的等价写法是？',
+    o:['*a + 3','&(a+3)','*(a + 3)','a + 3'], a:2,
+    w:'下标就是偏移：a[i] 完全等价于 *(a + i)。注意 *a+3 是「(*a)+3」，差远了。' },
+  { q:'x = *p++; 执行后发生了什么？',
+    o:['给 *p 的值加 1','先读 *p，然后 p 向后移一个元素','先把 p 移过去再读','编译错误'], a:1,
+    w:'++ 后缀优先级高于 *，它贴着 p，等价于 *(p++)：先取值，指针后移，值不变。' },
+  { q:'想让函数修改调用者的 int 变量，正确做法是？',
+    o:['传 int* 并在函数里用 * 解引用修改','传 int，函数里直接改','只能用全局变量','传 int* 但不解引用'], a:0,
+    w:'值传递拿到的是副本；传地址后 *p = 新值 改的才是本体，这正是 swap 的原理。' },
+  { q:'int *p1[5]; 和 int (*p2)[5]; 的区别是？',
+    o:['都是数组','都是指针','p1 是指针，p2 是数组','p1 是数组，p2 是指针'], a:3,
+    w:'[] 优先级高：p1 先跟 [] 结合，是装指针的数组；p2 被括号强迫先跟 * 结合，是指向数组的指针。' },
+  { q:'free(p) 之后立刻执行 *p = 1，会发生什么？',
+    o:['没事，内存还在','未定义行为，可能崩溃','*p 自动变成 0','编译错误'], a:1,
+    w:'free 后 p 是悬空指针，读写它都是未定义行为。好习惯：free 后立刻 p = NULL。' },
+  { q:'const int *p; 的含义是？',
+    o:['p 不能改指向，能改内容','都不能改','都能改','不能改内容（*p），能改指向（p）'], a:3,
+    w:'const 在 * 左边锁内容：*p = 1 不行，p = &x 可以。反过来 int *const p 是锁指针。' },
+  { q:'char **pp; 表达式 *pp 的类型是？',
+    o:['char**','char','char*','int*'], a:2,
+    w:'每解一层引用就脱一层 *：pp 是 char**，*pp 是 char*，**pp 才是 char。' }
+];
+let qi = 0, qok = 0, qwrong = [];
+function quizHome(){
+  qi = 0; qok = 0; qwrong = [];
+  $('quiz').innerHTML = '<button class="btn" id="qstart">开始测验</button>';
+  $('qstart').onclick = quizQ;
+}
+function quizQ(){
+  const q = QZ[qi];
+  let h = '<p class="muted">第 '+(qi+1)+' / '+QZ.length+' 题　已对 '+qok+'</p>'
+    + '<div class="card"><p style="margin:0 0 8px"><code>'+esc(q.q)+'</code></p>';
+  q.o.forEach((o,k) => { h += '<button class="opt" data-k="'+k+'">'+String.fromCharCode(65+k)+'. '+esc(o)+'</button>'; });
+  h += '<div id="qwhy"></div></div>';
+  $('quiz').innerHTML = h;
+  [...$('quiz').querySelectorAll('.opt')].forEach(b => b.onclick = () => {
+    const k = +b.dataset.k, right = k === q.a;
+    [...$('quiz').querySelectorAll('.opt')].forEach((x,i) => {
+      x.disabled = true;
+      if (i === q.a) x.classList.add('right');
+      else if (i === k) x.classList.add('wrong');
+      else x.classList.add('dim');
+    });
+    if (right) qok++; else qwrong.push(qi);
+    $('qwhy').innerHTML = '<div class="why"><b>'+(right ? '答对了' : '答错了')+'。</b> '+q.w+'</div>'
+      + '<button class="btn" id="qnext">'+(qi+1 < QZ.length ? '下一题' : '看成绩')+'</button>';
+    $('qnext').onclick = () => { qi++; qi < QZ.length ? quizQ() : quizEnd(); };
+  });
+}
+function quizEnd(){
+  const best = Math.max(qok, +(store.get('ptroj_quiz') || 0));
+  store.set('ptroj_quiz', best);
+  const cmt = qok >= 9 ? '非常扎实，指针这关过了' : qok >= 7 ? '不错，错题看一遍讲解' : qok >= 5 ? '基础有了，回头翻翻错的那几章' : '建议从第 1 章再来一轮，每个演示都动手点一遍';
+  let h = '<div class="card"><p style="margin:0">得分 <b style="font-size:26px;font-family:var(--mono)">'+qok+'</b> / 10　（最好成绩 '+best+'）</p>'
+    + '<p style="color:var(--text2)">'+cmt+'</p>';
+  if (qwrong.length) {
+    h += '<p style="margin:8px 0 2px">错题回顾：</p><ul style="margin:2px 0;padding-left:20px">';
+    qwrong.forEach(i => { h += '<li style="font-size:13px">'+esc(QZ[i].q)+'<br><span style="color:var(--text2)">'+QZ[i].w+'</span></li>'; });
+    h += '</ul>';
+  }
+  h += '<div class="btns"><button class="btn" id="qagain">再测一次</button><button class="btn-ghost btn" id="qhome">回目录</button></div></div>';
+  $('quiz').innerHTML = h;
+  $('qagain').onclick = quizHome;
+  $('qhome').onclick = () => { location.hash = '#/learn/0'; };
+}
+/* ================= 本地数据 ================= */
+const APP = $('app');
+let solved = {}; try { solved = JSON.parse(store.get('ptroj_solved')||'{}'); } catch(e){}
+let subs = []; try { subs = JSON.parse(store.get('ptroj_subs')||'[]'); } catch(e){}
+let readSet = new Set(); try { readSet = new Set(JSON.parse(store.get('ptroj_read')||'[0]')); } catch(e){}
+const byId = {}; PROBLEMS.forEach(p => byId[p.id] = p);
+function updateNav(){ $('navProg').textContent = '已解决 ' + Object.keys(solved).length + '/' + PROBLEMS.length; }
+function saveSolved(){ try{ store.set('ptroj_solved', JSON.stringify(solved)); }catch(e){} updateNav(); }
+function saveSubs(){ try{ store.set('ptroj_subs', JSON.stringify(subs.slice(0,50))); }catch(e){} }
+function fmtTime(ts){
+  const d = new Date(ts);
+  const p = n => String(n).padStart(2,'0');
+  return (d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+const NORM = s => String(s||'').replace(/\r/g,'').trim().split(/\s+/).filter(Boolean).join(' ');
+
+/* ================= 在线编译引擎 ================= */
+const GB_IDS = ['cg142','cg143','cg141','cg134','cg133','cg132','cg124','cg114'];
+let gbId = store.get('ptroj_gb') || '';
+const stripAnsi = s => String(s||'').replace(/\x1b\[[0-9;]*[A-Za-z]/g, '').replace(/[\x00-\x08\x0b-\x1f]/g, '');
+async function fetchT(url, opts, ms){
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms || 30000);
+  try { return await fetch(url, Object.assign({}, opts, { signal: ctl.signal })); }
+  finally { clearTimeout(t); }
+}
+function parseGb(j){
+  const br = j.buildResult || {};
+  if (!j.didExecute || (br.code == null ? 1 : br.code) !== 0){
+    const msg = stripAnsi((br.stderr||[]).map(x => x.text).join('\n')) || '编译失败';
+    return { ce:true, msg };
+  }
+  const err = (j.stderr||[]).map(x => x.text).join('\n');
+  if (j.timedOut) return { tle:true, out:'', msg:'超出时限' };
+  if (j.code !== 0) return { re:true, exit:j.code, msg: err || ('进程退出码 ' + j.code) };
+  return { out:(j.stdout||[]).map(x => x.text).join('\n'), ms:j.execTime, exit:0 };
+}
+async function gbRun(code, stdin){
+  const ids = gbId ? [gbId].concat(GB_IDS.filter(x => x !== gbId)) : GB_IDS;
+  let lastErr;
+  for (const id of ids){
+    try {
+      const r = await fetchT('https://godbolt.org/api/compiler/' + id + '/compile', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', 'Accept':'application/json' },
+        body: JSON.stringify({ source: code, options: {
+          userArguments:'-O2 -std=c11',
+          executeParameters:{ stdin: stdin, args: [] },
+          compilerOptions:{ executorRequest:true, skipAsm:true },
+          filters:{ execute:true } } })
+      }, 20000);
+      if (r.status === 404) { lastErr = new Error('404'); continue; }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      gbId = id;
+      try { store.set('ptroj_gb', id); } catch(e){}
+      return parseGb(j);
+    } catch(e){
+      lastErr = e;
+      /* 主机连不上（超时/断网）就不必再换编译器版本了，直接交给下一个通道 */
+      if (e && (e.name === 'AbortError' || e instanceof TypeError)) break;
+    }
+  }
+  throw lastErr || new Error('Godbolt 不可达');
+}
+let pistonVer = null;
+async function pistonRun(code, stdin){
+  if (!pistonVer){
+    const r = await fetchT('https://emkc.org/api/v2/piston/runtimes', {}, 15000);
+    const l = await r.json();
+    const c = l.find(x => x.language === 'c' || (x.aliases||[]).indexOf('c') >= 0);
+    pistonVer = c ? c.version : '10.2.0';
+  }
+  const r = await fetchT('https://emkc.org/api/v2/piston/execute', {
+    method:'POST', headers:{ 'Content-Type':'application/json' },
+    body: JSON.stringify({ language:'c', version:pistonVer, files:[{ content: code }], stdin })
+  }, 30000);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json();
+  if (!j.run) return { ce:true, msg:(j.compile && j.compile.output) || '编译失败' };
+  if (j.run.code !== 0) return { re:true, exit:j.run.code, msg:j.run.stderr || '运行错误' };
+  return { out:j.run.stdout || '', ms:null, exit:0 };
+}
+async function wandRun(code, stdin){
+  const r = await fetchT('https://wandbox.org/api/compile.json', {
+    method:'POST', headers:{ 'Content-Type':'application/json' },
+    body: JSON.stringify({ code, compiler:'gcc-head', options:'warning', stdin })
+  }, 30000);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json();
+  const out = j.program_output || '';
+  if (j.status !== '0' && !out)
+    return { ce:true, msg: stripAnsi(j.compiler_error || j.compiler_message || '编译失败') };
+  if (j.status !== '0') return { re:true, msg: stripAnsi(j.program_error || ('退出码 ' + j.status)) };
+  return { out, ms:null, exit:0 };
+}
+/* 手机代理通道：页面本身由手机服务器发出，同源转发到境外编译站，
+   电脑直连境外网络不通时依然能评测（前提：本页面通过 http://手机IP:8666 访问） */
+async function localRun(code, stdin){
+  const id = gbId || 'cg142';
+  const r = await fetchT(location.protocol + '//' + location.host + '/api/gb?id=' + id, {
+    method:'POST',
+    headers:{ 'Content-Type':'application/json' },
+    body: JSON.stringify({ source: code, options:{
+      userArguments:'-O2 -std=c11',
+      executeParameters:{ stdin: stdin, args: [] },
+      compilerOptions:{ executorRequest:true, skipAsm:true },
+      filters:{ execute:true } } })
+  }, 50000);
+  if (!r.ok){
+    const j = await r.json().catch(() => ({}));
+    if (j.proxyError) throw new Error('代理转发失败: ' + j.proxyError);
+    throw new Error('HTTP ' + r.status);
+  }
+  return parseGb(await r.json());
+}
+const CHANNELS = [];
+if (location.protocol === 'http:' || location.protocol === 'https:')
+  CHANNELS.push(['手机代理', localRun]);
+CHANNELS.push(['Godbolt', gbRun], ['Piston', pistonRun], ['Wandbox', wandRun]);
+async function runAny(code, stdin, onMsg){
+  let errs = [];
+  for (const ch of CHANNELS){
+    if (onMsg) onMsg('正在连接 ' + ch[0] + '…');
+    try { const r = await ch[1](code, stdin); r.ch = ch[0]; return r; }
+    catch(e){
+      errs.push(ch[0] + ': ' + ((e && e.name === 'AbortError') ? '超时' : (e && e.message) || e));
+      if (onMsg) onMsg(ch[0] + ' 不可用，切换下一个通道…');
+    }
+  }
+  throw new Error('所有编译通道均不可用\n' + errs.join('\n'));
+}
+
+/* ================= 编辑器 ================= */
+function updateGutter(){
+  const ta = $('codeTa'), n = ta.value.split('\n').length;
+  let s = '';
+  for (let i = 1; i <= n; i++) s += i + '\n';
+  $('gut').textContent = s;
+}
+/* ================= 编辑器增强：实时高亮 / 括号匹配 / 自动配对缩进 ================= */
+const ED_TK = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)*')|(^[ \t]*#[^\n]*)|\b(int|char|void|long|short|unsigned|const|static|struct|if|else|for|while|do|return|sizeof|typedef)\b|\b(NULL|malloc|free|printf|scanf|strcmp|strcpy|strlen|swap|minmax|main)\b|([A-Za-z_]\w*)(?=\s*\()|(0x[0-9A-Fa-f]+|\b\d+\b)/gm;
+const ED_CLS = ['c','s','s','k','k','f','f','n'];
+function edEsc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function edWrap(t, cls, brk){
+  if (!t) return '';
+  const e = edEsc(t);
+  return brk ? '<span class="brk">'+e+'</span>'
+       : cls ? '<span class="'+cls+'">'+e+'</span>' : e;
+}
+function edSeg(text, from, to, cls, brkSet){
+  let html = '', buf = '', brk = brkSet.has(from);
+  for (let i = from; i < to; i++){
+    const b = brkSet.has(i);
+    if (b !== brk){ html += edWrap(buf, cls, brk); buf = ''; brk = b; }
+    buf += text[i];
+  }
+  return html + edWrap(buf, cls, brk);
+}
+function edRender(text, brkSet){
+  brkSet = brkSet || new Set();
+  let html = '', last = 0, m;
+  ED_TK.lastIndex = 0;
+  while ((m = ED_TK.exec(text))){
+    if (m.index > last) html += edSeg(text, last, m.index, '', brkSet);
+    let cls = '';
+    for (let g = 1; g <= 8; g++) if (m[g] !== undefined){ cls = ED_CLS[g-1]; break; }
+    html += edSeg(text, m.index, ED_TK.lastIndex, cls, brkSet);
+    last = ED_TK.lastIndex;
+  }
+  if (last < text.length) html += edSeg(text, last, text.length, '', brkSet);
+  $('hlCode').innerHTML = html + '\n';
+  const hl = $('hlLayer'), ta = $('codeTa');
+  hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft;
+}
+function edMatches(text){
+  const map = new Map(), st = {'(':[],'[':[],'{':[]}, rev = {')':'(', ']':'[', '}':'{'};
+  let i = 0;
+  while (i < text.length){
+    const ch = text[i], c2 = text[i+1];
+    if (ch === '/' && c2 === '/'){ while (i < text.length && text[i] !== '\n') i++; continue; }
+    if (ch === '/' && c2 === '*'){ i += 2; while (i < text.length && !(text[i] === '*' && text[i+1] === '/')) i++; i = Math.min(text.length, i+2); continue; }
+    if (ch === '"' || ch === "'"){ i++; while (i < text.length && text[i] !== ch){ if (text[i] === '\\') i++; i++; } i++; continue; }
+    if (st[ch]) st[ch].push(i);
+    else if (rev[ch] && st[rev[ch]].length){ const j = st[rev[ch]].pop(); map.set(j, i); map.set(i, j); }
+    i++;
+  }
+  return map;
+}
+function edBrace(){
+  const ta = $('codeTa');
+  if (ta.selectionStart !== ta.selectionEnd){ edRender(ta.value); return; }
+  const v = ta.value, all = '([{)]}';
+  const map = edMatches(v);
+  let idx = -1;
+  if (ta.selectionStart > 0 && all.indexOf(v[ta.selectionStart-1]) >= 0) idx = ta.selectionStart-1;
+  else if (ta.selectionStart < v.length && all.indexOf(v[ta.selectionStart]) >= 0) idx = ta.selectionStart;
+  const set = new Set();
+  if (idx >= 0 && map.has(idx)){ set.add(idx); set.add(map.get(idx)); }
+  edRender(v, set);
+}
+function edCursor(){
+  const ta = $('codeTa');
+  const ln = ta.value.slice(0, ta.selectionStart).split('\n');
+  $('curPos').textContent = '行 ' + ln.length + '，列 ' + (ln[ln.length-1].length + 1);
+}
+function edSync(){ edBrace(); edCursor(); }
+function edInsert(ta, s){
+  let ok = false;
+  try { ok = document.execCommand && document.execCommand('insertText', false, s); } catch(e){ ok = false; }
+  if (ok){
+    /* 个别浏览器 execCommand 不触发 input 事件，手动补一发保持行号/高亮同步 */
+    ta.dispatchEvent(new Event('input'));
+  } else {
+    const st = ta.selectionStart, en = ta.selectionEnd;
+    ta.value = ta.value.slice(0, st) + s + ta.value.slice(en);
+    ta.setSelectionRange(st + s.length, st + s.length);
+    ta.dispatchEvent(new Event('input'));
+  }
+}
+function edLines(ta){
+  const v = ta.value, st = ta.selectionStart, en = ta.selectionEnd;
+  const ls = v.lastIndexOf('\n', st-1) + 1;
+  let le = v.indexOf('\n', en); if (le < 0) le = v.length;
+  return [ls, le];
+}
+function edToggleComment(ta){
+  const [ls, le] = edLines(ta);
+  const lines = ta.value.slice(ls, le).split('\n');
+  const allC = lines.every(l => /^\s*\/\//.test(l));
+  const out = lines.map(l => allC ? l.replace(/^(\s*)\/\/ ?/, '$1')
+    : (l.trim() ? l.replace(/^(\s*)/, '$1// ') : l)).join('\n');
+  ta.setSelectionRange(ls, le);
+  edInsert(ta, out);
+  ta.setSelectionRange(ls, ls + out.length);
+}
+function edOutdent(ta){
+  const [ls, le] = edLines(ta);
+  const out = ta.value.slice(ls, le).split('\n').map(l => l.replace(/^ {1,4}/, '')).join('\n');
+  ta.setSelectionRange(ls, le);
+  edInsert(ta, out);
+}
+function edKeydown(e, ta, onSubmit){
+  if (e.isComposing || e.keyCode === 229) return;
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'Enter' || e.key === '\n')){ e.preventDefault(); onSubmit(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key === '/'){ e.preventDefault(); edToggleComment(ta); return; }
+  if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey){
+    e.preventDefault();
+    if (e.shiftKey) edOutdent(ta); else edInsert(ta, '    ');
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const v = ta.value, st = ta.selectionStart, en = ta.selectionEnd;
+  const sel = v.slice(st, en);
+  const PAIR = {'(':')', '[':']', '{':'}', '"':'"', "'":"'"};
+  if (PAIR[e.key] && PAIR[e.key] !== undefined && '([{'.indexOf(e.key) >= 0){
+    e.preventDefault();
+    if (sel){ edInsert(ta, e.key + sel + PAIR[e.key]); ta.setSelectionRange(st+1, st+1+sel.length); edSync(); return; }
+    edInsert(ta, e.key + PAIR[e.key]);
+    ta.setSelectionRange(st+1, st+1); edSync(); return;
+  }
+  if (QUOTE_OK(e.key)){
+    if (sel){ e.preventDefault(); edInsert(ta, e.key + sel + e.key); ta.setSelectionRange(st+1, st+1+sel.length); edSync(); return; }
+    if (v[en] === e.key){ e.preventDefault(); ta.setSelectionRange(st+1, st+1); edSync(); return; }
+    if (/\w/.test(v[en] || '')) return;
+    e.preventDefault(); edInsert(ta, e.key + e.key);
+    ta.setSelectionRange(st+1, st+1); edSync(); return;
+  }
+  if (')]}'.indexOf(e.key) >= 0 && st === en && v[en] === e.key){
+    e.preventDefault(); ta.setSelectionRange(st+1, st+1); edSync(); return;
+  }
+  if (e.key === 'Backspace' && st === en && st > 0 && PAIR[v[st-1]] === v[st]){
+    e.preventDefault();
+    ta.setSelectionRange(st-1, st+1); edInsert(ta, '');
+    return;
+  }
+  if (e.key === 'Enter'){
+    e.preventDefault();
+    const lineStart = v.lastIndexOf('\n', st-1) + 1;
+    const line = v.slice(lineStart, st);
+    const indent = (line.match(/^[ \t]*/) || [''])[0];
+    if (/\{\s*$/.test(line.trimEnd()) && /^\s*\}/.test(v.slice(en))){
+      edInsert(ta, '\n' + indent + '    \n' + indent);
+      const c = st + 1 + indent.length + 4;
+      ta.setSelectionRange(c, c);
+      edSync(); return;
+    }
+    edInsert(ta, '\n' + indent + (/\{\s*$/.test(line.trimEnd()) ? '    ' : ''));
+    edSync(); return;
+  }
+}
+function QUOTE_OK(k){ return k === '"' || k === "'"; }
+
+/* ================= 评测 ================= */
+function appendTp(idx, r){
+  const list = $('tpList');
+  if (!list) return;
+  const NAME = { AC:'Accepted', WA:'Wrong Answer', RE:'Runtime Error', CE:'Compile Error', TLE:'Time Limit Exceeded' };
+  const div = document.createElement('div');
+  div.className = 'tp';
+  div.innerHTML = '<span class="tp-n">#' + (idx+1) + '</span>'
+    + '<span class="tp-s st-' + r.st + '">' + NAME[r.st] + '</span>'
+    + '<span class="tp-ms">' + (r.ms != null ? r.ms + 'ms' : '—') + '</span>'
+    + '<span class="tp-note">' + esc(r.note || '') + '</span>'
+    + (r.detail ? '<div class="tp-d">'
+        + '<div class="smp-h">输入</div><pre class="io">' + esc(r.detail.in) + '</pre>'
+        + '<div class="smp-h">期望输出</div><pre class="io">' + esc(r.detail.exp) + '</pre>'
+        + '<div class="smp-h">你的输出</div><pre class="io">' + esc(r.detail.got || '(空)') + '</pre></div>' : '');
+  div.onclick = () => div.classList.toggle('open');
+  list.appendChild(div);
+}
+async function submitJudge(p){
+  const src = $('codeTa').value;
+  const box = $('judgeBox');
+  box.classList.remove('hidden');
+  if (!src.trim()){ box.innerHTML = '<div class="jd-head">代码是空的，先写点东西吧</div>'; return; }
+  const missing = (p.tokens||[]).filter(t => src.indexOf(t) < 0);
+  const n = p.tests.length;
+  $('btnSubmit').disabled = true; $('btnRun').disabled = true;
+  let cancelled = false;
+  box.innerHTML = '<div class="jd-head"><span class="spin"></span><span id="jdStat">评测中 0/' + n + '</span>'
+    + '<span id="jdChan" class="muted" style="font-weight:400"></span><span class="flex-sp"></span>'
+    + '<button class="btn btn-ghost btn-sm" id="btnCancel">取消</button></div>'
+    + '<div class="tp-list" id="tpList"></div><div id="jdTail"></div>';
+  $('btnCancel').onclick = () => { cancelled = true; $('jdChan').textContent = '正在取消…'; };
+  const chanMsg = m => { const el = $('jdChan'); if (el) el.textContent = m; };
+  let pass = 0, ce = null, lastCh = '';
+  let hasTLE = false;
+  for (let i = 0; i < n; i++){
+    if (cancelled) break;
+    $('jdStat').textContent = '评测中 ' + (i+1) + '/' + n;
+    let res;
+    try { res = await runAny(src, p.tests[i].in, chanMsg); }
+    catch(e){
+      box.innerHTML = '<div class="jd-head">评测失败</div>'
+        + '<div class="console" style="border:none;background:none;padding:0">' + esc(e.message) + '</div>'
+        + '<p class="muted">提示：在线评测需要能访问 godbolt.org 的网络，可稍后重试；学习章节不受影响。</p>';
+      $('btnSubmit').disabled = false; $('btnRun').disabled = false;
+      return;
+    }
+    lastCh = res.ch;
+    if (res.ce){
+      ce = res;
+      appendTp(i, { st:'CE', ms:null, note:String(res.msg).split('\n').slice(-2).join(' ').slice(0,140) });
+      break;
+    }
+    const got = res.out || '';
+    let st;
+    if (res.tle || (res.ms != null && res.ms > p.tl)){
+      st = 'TLE'; hasTLE = true;
+    }
+    else if (res.re) st = 'RE';
+    else if (NORM(got) === NORM(p.tests[i].out)){ st = 'AC'; pass++; }
+    else st = 'WA';
+    appendTp(i, { st, ms:res.ms,
+      note: st === 'TLE' ? '超出时间限制（限 ' + p.tl + 'ms）'
+          : st === 'RE' ? String(res.msg||'').slice(0,120) : '',
+      detail: st === 'AC' ? null : { in:p.tests[i].in, exp:p.tests[i].out, got } });
+  }
+  if (cancelled){
+    $('jdTail').innerHTML = '<p class="muted">评测已取消。代码和草稿都还在，网络恢复后重新提交即可。</p>';
+    $('btnSubmit').disabled = false; $('btnRun').disabled = false;
+    return;
+  }
+  let vName, vCls, score;
+  if (ce){ vName = 'Compile Error'; vCls = 'v-CE'; score = 0; }
+  else if (pass === n){ vName = 'Accepted'; vCls = 'v-AC'; score = 100; }
+  else if (hasTLE){ vName = 'Time Limit Exceeded'; vCls = 'v-TLE'; score = Math.round(pass / n * 100); }
+  else { vName = 'Wrong Answer'; vCls = 'v-WA'; score = Math.round(pass / n * 100); }
+  let tail = '<p style="margin:12px 0 6px"><span class="verdict ' + vCls + '">' + vName + '</span>'
+    + '　得分 <b style="font-family:var(--mono)">' + score + '</b> / 100'
+    + '　<span class="muted">通过 ' + pass + '/' + n + ' 个测试点 · 通道 ' + lastCh + '</span></p>';
+  if (missing.length)
+    tail += '<div class="notice">代码中未检测到 <b>' + missing.map(esc).join('</b>、<b>') + '</b>：本题要求通过指针完成，请对照题意检查。</div>';
+  if (ce)
+    tail += '<div class="console" style="margin-top:8px">' + esc(ce.msg) + '</div>';
+  if (score === 100 && !solved[p.id]){
+    solved[p.id] = true; saveSolved();
+    const nextP = PROBLEMS[PROBLEMS.indexOf(p) + 1];
+    tail += '<div class="tip" style="border-color:var(--ok)">恭喜，这道题通过了！想细抠就翻翻这题的题解。</div>'
+      + '<div class="btns">' + (nextP
+        ? '<a class="btn" href="#/problem/' + nextP.id + '">下一题：' + nextP.id + ' ' + esc(nextP.title) + ' →</a>'
+        : '<a class="btn" href="#/problems">回题库</a>') + '</div>';
+  }
+  $('jdTail').innerHTML = tail;
+  subs.unshift({ ts: Date.now(), pid: p.id,
+    v: ce ? 'CE' : (pass === n ? 'AC' : (hasTLE ? 'TLE' : 'WA')), score, pass, total: n });
+  saveSubs();
+  $('btnSubmit').disabled = false; $('btnRun').disabled = false;
+}
+async function doRun(){
+  const src = $('codeTa').value, sin = $('stdinTa').value;
+  const box = $('runBox');
+  box.classList.remove('hidden');
+  if (!src.trim()){ box.textContent = '代码是空的，先写点东西吧'; return; }
+  box.textContent = '运行中…';
+  $('btnRun').disabled = true;
+  try {
+    const res = await runAny(src, sin, m => { box.textContent = m; });
+    if (res.ce){ box.textContent = '编译失败（' + res.ch + '）\n\n' + res.msg; }
+    else {
+      let s = '程序输出：\n' + (res.out || '(无输出)');
+      if (res.tle) s = '超出时限\n\n' + s;
+      if (res.re) s += '\n\n运行时错误：' + (res.msg || '') + '\n（退出码 ' + res.exit + '）';
+      s += '\n\n—— 耗时 ' + (res.ms != null ? res.ms + 'ms' : '-') + ' · 通道 ' + res.ch;
+      box.textContent = s;
+    }
+  } catch(e){
+    box.textContent = '运行失败：' + e.message + '\n提示：需要能访问 godbolt.org 的网络。';
+  }
+  $('btnRun').disabled = false;
+}
+
+/* ================= 页面 ================= */
+function viewHome(){
+  const nSolved = Object.keys(solved).length;
+  const best = store.get('ptroj_quiz');
+  let recent = '';
+  if (subs.length){
+    recent = '<div class="card"><h3 style="margin-top:0">最近提交</h3>'
+      + subs.slice(0,5).map(s => '<div style="display:flex;gap:10px;font-size:13.5px;padding:4px 0">'
+        + '<span class="mono dim">' + fmtTime(s.ts) + '</span>'
+        + '<a href="#/problem/' + s.pid + '">' + s.pid + ' ' + (byId[s.pid] ? byId[s.pid].title : '') + '</a>'
+        + '<span class="tp-s st-' + s.v + '" style="min-width:auto">' + s.v + '</span>'
+        + '<span class="mono dim">' + s.score + ' 分</span></div>').join('') + '</div>';
+  }
+  APP.innerHTML = `
+  <div class="hero">
+    <div class="wm">*</div>
+    <h1>指针，从怕到懂。</h1>
+    <p>` + PROBLEMS.length + ` 道指针专项题、12 章交互式图解、真实 GCC 在线评测——像洛谷一样逐测试点判定，学习进度自动保存在本机浏览器。</p>
+    <a class="btn" href="#/problems">进入题库</a>
+    <a class="btn btn-ghost" href="#/learn">从零学习</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>` + nSolved + `<span style="font-size:14px;color:var(--text2)">/` + PROBLEMS.length + `</span></b><span>已解决题目</span></div>
+    <div class="stat"><b>` + subs.length + `</b><span>累计提交</span></div>
+    <div class="stat"><b>` + (best ? esc(best) : '—') + `<span style="font-size:14px;color:var(--text2)">/10</span></b><span>测验最好成绩</span></div>
+  </div>
+  <div class="cards3">
+    <a class="card" href="#/learn" style="display:block">
+      <h3 style="margin:0 0 6px">学习手册</h3>
+      <p class="muted" style="margin:0">12 章由浅入深：内存图解、单步 swap、*p++ 实验、malloc 的一生，每个演示都能动手点。</p>
+    </a>
+    <a class="card" href="#/problems" style="display:block">
+      <h3 style="margin:0 0 6px">专项题库</h3>
+      <p class="muted" style="margin:0">从 swap 到行指针、动态数组，每题 4-5 个测试点，带提示与完整题解。</p>
+    </a>
+    <a class="card" href="#/learn/10" style="display:block">
+      <h3 style="margin:0 0 6px">测验 + 速查</h3>
+      <p class="muted" style="margin:0">10 题随堂验收当场判分；速查表覆盖声明读法、常见坑与口诀。</p>
+    </a>
+  </div>` + recent;
+}
+
+let pFilter = -1;
+function viewProblems(){
+  APP.innerHTML = '<h1 class="pg-t">题库</h1><div class="chips" id="dchips"></div>'
+    + '<div class="card table-card" style="padding:4px 12px;overflow-x:auto"><table class="tbl">'
+    + '<thead><tr><th>状态</th><th>题号</th><th>题目</th><th>难度</th><th class="hide-m">标签</th><th>通过/提交</th></tr></thead>'
+    + '<tbody id="ptbody"></tbody></table></div>'
+    + '<p class="muted">点任意一行进入题目。评测为真实 GCC 编译（-O2），逐测试点判定，判定忽略行末多余空白。</p>';
+  renderDChips(); renderPRows();
+}
+function renderDChips(){
+  const opts = [[-1,'全部'],[0,'入门'],[1,'普及−'],[2,'普及']];
+  $('dchips').innerHTML = opts.map(o =>
+    '<button class="chip' + (pFilter === o[0] ? ' on' : '') + '" data-d="' + o[0] + '">' + o[1] + '</button>').join('');
+  [...$('dchips').children].forEach(b => b.onclick = () => { pFilter = +b.dataset.d; renderDChips(); renderPRows(); });
+}
+function renderPRows(){
+  $('ptbody').innerHTML = PROBLEMS
+    .filter(p => pFilter < 0 || p.diff === pFilter)
+    .map(p => {
+      const nTry = subs.filter(s => s.pid === p.id).length;
+      const st = solved[p.id]
+        ? '<span class="tp-s st-AC" style="min-width:auto">已解决</span>'
+        : (nTry ? '<span class="tp-s st-WA" style="min-width:auto">已尝试</span>' : '<span class="dim">—</span>');
+      return '<tr class="rrow" data-id="' + p.id + '">'
+        + '<td>' + st + '</td>'
+        + '<td class="mono">' + p.id + '</td>'
+        + '<td><b>' + esc(p.title) + '</b></td>'
+        + '<td>' + diffBadge(p) + '</td>'
+        + '<td class="hide-m"><span class="muted">' + p.tags.map(esc).join(' · ') + '</span></td>'
+        + '<td class="mono dim">' + (solved[p.id] ? 1 : 0) + '/' + nTry + '</td></tr>';
+    }).join('');
+  [...$('ptbody').querySelectorAll('tr')].forEach(tr =>
+    tr.onclick = () => { location.hash = '#/problem/' + tr.dataset.id; });
+}
+
+function viewProblem(pid){
+  const p = byId[pid];
+  const idx = PROBLEMS.indexOf(p);
+  const prevP = PROBLEMS[idx - 1], nextP = PROBLEMS[idx + 1];
+  const saved = store.get('ptroj_draft_' + pid);
+  const nTry = subs.filter(s => s.pid === pid).length;
+  const pStat = solved[pid]
+    ? ' <span class="bdg" style="background:var(--ok)">已解决</span>'
+    : (nTry ? ' <span class="muted">已尝试 ' + nTry + ' 次</span>' : '');
+  APP.innerHTML = `
+  <div class="crumb" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <a href="#/problems">题库</a> / <span class="pid">` + pid + `</span>
+    <span class="flex-sp"></span>
+    ` + (prevP ? '<a class="btn btn-ghost btn-sm" href="#/problem/' + prevP.id + '">← ' + prevP.id + '</a>' : '<span class="muted">已是第一题</span>') + `
+    ` + (nextP ? '<a class="btn btn-sm" href="#/problem/' + nextP.id + '">' + nextP.id + ' →</a>' : '') + `
+  </div>
+  <div class="p-head">
+    <h1><span class="pid">` + pid + `</span> ` + esc(p.title) + `</h1>` + diffBadge(p) +
+    p.tags.map(t => '<span class="tag">' + esc(t) + '</span>').join('') + pStat + `
+    <div class="muted" style="font-size:13px;margin-top:2px">时间限制（每个测试点）：` + (p.tl/1000).toFixed(2) + ` s</div>
+  </div>
+  <div class="chips" id="pnav"></div>
+  <div class="p-grid">
+    <section class="card stmt">
+      <h2>题目描述</h2>` + p.desc + `
+      <h2>输入格式</h2>` + p.inFmt + `
+      <h2>输出格式</h2>` + p.outFmt + `
+      <h2>样例</h2>
+      ` + p.samples.map((s,i) =>
+        '<div class="smp"><div class="smp-h">输入 #' + (i+1) + '</div><pre class="io">' + esc(s.in) + '</pre>'
+        + '<div class="smp-h">输出 #' + (i+1) + '</div><pre class="io">' + esc(s.out) + '</pre></div>').join('') + `
+      <details class="fold"><summary>查看提示</summary><div class="fold-body">` + p.hint + `</div></details>
+      <details class="fold sol"><summary>查看题解（建议先自己写）</summary><div class="fold-body">
+        ` + p.sol.explain + `
+        <h3>参考代码</h3>
+        <pre class="code">` + hl(p.sol.code) + `</pre>
+        <button class="btn btn-ghost btn-sm" id="loadSol">把参考代码载入编辑器</button>
+      </div></details>
+    </section>
+    <section class="card ed">
+      <div class="ed-bar">
+        <span class="mono dim" style="font-size:12.5px">C · GCC -O2 -std=c11</span>
+        <span class="mono dim" id="curPos" style="font-size:12px">行 1，列 1</span>
+        <span class="flex-sp"></span>
+        <button class="btn btn-ghost btn-sm" id="btnReset">重置</button>
+        <button class="btn btn-ghost btn-sm" id="btnRun">运行 ▸</button>
+        <button class="btn btn-sm" id="btnSubmit">提交评测</button>
+      </div>
+      <div class="ed-body"><pre class="gutter" id="gut">1</pre><div class="ed-stack"><pre class="hl-layer" id="hlLayer" aria-hidden="true"><code id="hlCode"></code></pre><textarea id="codeTa" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></div>
+      <details class="stdin"><summary>自定义输入（stdin，仅「运行」使用）</summary>
+        <textarea id="stdinTa" spellcheck="false" placeholder="运行时喂给程序的输入"></textarea></details>
+      <div id="runBox" class="console hidden"></div>
+      <div id="judgeBox" class="judge hidden"></div>
+    </section>
+  </div>`;
+  const ta = $('codeTa');
+  ta.value = saved != null ? saved : p.starter;
+  updateGutter(); edSync();
+  ta.addEventListener('input', () => {
+    updateGutter(); edSync();
+    try { store.set('ptroj_draft_' + pid, ta.value); } catch(e){}
+  });
+  ta.addEventListener('scroll', () => {
+    $('gut').scrollTop = ta.scrollTop;
+    const hl = $('hlLayer'); hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft;
+  });
+  ta.addEventListener('keydown', e => edKeydown(e, ta, () => submitJudge(p)));
+  ta.addEventListener('keyup', edSync);
+  ta.addEventListener('click', edSync);
+  $('btnRun').onclick = doRun;
+  $('btnSubmit').onclick = () => submitJudge(p);
+  let armed = false;
+  $('btnReset').onclick = () => {
+    if (!armed){
+      armed = true; $('btnReset').textContent = '确认重置?';
+      setTimeout(() => { armed = false; const b = $('btnReset'); if (b) b.textContent = '重置'; }, 2500);
+      return;
+    }
+    ta.value = p.starter; updateGutter(); edSync();
+    try { store.set('ptroj_draft_' + pid, ta.value); } catch(e){}
+    armed = false; $('btnReset').textContent = '重置';
+  };
+  $('loadSol').onclick = () => {
+    ta.value = p.sol.code; updateGutter(); edSync();
+    try { store.set('ptroj_draft_' + pid, ta.value); } catch(e){}
+    window.scrollTo(0, 0);
+  };
+  $('pnav').innerHTML = PROBLEMS.map(q =>
+    '<button class="chip' + (q.id === pid ? ' on' : '') + (solved[q.id] ? ' seen' : '') + '" data-id="' + q.id + '" title="' + esc(q.title) + '">' + q.id + '</button>').join('');
+  [...$('pnav').children].forEach(b => b.onclick = () => { location.hash = '#/problem/' + b.dataset.id; });
+}
+
+function viewLearn(i){
+  i = Math.max(0, Math.min(LEARN.length - 1, i));
+  readSet.add(i);
+  try { store.set('ptroj_read', JSON.stringify([...readSet])); } catch(e){}
+  APP.innerHTML = '<h1 class="pg-t">学习手册</h1><div class="learn-grid">'
+    + '<nav class="lnav" id="lchips"></nav>'
+    + '<div><div id="lbody"></div>'
+    + '<div class="pager"><button class="btn btn-ghost" id="lprev">上一章</button>'
+    + '<button class="btn" id="lnext">下一章</button></div></div></div>';
+  function chips(){
+    $('lchips').innerHTML = LEARN.map((c,k) =>
+      '<button class="chip' + (k === i ? ' on' : '') + (readSet.has(k) ? ' seen' : '') + '" data-i="' + k + '">'
+      + '<span class="mono" style="opacity:.65;margin-right:5px;font-size:11px">' + String(k).padStart(2,'0') + '</span>'
+      + c.nav + '</button>').join('');
+    [...$('lchips').children].forEach(b => b.onclick = () => { location.hash = '#/learn/' + b.dataset.i; });
+  }
+  function body(){
+    const c = LEARN[i];
+    $('lbody').innerHTML = (c.rec ? '<p class="muted" style="margin-top:0">配套练习：' + esc(c.rec) + '</p>' : '') + c.html;
+    if (c.init) c.init();
+    $('lprev').disabled = i === 0;
+    $('lnext').textContent = i === LEARN.length - 1 ? '去题库实战 →' : '下一章';
+  }
+  $('lprev').onclick = () => { location.hash = '#/learn/' + (i-1); };
+  $('lnext').onclick = () => { i === LEARN.length - 1 ? (location.hash = '#/problems') : (location.hash = '#/learn/' + (i+1)); };
+  chips(); body();
+}
+
+function viewStatus(){
+  let h = '<h1 class="pg-t">提交记录</h1>';
+  if (!subs.length){
+    h += '<div class="card"><p style="margin:0">还没有提交记录。去<a href="#/problems">题库</a>写第一题吧。</p></div>';
+  } else {
+    h += '<div class="card table-card" style="padding:4px 12px;overflow-x:auto"><table class="tbl"><thead><tr>'
+      + '<th>时间</th><th>题目</th><th>结果</th><th>得分</th><th>测试点</th></tr></thead><tbody>'
+      + subs.map(s => '<tr>'
+        + '<td class="mono dim">' + fmtTime(s.ts) + '</td>'
+        + '<td><a href="#/problem/' + s.pid + '">' + s.pid + ' ' + (byId[s.pid] ? esc(byId[s.pid].title) : '') + '</a></td>'
+        + '<td><span class="tp-s st-' + s.v + '" style="min-width:auto">' + s.v + '</span></td>'
+        + '<td class="mono">' + s.score + '</td>'
+        + '<td class="mono dim">' + s.pass + '/' + s.total + '</td></tr>').join('')
+      + '</tbody></table></div>'
+      + '<div class="btns"><button class="btn btn-danger btn-sm" id="clrSubs">清空全部记录</button></div>';
+  }
+  APP.innerHTML = h;
+  const clr = $('clrSubs');
+  if (clr){
+    let armed = false;
+    clr.onclick = () => {
+      if (!armed){ armed = true; clr.textContent = '再点一次确认清空'; return; }
+      subs = []; solved = {}; saveSubs(); saveSolved(); viewStatus();
+    };
+  }
+}
+
+/* ================= 路由 ================= */
+function setNav(name){
+  document.querySelectorAll('#topnav .nlink').forEach(a =>
+    a.classList.toggle('on', a.dataset.nav === name));
+}
+function route(){
+  const h = (location.hash || '#/').replace(/^#/, '');
+  const parts = h.split('/').filter(Boolean);
+  window.scrollTo(0, 0);
+  if (!parts.length){ setNav('home'); return viewHome(); }
+  if (parts[0] === 'problems'){ setNav('problems'); return viewProblems(); }
+  if (parts[0] === 'problem' && byId[parts[1]]){ setNav('problems'); return viewProblem(parts[1]); }
+  if (parts[0] === 'learn'){ setNav('learn'); return viewLearn(+(parts[1] || 0)); }
+  if (parts[0] === 'status'){ setNav('status'); return viewStatus(); }
+  setNav('home'); return viewHome();
+}
+window.addEventListener('hashchange', route);
+function setTheme(t, save){
+  document.documentElement.dataset.theme = t;
+  $('themeBtn').textContent = t === 'dark' ? '☀' : '☾';
+  if (save) try { store.set('ptroj_theme', t); } catch(e){}
+}
+$('themeBtn').onclick = () =>
+  setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
+setTheme(store.get('ptroj_theme')
+  || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'), false);
+updateNav();
+route();
+</script>
+</body>
+</html>
