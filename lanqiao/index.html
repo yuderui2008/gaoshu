@@ -799,9 +799,13 @@ img,pre,table{max-width:100%}
 <script>
 'use strict';
 const $=id=>document.getElementById(id), APP=$('app');
-const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const store={get(k,d){try{const v=localStorage.getItem('lq_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
-  set(k,v){try{localStorage.setItem('lq_'+k,JSON.stringify(v))}catch(e){}}};
+  set(k,v){try{localStorage.setItem('lq_'+k,JSON.stringify(v));return true}catch(e){return false}}};
+/* 视图清理注册表：路由切换时统一解绑监听/观察者，防反复进出页面累积泄漏 */
+let viewCleanups=[];
+function onViewCleanup(fn){viewCleanups.push(fn)}
+function runViewCleanups(){const fns=viewCleanups;viewCleanups=[];fns.forEach(fn=>{try{fn()}catch(e){}})}
 
 /* ================= 可拓展架构：插件注册表 + 数据合并 =================
    数据与呈现分离：基础题库 window.PROBLEMS、扩容题库 window.EXTRA_PROBLEMS（data.js），
@@ -930,7 +934,39 @@ let edPrefs=store.get('edPrefs',{font:12.5});
 if(!fav||typeof fav!=='object'||Array.isArray(fav))fav={};
 if(!notes||typeof notes!=='object'||Array.isArray(notes))notes={};
 if(!Array.isArray(snapshots))snapshots=[];
-if(!edPrefs||typeof edPrefs.font!=='number')edPrefs={font:12.5};
+if(!edPrefs||typeof edPrefs.font!=='number'||!Number.isFinite(edPrefs.font)||edPrefs.font<8||edPrefs.font>24)edPrefs={font:12.5};
+/* localStorage 损坏恢复：旧版本/手动改动/写入中断可能留下类型不对的数据，
+   启动时清洗为安全结构，宁可丢坏字段也不整站白屏。未知题目 ID 在 byId 建好后再剪。 */
+const isPlainObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const numOr=(v,d)=>{const n=+v;return Number.isFinite(n)?n:d};
+if(!isPlainObj(done))done={};
+if(!isPlainObj(judge))judge={};
+if(!isPlainObj(wrong))wrong={};
+if(!isPlainObj(srs))srs={};
+Object.keys(judge).forEach(id=>{const j=judge[id];
+  if(!isPlainObj(j)){delete judge[id];return}
+  j.passed=Math.max(0,Math.floor(numOr(j.passed,0)));
+  j.total=Math.max(0,Math.floor(numOr(j.total,0)));
+  if(j.total>0)j.passed=Math.min(j.passed,j.total);
+  j.ac=!!j.ac;});
+Object.keys(wrong).forEach(id=>{if(!wrong[id])delete wrong[id];else wrong[id]=1});
+Object.keys(srs).forEach(id=>{const v=srs[id];
+  if(!isPlainObj(v)||typeof v.next!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v.next))delete srs[id];
+  else v.stage=Math.max(0,Math.floor(numOr(v.stage,0)));});
+subs=Array.isArray(subs)?subs.filter(x=>isPlainObj(x)&&numOr(x.ts,0)>0&&typeof x.pid==='string')
+  .map(x=>({ts:numOr(x.ts,0),pid:x.pid,v:String(x.v||'').slice(0,8),
+    pass:Math.max(0,Math.floor(numOr(x.pass,0))),total:Math.max(0,Math.floor(numOr(x.total,0)))}))
+  .slice(0,200):[];
+snapshots=snapshots.filter(x=>isPlainObj(x)&&typeof x.pid==='string'&&typeof x.code==='string')
+  .map(x=>({ts:numOr(x.ts,0),pid:x.pid,v:String(x.v||'').slice(0,8),
+    pass:Math.max(0,Math.floor(numOr(x.pass,0))),total:Math.max(0,Math.floor(numOr(x.total,0))),
+    code:x.code.slice(0,30000)})).slice(0,30);
+Object.keys(notes).forEach(id=>{const n=notes[id];
+  if(!isPlainObj(n)){delete notes[id];return}
+  notes[id]={cause:String(n.cause||'').slice(0,40),trigger:String(n.trigger||'').slice(0,120),
+    note:String(n.note||'').slice(0,2000),redo:String(n.redo||'').slice(0,10),
+    updated:numOr(n.updated,0)};});
+Object.keys(fav).forEach(id=>{if(!fav[id])delete fav[id];else fav[id]=1});
 function toggleFav(pid){if(fav[pid])delete fav[pid];else fav[pid]=1;store.set('fav',fav);return !!fav[pid]}
 /* 填空题（结果填空，唯一解） */
 const FILL=[
@@ -962,8 +998,10 @@ function dueList(){const t=dateStr();return Object.keys(wrong).filter(pid=>byIdR
 function byIdReady(pid){return typeof byId!=='undefined'&&!!byId[pid]}
 /* 活动记录（热力图）：首次从历史提交回填 */
 let activity=store.get('activity',null);
-if(activity===null){activity={};subs.forEach(s=>{const k=dateStr(new Date(s.ts));activity[k]=(activity[k]||0)+1});store.set('activity',activity)}
-function bumpActivity(){const k=dateStr();activity[k]=(activity[k]||0)+1;store.set('activity',activity)}
+if(!isPlainObj(activity)){activity={};subs.forEach(s=>{const k=dateStr(new Date(s.ts));activity[k]=(activity[k]||0)+1});store.set('activity',activity)}
+else Object.keys(activity).forEach(k=>{const n=numOr(activity[k],0);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||n<=0)delete activity[k];else activity[k]=Math.floor(n)});
+function bumpActivity(){if(!isPlainObj(activity))activity={};const k=dateStr();activity[k]=(activity[k]||0)+1;store.set('activity',activity)}
 function dailyProblem(){const t=dateStr();let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return PROBLEMS[h%PROBLEMS.length]}
 function applyResult(p,v,pass,total){
   const allAc=pass===total,prev=judge[p.id];
@@ -981,6 +1019,14 @@ function applyResult(p,v,pass,total){
 }
 const secs=[];CHAPTERS.forEach((c,ci)=>c.sections.forEach((s,si)=>secs.push({ci,si,gi:secs.length,id:ci+'-'+si,...s,ch:c.title})));
 const byId={};PROBLEMS.forEach((p,i)=>{p._no=i+1;byId[p.id]=p});
+/* 剪掉指向不存在题目的进度（自创题已删/旧数据残留），并把 judge 总数对齐当前测试点 */
+[judge,wrong,srs,fav,notes].forEach(obj=>Object.keys(obj).forEach(id=>{if(!byId[id])delete obj[id]}));
+Object.keys(judge).forEach(id=>{const j=judge[id];j.total=byId[id].tests.length;
+  j.passed=Math.min(j.passed,j.total);if(j.ac)j.passed=j.total;});
+Object.keys(done).forEach(id=>{if(!secs.some(x=>x.id===id)||!done[id])delete done[id]});
+store.set('judge',judge);store.set('wrong',wrong);store.set('srs',srs);
+store.set('fav',fav);store.set('notes',notes);store.set('done',done);
+store.set('subs',subs);store.set('snapshots',snapshots);
 let totalTests=PROBLEMS.reduce((a,p)=>a+p.tests.length,0);
 const daysLeft=Math.max(0,Math.ceil((new Date('2027-04-10T09:00:00+08:00')-Date.now())/864e5));
 
@@ -1003,7 +1049,7 @@ function hl(code){
   const KW=/\b(int|long|short|char|void|bool|double|float|unsigned|signed|const|static|struct|class|public|private|return|if|else|for|while|do|break|continue|switch|case|default|using|namespace|template|typename|auto|new|delete|nullptr|true|false|sizeof|typedef|inline|virtual|friend|this)\b/g;
   return esc(code)
     .replace(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)/g,'\x01$1\x02')
-    .replace(/(&quot;|")([^"\n]*)(")/g,'\x03$1$2$3\x04')
+    .replace(/&quot;[^\n]*?&quot;/g,'\x03$&\x04')
     .replace(/('(?:\\.|[^'\\\n])')/g,'\x03$1\x04')
     .replace(/(#[^\n]*)/g,'\x05$1\x06')
     .replace(KW,'<span class="k">$1</span>')
@@ -1019,8 +1065,10 @@ function bindCopy(root){
     const wrap=document.createElement('div');wrap.className='codewrap';
     pre.parentNode.insertBefore(wrap,pre);wrap.appendChild(pre);
     const b=document.createElement('button');b.className='copybtn';b.textContent='复制';b.setAttribute('aria-label','复制这段代码');
-    b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(pre.innerText);
-      b.textContent='已复制';setTimeout(()=>b.textContent='复制',1200)};
+    b.onclick=async()=>{try{if(!navigator.clipboard)throw new Error('no clipboard');
+        await navigator.clipboard.writeText(pre.innerText);b.textContent='已复制'}
+      catch(e){b.textContent='复制失败，请手动选取'}
+      setTimeout(()=>b.textContent='复制',1500)};
     wrap.appendChild(b);
   });
 }
@@ -1061,7 +1109,7 @@ function viewHome(){
     recent='<div class="card"><h3 style="margin-top:0">最近提交</h3>'
       +subs.slice(0,5).map(s=>'<div style="display:flex;gap:10px;font-size:13.5px;padding:4px 0;flex-wrap:wrap">'
         +'<span class="mono dim">'+fmtTime(s.ts)+'</span>'
-        +'<a href="#/problem/'+s.pid+'">'+esc(byId[s.pid]?byId[s.pid].title:s.pid)+'</a>'
+        +(byId[s.pid]?'<a href="#/problem/'+s.pid+'">'+esc(byId[s.pid].title)+'</a>':'<span>'+esc(s.pid)+'（题目已删除）</span>')
         +'<span class="tp-s st-'+s.v+'" style="min-width:auto">'+s.v+'</span>'
         +'<span class="mono dim">'+s.pass+'/'+s.total+' 测试点</span></div>').join('')+'</div>';
   }
@@ -1125,6 +1173,7 @@ function viewProblems(){
     if(qRaf)return;qRaf=requestAnimationFrame(()=>{qRaf=0;drawRows(true)})};
   $('rand2').onclick=()=>{location.hash='#/problem/'+PROBLEMS[Math.floor(Math.random()*PROBLEMS.length)].id};
   pShown=P_PAGE;drawRows();
+  onViewCleanup(()=>{if(pObserver){pObserver.disconnect();pObserver=null}});
 }
 function drawRows(reset){
   if(!$('ptbody'))return;
@@ -1178,17 +1227,18 @@ function drawRows(reset){
 /* ================= 学习 ================= */
 let learnQ='';
 function viewLearn(idx){
-  idx=Math.max(0,Math.min(secs.length-1,idx||0));
+  idx=Number.isFinite(+idx)?Math.floor(+idx):0;
+  idx=Math.max(0,Math.min(secs.length-1,idx));
   const s=secs[idx], dn=secs.filter(x=>done[x.id]).length;
   APP.innerHTML='<h1 class="pg-t">学习手册</h1><div class="learn-grid">'
     +'<nav class="lnav" aria-label="学习章节目录"><input type="search" id="lSearch" aria-label="搜索小节或关键词" placeholder="搜索小节 / 关键词…" value="'+esc(learnQ)+'">'
-    +'<div class="muted">学习进度 '+dn+'/'+secs.length+'（'+Math.round(dn/secs.length*100)+'%）</div>'
-    +'<div class="progress" style="margin-bottom:6px"><i style="width:'+(dn/secs.length*100)+'%"></i></div>'
+    +'<div class="muted" id="learnProg">学习进度 '+dn+'/'+secs.length+'（'+Math.round(dn/secs.length*100)+'%）</div>'
+    +'<div class="progress" style="margin-bottom:6px"><i id="learnBar" style="width:'+(dn/secs.length*100)+'%"></i></div>'
     +'<div id="lchips"></div></nav>'
     +'<div><section class="card learn-body"><div class="crumb">'+esc(s.ch)+'</div>'
     +'<h1 style="font-size:21px;margin:0 0 8px">'+esc(s.title)+'</h1>'
     +'<label class="row" style="margin:0 0 10px"><input type="checkbox" id="doneChk"'+(done[s.id]?' checked':'')+'> 标记本节已学完</label>'
-    +'<div id="lbody">'+(s.html||'<p class="muted">（本节为导读，内容见下一节。）</p>')+'</div></section>'
+    +'<div id="lbody">'+(s.html||'<p class="muted">（本节暂无正文，点「下一节」继续。）</p>')+'</div></section>'
     +'<div class="pager">'
     +(idx>0?'<a class="btn btn-ghost" href="#/learn/'+(idx-1)+'">← 上一节</a>':'<button class="btn btn-ghost" disabled>← 上一节</button>')
     +(idx<secs.length-1?'<a class="btn" href="#/learn/'+(idx+1)+'">下一节 →</a>':'<a class="btn" href="#/problems">去题库实战 →</a>')
@@ -1219,12 +1269,16 @@ function viewLearn(idx){
   let lRaf=0;
   $('lSearch').oninput=e=>{learnQ=e.target.value.trim();
     if(lRaf)return;lRaf=requestAnimationFrame(()=>{lRaf=0;drawChips()})};
-  $('doneChk').onchange=e=>{done[s.id]=e.target.checked;store.set('done',done);if(e.target.checked)bumpActivity();drawChips();updateNav()};
+  $('doneChk').onchange=e=>{done[s.id]=e.target.checked;store.set('done',done);
+    if(e.target.checked)bumpActivity();drawChips();updateNav();
+    const dn2=secs.filter(x=>done[x.id]).length,lp=$('learnProg'),lb=$('learnBar');
+    if(lp)lp.textContent='学习进度 '+dn2+'/'+secs.length+'（'+Math.round(dn2/secs.length*100)+'%）';
+    if(lb)lb.style.width=(dn2/secs.length*100)+'%';};
 }
 
 /* ================= 进度码导出/导入 ================= */
 function progressPayload(){
-  const ex=store.get('exam',null);let exam=null;
+  const ex=loadExam();let exam=null;
   if(ex&&ex.finished){try{const sc=examScore(ex);exam={total:sc.total,fill:sc.fill,prog:sc.prog,at:ex.finishedAt,mins:ex.mins}}catch(e){}}
   return {v:1,site:'lanqiao',ts:Date.now(),
     totals:{problems:PROBLEMS.length,sections:secs.length,tests:totalTests},
@@ -1241,49 +1295,76 @@ function makeProgressCode(){
   return 'LQPROG1.'+btoa(unescape(encodeURIComponent(json))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 function parseProgressCode(code){
-  code=String(code||'').trim();
+  /* 粘贴时常带换行/空格（聊天软件自动折行），先去掉全部空白再匹配 */
+  code=String(code||'').replace(/\s+/g,'');
   const m=code.match(/LQPROG1\.([A-Za-z0-9_-]+)/);if(!m)throw new Error('没找到 LQPROG1 进度码');
   let b64=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b64.length%4)b64+='=';
-  const obj=JSON.parse(decodeURIComponent(escape(atob(b64))));
-  if(obj.site!=='lanqiao'||obj.v!==1)throw new Error('进度码版本不对');
+  let obj;
+  try{obj=JSON.parse(decodeURIComponent(escape(atob(b64))))}
+  catch(e){throw new Error('进度码解码失败，可能复制时截断了，请整段重新复制')}
+  if(!isPlainObj(obj)||obj.site!=='lanqiao'||obj.v!==1)throw new Error('进度码版本不对');
   return obj;
 }
 function importProgressCode(code){
   const o=parseProgressCode(code);
+  /* 先全量校验字段类型再动任何数据：坏进度码不能导一半把现有进度弄脏 */
+  const bad=f=>{throw new Error('进度码字段损坏：'+f+' 类型不对，已取消导入（现有进度未改动）')};
+  ['judge','srs','activity','notes'].forEach(f=>{if(o[f]!=null&&!isPlainObj(o[f]))bad(f)});
+  ['wrong','done','fav','subs','customProblems','customLists','examHistory']
+    .forEach(f=>{if(o[f]!=null&&!Array.isArray(o[f]))bad(f)});
+  const strArr=v=>(Array.isArray(v)?v:[]).filter(x=>typeof x==='string');
   /* 先合并自创题/题单（旧进度码没有这两个字段，自动兼容），再导入成绩 */
-  (Array.isArray(o.customProblems)?o.customProblems:[]).forEach(raw=>{
+  let addedCustom=0;
+  (o.customProblems||[]).forEach(raw=>{
     const r=validateProblem(raw);
     if(r.ok&&!byId[r.problem.id]){
       r.problem.custom=true;r.problem._src='custom';
       r.problem._no=PROBLEMS.length+1;
       PROBLEMS.push(r.problem);byId[r.problem.id]=r.problem;customProblems.push(r.problem);
+      addedCustom++;
     }
   });
-  (Array.isArray(o.customLists)?o.customLists:[]).forEach(l=>{
+  if(addedCustom)srchIdx=null; /* 新题进全局搜索索引 */
+  (o.customLists||[]).forEach(l=>{
     if(l&&typeof l.name==='string'&&Array.isArray(l.ids)
        &&!customLists.some(x=>x.name===l.name))
-      customLists.push({name:l.name.slice(0,60),ids:l.ids.filter(x=>typeof x==='string').slice(0,500)});
+      customLists.push({name:l.name.slice(0,60),ids:strArr(l.ids).slice(0,500)});
   });
   totalTests=PROBLEMS.reduce((a,p)=>a+p.tests.length,0);
   store.set('customProblems',customProblems);store.set('customLists',customLists);
-  Object.entries(o.judge||{}).forEach(([id,j])=>{if(!byId[id])return;const prev=judge[id];
-    judge[id]={passed:Math.max(j.passed||0,prev?prev.passed:0),total:j.total||(prev?prev.total:0),ac:!!(j.ac||(prev&&prev.ac))}});
-  (o.wrong||[]).forEach(id=>{if(byId[id]&&!(judge[id]&&judge[id].ac))wrong[id]=1});
-  Object.entries(o.srs||{}).forEach(([id,v])=>{if(byId[id]&&wrong[id])srs[id]=v});
-  (o.done||[]).forEach(id=>{done[id]=true});
+  Object.entries(o.judge||{}).forEach(([id,j])=>{if(!byId[id]||!isPlainObj(j))return;
+    const prev=judge[id],total=byId[id].tests.length;
+    const passed=Math.min(total,Math.max(0,Math.floor(numOr(j.passed,0))));
+    judge[id]={passed:Math.max(passed,prev?prev.passed:0),total,
+      ac:!!(j.ac||(prev&&prev.ac))};
+    if(judge[id].ac)judge[id].passed=total;});
+  strArr(o.wrong).forEach(id=>{if(byId[id]&&!(judge[id]&&judge[id].ac))wrong[id]=1});
+  Object.entries(o.srs||{}).forEach(([id,v])=>{if(byId[id]&&wrong[id]&&isPlainObj(v)
+    &&typeof v.next==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v.next))
+    srs[id]={stage:Math.max(0,Math.floor(numOr(v.stage,0))),next:v.next}});
+  strArr(o.done).forEach(id=>{if(secs.some(x=>x.id===id))done[id]=true});
   const seen=new Set(subs.map(x=>x.ts+'|'+x.pid+'|'+x.v+'|'+x.pass));
-  (o.subs||[]).forEach(x=>{const k=x.ts+'|'+x.pid+'|'+x.v+'|'+x.pass;if(!seen.has(k)){subs.push(x);seen.add(k)}});
+  (o.subs||[]).forEach(x=>{if(!isPlainObj(x)||numOr(x.ts,0)<=0||typeof x.pid!=='string')return;
+    const rec={ts:numOr(x.ts,0),pid:x.pid,v:String(x.v||'').slice(0,8),
+      pass:Math.max(0,Math.floor(numOr(x.pass,0))),total:Math.max(0,Math.floor(numOr(x.total,0)))};
+    const k=rec.ts+'|'+rec.pid+'|'+rec.v+'|'+rec.pass;
+    if(!seen.has(k)){subs.push(rec);seen.add(k)}});
   subs.sort((a,b)=>b.ts-a.ts);subs=subs.slice(0,200);
-  Object.entries(o.activity||{}).forEach(([d,n])=>{activity[d]=Math.max(activity[d]||0,n||0)});
-  (o.fav||[]).forEach(id=>{if(byId[id])fav[id]=1});
-  Object.entries(o.notes||{}).forEach(([id,n])=>{if(!byId[id]||!n||typeof n!=='object')return;
+  Object.entries(o.activity||{}).forEach(([d,n])=>{
+    if(/^\d{4}-\d{2}-\d{2}$/.test(d))activity[d]=Math.max(activity[d]||0,Math.floor(numOr(n,0)))});
+  strArr(o.fav).forEach(id=>{if(byId[id])fav[id]=1});
+  Object.entries(o.notes||{}).forEach(([id,n])=>{if(!byId[id]||!isPlainObj(n))return;
     const prev=notes[id];
-    if(!prev||(n.updated||0)>=(prev.updated||0))notes[id]={cause:String(n.cause||'').slice(0,40),
+    if(!prev||numOr(n.updated,0)>=(prev.updated||0))notes[id]={cause:String(n.cause||'').slice(0,40),
       trigger:String(n.trigger||'').slice(0,120),note:String(n.note||'').slice(0,2000),
-      redo:String(n.redo||'').slice(0,10),updated:+n.updated||Date.now()}});
+      redo:String(n.redo||'').slice(0,10),updated:numOr(n.updated,0)||Date.now()}});
   if(Array.isArray(o.examHistory)){
     const hist=examHistory();const seenH=new Set(hist.map(h=>h.at+'|'+h.total));
-    o.examHistory.forEach(h=>{if(h&&typeof h.at==='number'&&typeof h.total==='number'&&!seenH.has(h.at+'|'+h.total))hist.push(h)});
+    o.examHistory.forEach(h=>{if(isPlainObj(h)&&numOr(h.at,0)>0&&Number.isFinite(+h.total)
+      &&!seenH.has(h.at+'|'+h.total))
+      hist.push({at:numOr(h.at,0),mode:String(h.mode||'random').slice(0,16),
+        total:numOr(h.total,0),fill:numOr(h.fill,0),prog:numOr(h.prog,0),
+        mins:numOr(h.mins,0),usedMins:numOr(h.usedMins,0)})});
     hist.sort((a,b)=>a.at-b.at);store.set('examHistory',hist.slice(-50));
   }
   store.set('judge',judge);store.set('wrong',wrong);store.set('srs',srs);store.set('done',done);
@@ -1292,7 +1373,7 @@ function importProgressCode(code){
   return o;
 }
 function progressCardHtml(){
-  const ex=store.get('exam',null);let examTxt='模拟考：未完成';
+  const ex=loadExam();let examTxt='模拟考：未完成';
   if(ex&&ex.finished){try{examTxt='模拟考：'+examScore(ex).total+'/150'}catch(e){}}
   return '<div class="card"><h3 style="margin-top:0">进度导出（同步给 Alan / Muse 看板）</h3>'
     +'<p class="muted" style="margin-top:0">当前：AC '+acCount()+'/'+PROBLEMS.length+' · 错题 '+Object.keys(wrong).length
@@ -1311,7 +1392,9 @@ function bindProgressCard(){
     try{await navigator.clipboard.writeText($('progCode').value);$('progMsg').textContent='已复制 ✓'}
     catch(e){$('progCode').select();document.execCommand('copy');$('progMsg').textContent='已选中，手动复制'}};
   $('progImportBtn').onclick=()=>{try{const o=importProgressCode($('progImport').value);
-      $('progImportMsg').textContent='导入成功：AC '+(o.ac||[]).length+' 题，刷新页面看最新统计';}
+      const acN=Array.isArray(o.ac)?o.ac.length:acCount();
+      viewStatus(); /* 立刻刷新统计，不用手动刷新页面 */
+      const m=$('progImportMsg');if(m)m.textContent='导入成功：进度码含 AC '+acN+' 题，统计已刷新 ✓';}
     catch(e){$('progImportMsg').textContent='导入失败：'+e.message}};
 }
 
@@ -1324,7 +1407,7 @@ function viewStatus(){
     h+='<div class="card table-card" style="padding:4px 12px;overflow-x:auto"><table class="tbl"><thead><tr>'
       +'<th>时间</th><th>题目</th><th>结果</th><th>测试点</th></tr></thead><tbody>'
       +subs.map(s=>'<tr><td class="mono dim">'+fmtTime(s.ts)+'</td>'
-        +'<td><a href="#/problem/'+s.pid+'">'+esc(byId[s.pid]?byId[s.pid].title:s.pid)+'</a></td>'
+        +'<td>'+(byId[s.pid]?'<a href="#/problem/'+s.pid+'">'+esc(byId[s.pid].title)+'</a>':esc(s.pid)+'（题目已删除）')+'</td>'
         +'<td><span class="tp-s st-'+s.v+'" style="min-width:auto">'+s.v+'</span></td>'
         +'<td class="mono dim">'+s.pass+'/'+s.total+'</td></tr>').join('')
       +'</tbody></table></div>'
@@ -1405,7 +1488,8 @@ function viewProblem(pid){
   <p class="muted">编辑器快捷键：Tab 缩进 · Ctrl+/ 注释 · Ctrl+Enter 提交评测 · 草稿自动保存 · ★ 收藏后可在题库按「收藏」筛选。</p>`;
   bindCopy(APP);
   const ta=$('codeTa');
-  ta.value=store.get('draft_'+pid,STARTER);
+  const savedDraft=store.get('draft_'+pid,STARTER);
+  ta.value=typeof savedDraft==='string'?savedDraft:STARTER;
   /* 性能：原实现 input/scroll/keyup/click 都全量重高亮+重建行号（一次按键最多 3 次）。
      现拆分：滚动只同步位置（rAF 合并）、光标移动只算行列、输入才重高亮（rAF 合并，
      行号仅行数变化时重建）、草稿保存防抖 200ms 且失焦/切后台立即落盘。 */
@@ -1442,11 +1526,19 @@ function viewProblem(pid){
   },{passive:true});
   ta.addEventListener('keyup',syncPos);ta.addEventListener('click',syncPos);
   ta.addEventListener('blur',flushDraft);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&document.body.contains(ta))flushDraft()});
+  const onVis=()=>{if(document.hidden)flushDraft()};
+  document.addEventListener('visibilitychange',onVis);
+  onViewCleanup(()=>{flushDraft();document.removeEventListener('visibilitychange',onVis)});
   ta.addEventListener('keydown',e=>edKeydown(e,ta,()=>submitJudge(p),sync));
   sync(true);
-  $('btnReset').onclick=()=>{ta.value=STARTER;store.set('draft_'+pid,ta.value);sync();ta.focus()};
-  $('loadSol').onclick=()=>{ta.value=p.solution;store.set('draft_'+pid,ta.value);sync();ta.focus()};
+  /* 重置/载入参考解法都会覆盖草稿：两段确认防误点丢代码 */
+  const armOverwrite=(btn,label,fn)=>{let armed=false,timer=0;
+    btn.onclick=()=>{if(ta.value.trim()&&ta.value!==STARTER&&!armed){
+        armed=true;btn.textContent='确认覆盖当前草稿？';
+        timer=setTimeout(()=>{armed=false;btn.textContent=label},3000);return}
+      clearTimeout(timer);armed=false;btn.textContent=label;fn()}};
+  armOverwrite($('btnReset'),'重置',()=>{ta.value=STARTER;store.set('draft_'+pid,ta.value);sync();ta.focus()});
+  armOverwrite($('loadSol'),'把参考代码载入编辑器',()=>{ta.value=p.solution;store.set('draft_'+pid,ta.value);sync();ta.focus()});
   $('btnRun').onclick=()=>doRun(p);
   $('btnSubmit').onclick=()=>submitJudge(p);
   bindEditorTools(p,ta,sync);if(window.LQPlugins.enabled('notes'))bindNotes(p);bindTrace(p);bindSelfCheck(p,ta);
@@ -1507,18 +1599,42 @@ function edKeydown(e,ta,onSubmit,sync){
     sync();
   }
 }
-async function runJudge(code,stdin){
-  const r=await fetch('https://ce.judge0.com/submissions?base64_encoded=false&wait=true',{
-    method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({source_code:code,language_id:54,stdin})});
-  if(!r.ok)throw new Error('Judge0 返回 '+r.status);
-  return r.json();
+async function runJudge(code,stdin,extSignal){
+  /* 判题通道降级：30 秒超时 + 可取消。以前 fetch 挂住时按钮永久禁用、
+     点取消也没用（只在两个测试点之间检查标志）。 */
+  const ctrl=new AbortController();let timedOut=false;
+  const timer=setTimeout(()=>{timedOut=true;ctrl.abort()},30000);
+  const onAbort=()=>ctrl.abort();
+  if(extSignal){if(extSignal.aborted)ctrl.abort();
+    else extSignal.addEventListener('abort',onAbort,{once:true})}
+  /* 竞速兜底：即使 fetch 不响应 abort（异常网络栈），超时/取消也能解锁 UI */
+  const abortP=new Promise((_,rej)=>{ctrl.signal.addEventListener('abort',()=>{
+    const e=new Error('aborted');e.name='AbortError';rej(e)},{once:true})});
+  try{
+    const r=await Promise.race([fetch('https://ce.judge0.com/submissions?base64_encoded=false&wait=true',{
+      method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,
+      body:JSON.stringify({source_code:code,language_id:54,stdin})}),abortP]);
+    if(!r.ok)throw new Error(r.status===429
+      ?'Judge0 请求太频繁（429 限流），等一会儿再提交'
+      :'Judge0 返回 '+r.status+'，稍后重试');
+    return await Promise.race([r.json(),abortP]);
+  }catch(e){
+    if(timedOut)throw new Error('Judge0 30 秒无响应（网络不通或沙箱繁忙），稍后重试');
+    if(extSignal&&extSignal.aborted){const err=new Error('已取消评测');err.cancelled=true;throw err}
+    if(e&&e.name==='AbortError')throw new Error('评测请求被中断，稍后重试');
+    if(e&&e.message)throw e;
+    throw new Error('Judge0 连不上，检查网络后重试');
+  }finally{clearTimeout(timer);
+    if(extSignal)extSignal.removeEventListener('abort',onAbort)}
 }
 async function doRun(p){
-  const box=$('runBox');box.classList.remove('hidden');
+  const box=$('runBox'),btn=$('btnRun');
+  if(!box||!btn||btn.disabled)return;
+  box.classList.remove('hidden');
   box.textContent='运行中…';
-  $('btnRun').disabled=true;
-  const stdin=$('stdinTa').value||p.sample_input;
+  btn.disabled=true;
+  const stdinEl=$('stdinTa');
+  const stdin=(stdinEl&&stdinEl.value)||p.sample_input;
   try{
     const r=await runJudge($('codeTa').value,stdin);
     let out='';
@@ -1527,10 +1643,20 @@ async function doRun(p){
     if(r.stderr)out+='\n【stderr】\n'+r.stderr;
     if(r.time)out+='\n【耗时】'+r.time+' s';
     box.textContent=out;
-  }catch(e){box.textContent='运行失败：Judge0 连不上，检查网络后重试。'+e.message}
-  $('btnRun').disabled=false;
+  }catch(e){box.textContent='运行失败：'+e.message+'。学习章节不受影响，可稍后重试。'}
+  btn.disabled=false;
 }
 const NORM=s=>String(s||'').replace(/\r\n/g,'\n').split('\n').map(x=>x.replace(/\s+$/,'')).join('\n').trim();
+/* 判定分类以 Judge0 status 为准：3=正常结束（stderr 有调试输出也算正常，
+   以前只要 stderr 非空就误判 RE）；5=TLE；6=CE（compile_output 为空也算，
+   以前会误判 WA）；>=7=RE。其余比对输出。 */
+function judgeVerdict(r,expected){
+  const sid=r&&r.status&&r.status.id;
+  if(sid===6||(r&&r.compile_output))return 'CE';
+  if(sid===5)return 'TLE';
+  if(sid>=7)return 'RE';
+  return NORM(r&&r.stdout)===NORM(expected)?'AC':'WA';
+}
 
 /* ================= 自动纠错（规则引擎，静态站无后端） =================
    提交未 AC 时自动分析：编译报错中文化 / WA 输出模式 / RE·TLE 原因 /
@@ -1860,17 +1986,26 @@ window.AutoFix={analyze:afxAnalyze,html:autoFixHtml,rules:[],
 })();
 
 async function submitJudge(p){
-  const src=$('codeTa').value,box=$('judgeBox');
+  const ta=$('codeTa'),box=$('judgeBox'),btnS=$('btnSubmit'),btnR=$('btnRun');
+  if(!ta||!box||!btnS||btnS.disabled)return; /* Ctrl+Enter 连按防重入 */
+  const src=ta.value;
   box.classList.remove('hidden');
   if(!src.trim()){box.innerHTML='<div class="jd-head">代码是空的，先写点东西吧</div>';return}
   const n=p.tests.length;
-  $('btnSubmit').disabled=true;$('btnRun').disabled=true;
-  let cancelled=false,pass=0,verdict=null,afxFail=null;
+  if(!n){box.innerHTML='<div class="jd-head">这道题没有测试点，无法判题</div>'
+    +'<p class="muted">自创题在添加时填了测试点 JSON 才能判题；没有测试点时可用「运行」自测样例。</p>';return}
+  btnS.disabled=true;if(btnR)btnR.disabled=true;
+  const ctrl=new AbortController();
+  let cancelled=false,pass=0,verdict=null,afxFail=null,doneCount=0;
   box.innerHTML='<div class="jd-head"><span class="spin"></span><span id="jdStat">评测中 0/'+n+'</span>'
     +'<span class="flex-sp"></span><button class="btn btn-ghost btn-sm" id="btnCancel">取消</button></div>'
     +'<div class="tp-list" id="tpList"></div><div id="jdTail"></div>';
-  $('btnCancel').onclick=()=>{cancelled=true;$('jdStat').textContent='正在取消…'};
+  const statEl=box.querySelector('#jdStat'),listEl=box.querySelector('#tpList'),
+        tailEl=box.querySelector('#jdTail'),cancelBtn=box.querySelector('#btnCancel');
+  const attached=()=>document.body.contains(box);
+  cancelBtn.onclick=()=>{cancelled=true;statEl.textContent='正在取消…';ctrl.abort()};
   const appendTp=(i,st,ms,detail)=>{
+    if(!attached())return; /* 已切走页面：继续判完并记成绩，只是不再画 UI */
     const d=document.createElement('div');d.className='tp';
     d.innerHTML='<span class="tp-n">#'+(i+1)+'</span><span class="tp-s st-'+st+'">'+st+'</span>'
       +'<span class="tp-ms">'+(ms!=null?ms+' ms':'')+'</span>'
@@ -1882,57 +2017,105 @@ async function submitJudge(p){
         +'<div class="smp-h">实际输出</div><pre class="io">'+esc(detail.got||'(无输出)')+'</pre>';
       d.appendChild(dd);d.onclick=()=>d.classList.toggle('open');
     }
-    $('tpList').appendChild(d);
+    listEl.appendChild(d);
   };
+  const finishUi=()=>{btnS.disabled=false;if(btnR)btnR.disabled=false;
+    const spin=box.querySelector('.spin');if(spin)spin.remove();
+    if(cancelBtn)cancelBtn.remove();};
   for(let i=0;i<n;i++){
     if(cancelled)break;
-    $('jdStat').textContent='评测中 '+(i+1)+'/'+n;
+    if(attached())statEl.textContent='评测中 '+(i+1)+'/'+n;
     let r;
-    try{r=await runJudge(src,p.tests[i].input)}
+    try{r=await runJudge(src,p.tests[i].input,ctrl.signal)}
     catch(e){
-      box.innerHTML='<div class="jd-head">评测失败</div><div class="console" style="border:none;background:none;padding:0">'
-        +esc(e.message)+'</div><p class="muted">提示：在线评测需要能访问 Judge0 的网络，可稍后重试；学习章节不受影响。</p>';
-      $('btnSubmit').disabled=false;$('btnRun').disabled=false;return;
+      finishUi();
+      if(e.cancelled||cancelled){cancelled=true;break}
+      /* 通道失败降级：保留已判测试点展示，不记成绩（避免半截结果污染错题本），可直接重试 */
+      if(attached()){
+        statEl.outerHTML='<span class="verdict v-WA">评测中断</span>';
+        tailEl.innerHTML='<p style="margin:10px 0 0">评测通道失败：'+esc(e.message)
+          +'。已完成 '+doneCount+'/'+n+' 个测试点（上方结果保留），本次不记成绩，'
+          +'代码和草稿都还在，检查网络后重新提交即可；学习章节不受影响。</p>';
+      }
+      return;
     }
-    if(r.compile_output){
-      verdict='CE';afxFail={compile:r.compile_output,exp:p.tests[i].expected,got:'',input:p.tests[i].input};
-      appendTp(i,'CE',null,{in:p.tests[i].input,exp:'编译通过',got:r.compile_output});
+    doneCount++;
+    const ms=r.time!=null?Math.round(parseFloat(r.time)*1000):null;
+    const st=judgeVerdict(r,p.tests[i].expected);
+    if(st==='CE'){
+      verdict='CE';afxFail={compile:r.compile_output||'(编译器未给出详情)',
+        exp:p.tests[i].expected,got:'',input:p.tests[i].input};
+      appendTp(i,'CE',null,{in:p.tests[i].input,exp:'编译通过',got:afxFail.compile});
       break;
     }
-    const ms=r.time!=null?Math.round(parseFloat(r.time)*1000):null;
-    let st;
-    if(r.status&&r.status.id===5)st='TLE';
-    else if(r.stderr||(r.status&&r.status.id>6))st='RE';
-    else if(NORM(r.stdout)===NORM(p.tests[i].expected)){st='AC';pass++}
-    else st='WA';
+    if(st==='AC')pass++;
     if(!verdict&&st!=='AC')verdict=st;
-    if(!afxFail&&st!=='AC')afxFail={exp:p.tests[i].expected,got:r.stdout||'',input:p.tests[i].input,stderr:r.stderr||''};
-    appendTp(i,st,ms,st==='AC'?null:{in:p.tests[i].input,exp:p.tests[i].expected,got:(r.stdout||'')+(r.stderr?'\n[stderr] '+r.stderr:'')});
+    if(!afxFail&&st!=='AC')afxFail={exp:p.tests[i].expected,got:r.stdout||'',
+      input:p.tests[i].input,stderr:r.stderr||''};
+    appendTp(i,st,ms,st==='AC'?null:{in:p.tests[i].input,exp:p.tests[i].expected,
+      got:(r.stdout||'')+(r.stderr?'\n[stderr] '+r.stderr:'')});
   }
-  $('btnSubmit').disabled=false;$('btnRun').disabled=false;
-  if(cancelled){$('jdTail').innerHTML='<p class="muted">评测已取消。代码和草稿都还在，重新提交即可。</p>';return}
+  finishUi();
+  if(cancelled){
+    if(attached()){statEl.outerHTML='<span class="verdict v-WA">已取消</span>';
+      tailEl.innerHTML='<p class="muted">评测已取消（已完成 '+doneCount+'/'+n
+        +' 个测试点，不记成绩）。代码和草稿都还在，重新提交即可。</p>';}
+    return;
+  }
   const allAc=pass===n;
   const v=allAc?'AC':(verdict||'WA');
   const vName={'AC':'Accepted','WA':'Wrong Answer','CE':'Compile Error','RE':'Runtime Error','TLE':'Time Limit Exceeded'}[v];
-  $('jdStat').outerHTML='<span class="verdict v-'+v+'">'+vName+'</span>';
-  const spin=box.querySelector('.spin');if(spin)spin.remove();
-  const cancel=$('btnCancel');if(cancel)cancel.remove();
   applyResult(p,v,pass,n);saveSnapshot(p,v,pass,n,src);
-  $('jdTail').innerHTML='<p style="margin:10px 0 0">'+(allAc
+  if(!attached())return;
+  statEl.outerHTML='<span class="verdict v-'+v+'">'+vName+'</span>';
+  let afx='';
+  if(!allAc&&window.LQPlugins.enabled('auto-fix')&&window.AutoFix&&window.AutoFix.html){
+    try{afx=window.AutoFix.html({src:src,verdict:v,compile:afxFail&&afxFail.compile,
+      exp:afxFail&&afxFail.exp,got:afxFail&&afxFail.got,input:afxFail&&afxFail.input,
+      stderr:afxFail&&afxFail.stderr,pass:pass,total:n})}catch(e){afx=''}
+  }
+  tailEl.innerHTML='<p style="margin:10px 0 0">'+(allAc
     ?(srs[p.id]?'🎉 全部通过！已排入间隔复习，下次 '+srs[p.id].next+' 再见。':'🎉 全部测试点通过！')
-    :'通过 '+pass+'/'+n+' 个测试点，已记入错题本，明天到期复习，改完再交。')+'</p>'
-    +(allAc?'':autoFixHtml({src:src,verdict:v,compile:afxFail&&afxFail.compile,exp:afxFail&&afxFail.exp,got:afxFail&&afxFail.got,input:afxFail&&afxFail.input,stderr:afxFail&&afxFail.stderr,pass:pass,total:n}));
+    :'通过 '+pass+'/'+n+' 个测试点，已记入错题本，明天到期复习，改完再交。')+'</p>'+afx;
 }
 
 /* ================= 模拟考试 + 填空题 ================= */
 let examTimer=null;
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const normAns=s=>String(s||'').trim().replace(/,/g,'').replace(/\s+/g,'');
+const normAns=s=>{s=String(s||'').trim().replace(/,/g,'').replace(/\s+/g,'');
+  if(/^-?\d+$/.test(s)){try{return BigInt(s).toString()}catch(e){}}
+  return s};
 /* 模拟省赛强化（2026-12-20）：三种组卷模式 + 赛后报告 + 历史对比。
    新增 localStorage key：lq_examHistory（历史成绩，兼容旧 lq_exam 单卷结构；
    旧卷缺少 mode/firstJudgeAt 等新字段时报告自动降级显示）。 */
 const EXAM_MODES={real:'全真模拟',weak:'弱项强化',random:'随机组卷'};
-function examHistory(){const h=store.get('examHistory',[]);return Array.isArray(h)?h:[]}
+function examHistory(){const h=store.get('examHistory',[]);
+  if(!Array.isArray(h))return[];
+  return h.filter(x=>isPlainObj(x)&&numOr(x.at,0)>0&&Number.isFinite(+x.total))
+    .map(x=>({at:numOr(x.at,0),mode:String(x.mode||'random').slice(0,16),
+      total:numOr(x.total,0),fill:numOr(x.fill,0),prog:numOr(x.prog,0),
+      mins:numOr(x.mins,0),usedMins:numOr(x.usedMins,0)}));}
+/* 试卷结构损坏恢复：字段缺失/题目已删时丢弃坏卷回到开考页，绝不白屏 */
+function sanitizeExam(ex){
+  if(!isPlainObj(ex)||!Array.isArray(ex.fillIds)||!Array.isArray(ex.probIds))return null;
+  ex.fillIds=ex.fillIds.filter(id=>FILL.some(f=>f.id===id));
+  ex.probIds=ex.probIds.filter(id=>byId[id]);
+  if(!ex.fillIds.length||!ex.probIds.length)return null;
+  ['fillAns','codes','scores','firstJudgeAt','judgeCount'].forEach(k=>{
+    if(!isPlainObj(ex[k]))ex[k]={}});
+  Object.keys(ex.scores).forEach(id=>{const sc=ex.scores[id];
+    if(!isPlainObj(sc))delete ex.scores[id];
+    else{sc.pass=Math.max(0,Math.floor(numOr(sc.pass,0)));
+      sc.total=Math.max(1,Math.floor(numOr(sc.total,1)));
+      sc.pass=Math.min(sc.pass,sc.total)}});
+  ex.mins=Math.min(1440,Math.max(1,numOr(ex.mins,240)));
+  ex.startedAt=numOr(ex.startedAt,0)||Date.now();
+  ex.finished=!!ex.finished;
+  if(ex.finished)ex.finishedAt=numOr(ex.finishedAt,0)||ex.startedAt;
+  return ex;
+}
+function loadExam(){const raw=store.get('exam',null);const ex=sanitizeExam(raw);
+  if(raw&&!ex)store.set('exam',null);return ex}
 function pickExamFills(){
   /* 填空尽量覆盖不同专题，贴近省赛填空分布 */
   const pool=shuffle(FILL),picked=[],seenTopic=new Set();
@@ -2065,14 +2248,19 @@ function examReportHtml(ex){
     +'</div>';
 }
 function examScore(ex){
-  let fill=0;const fillDetail=ex.fillIds.map(id=>{const f=FILL.find(x=>x.id===id);
-    const ok=normAns(ex.fillAns[id])===normAns(f.ans);if(ok)fill+=10;return{f,ok,given:ex.fillAns[id]||''}});
-  let prog=0;const progDetail=ex.probIds.map(pid=>{const p=byId[pid],s=ex.scores[pid];
-    const pts=s?Math.round(20*s.pass/s.total):0;prog+=pts;return{p,s,pts}});
+  ex=sanitizeExam(ex)||{fillIds:[],probIds:[],fillAns:{},scores:{}};
+  let fill=0;const fillDetail=[];
+  ex.fillIds.forEach(id=>{const f=FILL.find(x=>x.id===id);if(!f)return;
+    const ok=normAns(ex.fillAns[id])===normAns(f.ans);if(ok)fill+=10;
+    fillDetail.push({f,ok,given:ex.fillAns[id]||''})});
+  let prog=0;const progDetail=[];
+  ex.probIds.forEach(pid=>{const p=byId[pid];if(!p)return;const s=ex.scores[pid];
+    const pts=s?Math.round(20*s.pass/Math.max(1,s.total)):0;prog+=pts;
+    progDetail.push({p,s,pts})});
   return{fill,prog,total:fill+prog,fillDetail,progDetail};
 }
 function viewExam(){
-  let ex=store.get('exam',null);
+  let ex=loadExam();
   if(!ex||ex.finished){
     let result='';
     if(ex&&ex.finished)result=examReportHtml(ex);
@@ -2122,7 +2310,7 @@ function viewExam(){
       +'<div class="smp"><div class="smp-h">样例输入</div><pre class="io">'+esc(p.sample_input)+'</pre>'
       +'<div class="smp-h">样例输出</div><pre class="io">'+esc(p.sample_output)+'</pre></div>'
       +'<textarea class="exam-code" data-ecode="'+pid+'" spellcheck="false" aria-label="编程题 '+(i+1)+' '+esc(p.title)+' 代码" placeholder="在此写 C++17 代码">'
-      +esc(ex.codes[pid]||store.get('draft_'+pid,STARTER))+'</textarea>'
+      +esc(typeof ex.codes[pid]==='string'?ex.codes[pid]:(typeof store.get('draft_'+pid,STARTER)==='string'?store.get('draft_'+pid,STARTER):STARTER))+'</textarea>'
       +'<div class="row"><button class="btn btn-sm" data-ejudge="'+pid+'">评测本题</button>'
       +'<span id="ej-'+pid+'"></span></div></div>'}).join('')
     +'<div class="row"><button class="btn btn-danger" id="examSubmit2">交卷出分</button>'
@@ -2138,23 +2326,27 @@ function viewExam(){
     try{
       for(const t of p.tests){
         const r=await runJudge(code,t.input);
-        if(r.compile_output){verdict='CE';break}
-        if(r.status&&r.status.id===5){verdict=verdict||'TLE';continue}
-        if(r.stderr||(r.status&&r.status.id>6)){verdict=verdict||'RE';continue}
-        if(NORM(r.stdout)===NORM(t.expected))pass++;else verdict=verdict||'WA';
+        const st=judgeVerdict(r,t.expected);
+        if(st==='CE'){verdict='CE';break}
+        if(st==='AC')pass++;else verdict=verdict||st;
       }
       const v=pass===p.tests.length?'AC':(verdict||'WA');
-      ex.scores[pid]={pass,total:p.tests.length};
-      ex.firstJudgeAt=ex.firstJudgeAt||{};ex.judgeCount=ex.judgeCount||{};
-      if(!ex.firstJudgeAt[pid])ex.firstJudgeAt[pid]=Date.now();
-      ex.judgeCount[pid]=(ex.judgeCount[pid]||0)+1;
-      save();
       applyResult(p,v,pass,p.tests.length);saveSnapshot(p,v,pass,p.tests.length,code);
-      out.innerHTML='<b class="st-'+v+'">'+v+'</b> '+pass+'/'+p.tests.length+' 测试点 ≈ '+Math.round(20*pass/p.tests.length)+' 分';
-    }catch(e){out.innerHTML='<span class="st-WA">评测失败：Judge0 连不上，稍后重试。</span>'}
+      if(ex.finished){ /* 评测中途已交卷：成绩记入题库，但不再改已交试卷/历史 */
+        out.innerHTML='<b class="st-'+v+'">'+v+'</b> '+pass+'/'+p.tests.length+' 测试点（已交卷，本次不计入考试分）';
+      }else{
+        ex.scores[pid]={pass,total:p.tests.length};
+        ex.firstJudgeAt=ex.firstJudgeAt||{};ex.judgeCount=ex.judgeCount||{};
+        if(!ex.firstJudgeAt[pid])ex.firstJudgeAt[pid]=Date.now();
+        ex.judgeCount[pid]=(ex.judgeCount[pid]||0)+1;
+        save();
+        out.innerHTML='<b class="st-'+v+'">'+v+'</b> '+pass+'/'+p.tests.length+' 测试点 ≈ '+Math.round(20*pass/p.tests.length)+' 分';
+      }
+    }catch(e){out.innerHTML='<span class="st-WA">评测失败：'+esc(e.message)+'，稍后重试（不记分）。</span>'}
     b.disabled=false;
   });
   const finish=()=>{
+    if(ex.finished)return;
     ex.finished=true;ex.finishedAt=Date.now();
     if(!ex._histSaved){
       ex._histSaved=true;
@@ -2167,8 +2359,11 @@ function viewExam(){
     if(examTimer){clearInterval(examTimer);examTimer=null}
     viewExam();window.scrollTo(0,0);
   };
-  let armed=false;
-  const armFinish=btn=>{if(!armed){armed=true;btn.textContent='再点一次确认交卷';return}finish()};
+  /* 两个交卷按钮各自确认：以前共用一个 armed，点顶部再点底部会直接交卷 */
+  const armFinish=btn=>{if(btn.dataset.armed!=='1'){
+      btn.dataset.armed='1';const orig=btn.textContent;btn.textContent='再点一次确认交卷';
+      setTimeout(()=>{btn.dataset.armed='';btn.textContent=orig},4000);return}
+    finish()};
   $('examSubmit').onclick=e=>armFinish(e.target);
   $('examSubmit2').onclick=e=>armFinish(e.target);
   const tick=()=>{
@@ -2272,9 +2467,11 @@ $('srchBg').addEventListener('click',e=>{if(e.target===$('srchBg'))closeSearch()
 /* ================= 闪卡 ================= */
 let cardIdx=0;
 function viewCards(){
-  const c=CARDS[cardIdx%CARDS.length];
+  if(!CARDS.length){APP.innerHTML='<h1 class="pg-t">模板闪卡</h1><div class="card"><p style="margin:0">暂无闪卡数据。</p></div>';return}
+  cardIdx=((cardIdx%CARDS.length)+CARDS.length)%CARDS.length;
+  const c=CARDS[cardIdx];
   APP.innerHTML='<h1 class="pg-t">模板闪卡</h1>'
-    +'<p class="muted">先在心里默写模板，再点卡片翻面核对（键盘：空格/回车翻面，←/→ 换卡）。第 '+(cardIdx%CARDS.length+1)+' / '+CARDS.length+' 张</p>'
+    +'<p class="muted">先在心里默写模板，再点卡片翻面核对（键盘：空格/回车翻面，←/→ 换卡）。第 '+(cardIdx+1)+' / '+CARDS.length+' 张</p>'
     +'<div class="flash" id="flash" tabindex="0" role="button" aria-pressed="false" aria-label="闪卡：'+esc(c.q)+'，按空格翻面"><div class="flashin">'
     +'<div class="face"><h3 style="margin-top:0">'+esc(c.q)+'</h3><p class="muted">点击翻面看答案</p></div>'
     +'<div class="face back">'+esc(c.a)+'</div></div></div>'
@@ -2497,7 +2694,13 @@ function viewAnim(){
   const textColor=getComputedStyle(document.documentElement).getPropertyValue('--text')||'#1e293b';
   const draw=()=>{
     const cv=$('cv');if(!cv)return;
-    const ctx=cv.getContext('2d'),f=frames[fi];if(!f||!ctx)return;
+    const f=frames[fi];if(!f)return;
+    /* canvas 不可用时也更新文字说明（无障碍/降级），不静默空白 */
+    const info=$('aInfo');
+    if(info)info.textContent='第 '+(fi+1)+'/'+frames.length+' 步 · '+f.msg;
+    cv.setAttribute('aria-label','算法动画：第 '+(fi+1)+' 步，'+f.msg);
+    let ctx=null;try{ctx=cv.getContext('2d')}catch(e){}
+    if(!ctx)return;
     ctx.clearRect(0,0,760,360);
     if(f.kmp){
       const{text,pat,i,j,nxt,state,foundAt}=f.kmp;
@@ -2573,8 +2776,6 @@ function viewAnim(){
         ctx.fillStyle=textColor;
         f.extra.forEach((line,i)=>ctx.fillText(line,14,24+i*20));}
     }
-    $('aInfo').textContent='第 '+(fi+1)+'/'+frames.length+' 步 · '+f.msg;
-    cv.setAttribute('aria-label','算法动画：第 '+(fi+1)+' 步，'+f.msg);
   };
   /* 播放节流：requestAnimationFrame + 时间戳间隔（原 setInterval），
      页面切后台/画布滚出视口自动暂停；prefers-reduced-motion 时帧间隔下限 600ms。 */
@@ -2589,11 +2790,15 @@ function viewAnim(){
   });
   $('aStep').onclick=()=>{stopAnim();fi=Math.min(fi+1,frames.length-1);draw()};
   $('aReset').onclick=()=>{stopAnim();gen()};
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAnim()});
+  const onVis=()=>{if(document.hidden)stopAnim()};
+  document.addEventListener('visibilitychange',onVis);
+  let io=null;
   if('IntersectionObserver' in window){
-    const io=new IntersectionObserver(es=>{const cv=$('cv');if(cv&&document.body.contains(cv)&&es.some(e=>!e.isIntersecting))stopAnim()},{threshold:0.05});
+    io=new IntersectionObserver(es=>{const cv=$('cv');if(cv&&document.body.contains(cv)&&es.some(e=>!e.isIntersecting))stopAnim()},{threshold:0.05});
     const cvEl=$('cv');if(cvEl)io.observe(cvEl);
   }
+  onViewCleanup(()=>{document.removeEventListener('visibilitychange',onVis);
+    if(io)io.disconnect();stopAnim()});
   $('aPlay').onclick=e=>{
     if(animTimer){stopAnim();return}
     if(fi>=frames.length-1)fi=0;
@@ -2892,7 +3097,7 @@ function streakDays(){
 }
 function achievementsHtml(){
   const ac=acCount(),streak=streakDays(),favN=Object.keys(fav).length,noteN=Object.keys(notes).length;
-  const ex=store.get('exam',null);
+  const ex=loadExam();
   const badges=[
     ['🌱 初露锋芒','AC 第 1 题',ac>=1],['📈 小有所成','AC 10 题',ac>=10],
     ['⛰️ 半程登山','AC 50 题',ac>=50],['🏆 接近通关','AC 80 题',ac>=80],
@@ -2930,10 +3135,10 @@ function snapshotsHtml(){
   return '<div class="card"><h3 style="margin-top:0">💾 提交代码快照（最近 '+Math.min(10,snapshots.length)+' 次）</h3>'
     +'<p class="muted" style="margin-top:0">每次提交评测自动存一份代码，草稿改坏了可一键恢复到题目编辑器（覆盖当前草稿）。</p>'
     +snapshots.slice(0,10).map((s,i)=>'<div class="due-it"><span class="mono dim">'+fmtTime(s.ts)+'</span>'
-      +'<a href="#/problem/'+s.pid+'">'+esc(byId[s.pid]?byId[s.pid].title:s.pid)+'</a>'
+      +(byId[s.pid]?'<a href="#/problem/'+s.pid+'">'+esc(byId[s.pid].title)+'</a>':'<span>'+esc(s.pid)+'（题目已删除）</span>')
       +'<span class="tp-s st-'+s.v+'" style="min-width:auto">'+s.v+'</span>'
       +'<span class="mono dim">'+s.pass+'/'+s.total+'</span>'
-      +'<button class="btn btn-ghost btn-sm" data-snaprestore="'+i+'">恢复此代码</button></div>').join('')
+      +(byId[s.pid]?'<button class="btn btn-ghost btn-sm" data-snaprestore="'+i+'">恢复此代码</button>':'')+'</div>').join('')
     +'</div>';
 }
 function bindStatusExtras(){
@@ -3202,7 +3407,7 @@ output:$('cpOutput').value,sample_input:$('cpSampleIn').value,sample_output:$('c
 hint:$('cpHint').value,solution:$('cpSolution').value,tests});
 if(!r.ok){msg('cpMsg','添加失败：'+r.errors.join('；'));return}
 if(byId[r.problem.id]){msg('cpMsg','添加失败：题目 ID「'+r.problem.id+'」已存在，换一个');return}
-addCustomProblem(r.problem);
+if(!addCustomProblem(r.problem)){msg('cpMsg','题目已加入题库但保存失败：浏览器存储空间不足，刷新后会丢失，请先导出备份/清理旧数据');return}
 location.hash='#/problem/'+r.problem.id;
 };
 const doImport=text=>{
@@ -3210,11 +3415,12 @@ let obj;
 try{obj=JSON.parse(text)}catch(e){msg('impMsg','JSON 解析失败：'+e.message);return}
 const res=importCustomJson(obj);
 msg('impMsg',res);
-if(!res.startsWith('导入失败'))setTimeout(viewCustom,600);
+if(!res.startsWith('导入失败'))setTimeout(()=>{viewCustom();msg('impMsg',res)},600);
 };
 $('impBtn').onclick=()=>doImport($('impText').value);
 $('impFile').onchange=e=>{
 const f=e.target.files[0];if(!f)return;
+if(f.size>2*1024*1024){msg('impMsg','文件过大（>2MB），题单/自创题 JSON 一般远小于此，请检查文件');return}
 f.text().then(doImport).catch(err=>msg('impMsg','读文件失败：'+err.message));
 };
 $('expBtn').onclick=()=>{
@@ -3244,8 +3450,10 @@ problem._no=PROBLEMS.length+1;
 PROBLEMS.push(problem);byId[problem.id]=problem;
 customProblems.push(problem);
 totalTests=PROBLEMS.reduce((a,p)=>a+p.tests.length,0);
-store.set('customProblems',customProblems);
+srchIdx=null; /* 新题进全局搜索（以前要刷新页面才搜得到） */
+const saved=store.set('customProblems',customProblems);
 updateNav();
+return saved;
 }
 function deleteCustomProblem(id){
 const i=PROBLEMS.findIndex(p=>p.id===id);
@@ -3255,9 +3463,14 @@ customProblems=customProblems.filter(p=>p.id!==id);
 PROBLEMS.forEach((p,idx)=>p._no=idx+1);
 totalTests=PROBLEMS.reduce((a,p)=>a+p.tests.length,0);
 delete judge[id];delete wrong[id];delete srs[id];delete fav[id];delete notes[id];
+/* 连带清掉指向已删题的提交/快照/草稿，免得记录页出现死链 */
+subs=subs.filter(x=>x.pid!==id);snapshots=snapshots.filter(x=>x.pid!==id);
+try{localStorage.removeItem('lq_draft_'+id)}catch(e){}
+srchIdx=null; /* 已删题退出全局搜索（以前搜出来点进去是死链） */
 store.set('customProblems',customProblems);
 store.set('judge',judge);store.set('wrong',wrong);store.set('srs',srs);
 store.set('fav',fav);store.set('notes',notes);
+store.set('subs',subs);store.set('snapshots',snapshots);
 updateNav();
 }
 function importCustomJson(obj){
@@ -3291,6 +3504,7 @@ addedL++;
 store.set('customLists',customLists);
 }
 if(!probArr&&!listArr)return '导入失败：没识别出题单（name+ids）或题目（problems 数组）格式，见拓展指南';
+if(!addedP&&!addedL)return '导入失败：没有新增任何题目或题单。'+(notes2.length?'注意：'+notes2.join('；'):'内容为空');
 return '导入完成：新增自创题 '+addedP+' 道、题单 '+addedL+' 个。'
 +(notes2.length?'注意：'+notes2.join('；'):'');
 }
@@ -3358,14 +3572,21 @@ APP.innerHTML='<h1 class="pg-t">拓展指南</h1>'
 +'导出的 JSON 可以分享给别人导入；自创题与题单也会随 LQPROG1 进度码同步。</p>'
 +'<pre class="code">'+esc(importExample)+'</pre></div>'
 +'<div class="card"><h3 style="margin-top:0">🗄️ localStorage 键一览（均带 lq_ 前缀）</h3>'
-+'<p class="muted" style="margin:0">进度：done / judge / wrong / srs / subs / activity / exam / draft_&lt;题ID&gt;；'
++'<p class="muted" style="margin:0">进度：done / judge / wrong / srs / subs / activity / exam / examHistory / draft_&lt;题ID&gt;；'
 +'个人：fav / notes / snapshots / edPrefs / dark；拓展：plugins（模块开关）/ customProblems（自创题）/ customLists（题单）。'
 +'清浏览器数据会丢进度，重要时先在记录页导出进度码。</p></div>';
 }
 
 
 /* ================= 路由 ================= */
+function viewNotFound(what){
+  APP.innerHTML='<h1 class="pg-t">页面不存在</h1><div class="card">'
+    +'<p style="margin-top:0">'+esc(what||'这个链接指向的页面不存在，可能题目已被删除或链接复制错了。')+'</p>'
+    +'<div class="row"><a class="btn btn-sm" href="#/">回首页</a>'
+    +'<a class="btn btn-ghost btn-sm" href="#/problems">去题库</a></div></div>';
+}
 function route(){
+  runViewCleanups();
   if(animStop)animStop();
   if(examTimer&&!location.hash.startsWith('#/exam')){clearInterval(examTimer);examTimer=null}
   const h=(location.hash||'#/').replace(/^#/,'');
@@ -3377,13 +3598,16 @@ function route(){
   if(parts[0]==='extend'){setNav('extend');return window.LQPlugins.enabled('extend')?viewExtend():viewDisabled('extend')}
   if(parts[0]==='paths'){setNav('paths');return window.LQPlugins.enabled('paths')?viewPaths():viewDisabled('paths')}
   if(parts[0]==='problems'){setNav('problems');return viewProblems()}
-  if(parts[0]==='problem'&&byId[parts[1]]){setNav('problems');return viewProblem(parts[1])}
+  if(parts[0]==='problem'){
+    if(parts[1]&&byId[parts[1]]){setNav('problems');return viewProblem(parts[1])}
+    setNav('problems');return viewNotFound('这道题不存在：可能自创题已被删除，或题目链接复制错了。');
+  }
   if(parts[0]==='learn'){setNav('learn');return viewLearn(+(parts[1]||0))}
   if(parts[0]==='cards'){setNav('cards');return window.LQPlugins.enabled('cards')?viewCards():viewDisabled('cards')}
   if(parts[0]==='anim'){setNav('anim');return window.LQPlugins.enabled('anim')?viewAnim():viewDisabled('anim')}
   if(parts[0]==='exam'){setNav('exam');return window.LQPlugins.enabled('exam')?viewExam():viewDisabled('exam')}
   if(parts[0]==='status'){setNav('status');return viewStatus()}
-  setNav('home');return viewHome();
+  setNav('home');return viewNotFound();
 }
 window.addEventListener('hashchange',route);
 route();
