@@ -1099,6 +1099,142 @@ footer{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
   .card,.hero{box-shadow:none;break-inside:avoid}
   main{padding:0}}
 
+
+/* ============================================================
+   设计系统层 v6（2026-12-20，ui_ux_pro_max 技能审计）
+   产品：指针刷题学习工具；受众：C 初学者/蓝桥备考，手机+电脑；
+   主任务：选题→写码→判题→复习；mood：专注但活泼。
+   一种风格：克制卡片式学习工具 + 多色专题编码/地址格花纹
+   （装饰只在背景层，正文落在不透明表面上——沿用既有优点）。
+   本层只补差距：语义 token/字号间距圆角动效成体系、触摸目标
+   ≥44px、正文 16px、对比度修正、窄屏顶栏防裁切、焦点可见。
+   功能/题库/判题/localStorage/导出导入零改动。
+   ============================================================ */
+/* —— 语义 token 与尺度（颜色沿用既有变量，此处命名成体系） —— */
+:root{
+  --primary:var(--accent); --primary-strong:var(--accent2);
+  --on-primary:#ffffff; --info:var(--accent); --info-bg:var(--accent-soft);
+  --success:var(--ok); --success-bg:var(--okbg);
+  --warning:var(--warn); --warning-bg:var(--warnbg);
+  --danger:var(--bad); --danger-bg:var(--badbg);
+  --fs-body:16px; --fs-sm:13.5px; --fs-xs:12.5px;
+  --fs-h1:26px; --fs-h2:18px; --fs-h3:16.5px; --fs-h4:15.5px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:32px;
+  --radius-xs:6px; --radius-lg:18px;
+  --dur-fast:150ms; --dur:200ms; --dur-slow:300ms;
+}
+[data-theme="dark"]{--on-primary:#0b1220; --syn-c:#8496b5}
+/* —— 字号层级：正文 16px/1.7，标题与正文拉开一档 —— */
+body{font-size:var(--fs-body);line-height:1.7}
+h1.pg-t{font-size:var(--fs-h1)}
+h2{font-size:var(--fs-h2)}
+h3{font-size:var(--fs-h3)}
+h4{font-size:var(--fs-h4)}
+.muted{font-size:var(--fs-sm)}
+.fold-body{font-size:15px}
+.notice,.tip,.warnbox,.why{font-size:14px}
+code{font-size:.8125em}
+pre.code,pre.io,.console,.out{font-size:13px}
+.hl-layer,#codeTa,pre.gutter{font-size:13px;line-height:1.65}
+.card{padding:var(--sp-5) 21px;border-radius:var(--radius)}
+a{overflow-wrap:anywhere}
+[id]{scroll-margin-top:76px}
+/* —— 触摸目标 ≥44px（原多为 40–42px），邻居间距保持 —— */
+#topnav a.nlink,.brand{min-height:44px}
+.brand{display:inline-flex;align-items:center}
+.ghost-btn{width:44px;height:44px}
+.btn{min-height:44px}
+.btn-sm{min-height:44px;padding:10px 14px}
+.chip,.tagchip{min-height:44px}
+.seg button{min-height:44px}
+.fav-btn{min-width:44px;min-height:44px}
+.tp{min-height:44px}
+details.stdin summary{min-height:44px}
+.st-q .opt{min-height:44px}
+.rec-banner a.btn{min-height:44px}
+.skill-node a{display:inline-flex;align-items:center;min-height:44px;padding:6px 2px}
+.crumb a{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--sp-1)}
+.search-box .s-clear{width:44px;height:44px;right:0}
+.search-box input{padding-right:50px}
+label:has(>input[type="checkbox"]){display:inline-flex;align-items:center;
+  gap:var(--sp-2);min-height:44px;cursor:pointer}
+select{min-height:44px;border:1px solid var(--border);border-radius:var(--radius-sm);
+  background:var(--surface);color:var(--text);font:inherit;padding:8px 10px}
+/* 主操作突出：提交评测比同排次级按钮更重 */
+#btnSubmit{font-weight:750;padding-inline:22px;letter-spacing:.02em;
+  box-shadow:0 3px 12px color-mix(in srgb,var(--primary) 40%,transparent)}
+/* 按下态补齐；触摸设备不留粘性悬停位移 */
+.btn-sm:active,a.chip:active{transform:scale(.97)}
+.flash-card:active{transform:scale(.99)}
+.tp:active{background:var(--surface2)}
+.btn:disabled{opacity:.55}
+@media(hover:none){
+  .btn:hover,.opt:hover,.chip:hover,.tagchip:hover{transform:none}}
+/* —— 当前导航：补期末冲刺代表色 + 加粗 + 底线，双重标记不只靠颜色 —— */
+#topnav a.nlink[data-nav="sprint"].on{color:var(--c6);
+  background:color-mix(in srgb,var(--c6b) 14%,transparent)}
+#topnav a.nlink.on{font-weight:700;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 30%,transparent),
+             inset 0 -3px 0 color-mix(in srgb,currentColor 55%,transparent)}
+/* —— 对比度修正（浅+深均 ≥4.5:1，逐项实测见交付汇报） —— */
+.v-PART{background-color:var(--c3)}            /* 原白字压 #ec4899 仅 3.53 */
+[data-theme="dark"] .v-PART{background-color:var(--c3b)}
+::selection{background:var(--primary);color:var(--on-primary)}
+[data-theme="dark"] .skip-link{color:var(--on-primary)}
+.star-bar a.star-btn{background:linear-gradient(135deg,#fde68a,#fbbf24)}
+.opt.dim{opacity:.62}
+.ach.locked{opacity:.72}
+[data-theme="dark"] .ach.locked{opacity:.68}
+.skill-node.todo{opacity:.86}
+/* 状态不只靠颜色：对/错选项加左侧色条（文字本身已有 ✓/✗ 语义） */
+.opt.right{box-shadow:inset 4px 0 0 var(--success),var(--shadow-sm)}
+.opt.wrong{box-shadow:inset 4px 0 0 var(--danger),var(--shadow-sm)}
+/* —— 焦点环补漏：自定义输入区原为不可见 —— */
+#stdinTa:focus-visible{outline:3px solid
+  color-mix(in srgb,var(--primary) 60%,transparent);outline-offset:-3px}
+.tp:focus-visible,.flash-card:focus-visible{
+  outline:3px solid color-mix(in srgb,var(--primary) 65%,transparent);
+  outline-offset:2px}
+/* —— 搜索图标改 CSS 绘制（不用 emoji 当控件图标；⭐ 推广栏保留） —— */
+.search-box .s-ico{font-size:0;width:13px;height:13px;left:14px;
+  border:2px solid var(--text3);border-radius:50%;
+  transform:translateY(-62%)}
+.search-box .s-ico::after{content:"";position:absolute;width:7px;height:2px;
+  right:-6px;bottom:-3px;background:var(--text3);border-radius:2px;
+  transform:rotate(45deg)}
+/* —— 动效统一：过渡 150–300ms 同一缓动（原有 .13/.45/.55/.7s 收拢） —— */
+.tbl tr.rrow,.tp{transition-duration:var(--dur-fast)}
+.bar i,.skill-track i,.jd-progress i{transition-duration:var(--dur-slow)}
+.tp-in,.tp-in .tp-s,.verdict-pop,.st-done{animation-duration:var(--dur-slow)}
+/* —— 窄屏顶栏两行布局：原单行在 ≤760px 会裁掉主题按钮/Star —— */
+@media(max-width:860px){
+  .brand span:last-child{display:none}
+  #topnav a.nlink{padding-inline:9px}}
+@media(max-width:720px){
+  #topnav .wrap{flex-wrap:wrap;height:auto;padding-top:6px;padding-bottom:6px;
+    row-gap:var(--sp-1)}
+  .brand{order:1}
+  #topnav a.star-link{order:2;margin-left:auto}
+  .pill{order:3}
+  .ghost-btn{order:4}
+  .spacer{display:none}
+  #topnav a.nlink:not(.star-link){order:5;flex:1 1 0;justify-content:center;
+    padding-inline:2px}
+  #topnav a.nlink[data-nav="sprint"]{flex-grow:1.7}
+  .tbl th{top:calc(104px + env(safe-area-inset-top))}
+  .sp-bar{top:calc(110px + env(safe-area-inset-top))}
+  .ed-bar{top:calc(110px + env(safe-area-inset-top))}
+  [id]{scroll-margin-top:calc(118px + env(safe-area-inset-top))}}
+@media(max-width:640px){
+  .kbd-card td:first-child{white-space:normal;width:38%}
+  .btn{white-space:normal;text-align:center}}
+/* —— 移动端输入 16px 防 iOS 聚焦缩放；编辑器三层同步保对齐
+      （字号按钮走 JS 内联样式，仍可覆盖此默认值） —— */
+@media(max-width:760px){
+  input:not(#codeTa),textarea:not(#codeTa),select{font-size:16px!important}
+  .hl-layer,#codeTa,pre.gutter{font-size:16px;line-height:1.6}
+  pre.gutter{width:42px}}
+
 </style>
 </head>
 <body>
