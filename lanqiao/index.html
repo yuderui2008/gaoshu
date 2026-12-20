@@ -364,6 +364,270 @@ select:focus,input:focus,textarea.txt-in:focus{
   main .wrap>*{animation:none}
   .btn:hover,a.card:hover,.stat:hover,.mastery:hover,.chip:hover{transform:none}
 }
+
+/* ================= 多色与花纹层（纯 CSS，不改功能/题库/进度） =================
+   配色：8 专题各一代表色（掌握度看板顺序：基础与模拟/数组技巧/字符串/二分与贪心/
+   数据结构/数论与数学/图论与搜索/动态规划），难度与状态用语义色，成就 11 色轮转。
+   花纹全部 CSS 生成：波点底纹、hero 斜纹角饰、闪卡网格、进度条斜纹、彩虹顶条。
+   浅色文字色均按白底 ≥4.5 对比度选深色版，深色模式用提亮版配深字/深底。 */
+:root{
+  --p-blue:#1d4ed8; --p-teal:#0f766e; --p-violet:#6d28d9; --p-amber:#9a3412;
+  --p-rose:#be123c; --p-cyan:#0e7490; --p-indigo:#4338ca; --p-fuchsia:#a21caf;
+  --p-green:#15803d; --p-orange:#c2410c; --p-gold:#854d0e; --p-slate:#52637a;
+  --on-p:#ffffff;
+  /* 语义色加深，保证小字/白字对比度 */
+  --accent:#2563eb; --accent2:#1d4ed8; --text2:#54677f;
+  --ok:#15803d; --warn:#b45309; --bad:#b91c1c; --purple:#6d28d9;
+  --amber:#92400e; --teal:#0f766e;
+  --rainbow:linear-gradient(90deg,var(--p-blue),var(--p-teal),var(--p-green),var(--p-gold),
+    var(--p-orange),var(--p-rose),var(--p-violet),var(--p-fuchsia));
+}
+[data-theme="dark"]{
+  --p-blue:#60a5fa; --p-teal:#2dd4bf; --p-violet:#a78bfa; --p-amber:#fbbf24;
+  --p-rose:#fb7185; --p-cyan:#22d3ee; --p-indigo:#a5b4fc; --p-fuchsia:#e879f9;
+  --p-green:#34d399; --p-orange:#fb923c; --p-gold:#facc15; --p-slate:#94a3b8;
+  --on-p:#0a0f1e;
+}
+/* ---- 背景花纹：细波点 + 三色光晕 ---- */
+body{
+  background:
+    radial-gradient(circle,color-mix(in srgb,var(--text2) 15%,transparent) 1px,transparent 1.4px),
+    radial-gradient(900px 420px at 85% -120px,color-mix(in srgb,var(--accent) 15%,transparent),transparent 65%),
+    radial-gradient(700px 380px at -10% 0,color-mix(in srgb,var(--teal) 11%,transparent),transparent 60%),
+    radial-gradient(640px 360px at 55% 115%,color-mix(in srgb,var(--p-violet) 9%,transparent),transparent 62%),
+    var(--bg);
+  background-size:22px 22px,auto,auto,auto,auto;
+  background-attachment:fixed;
+}
+footer{
+  background:
+    var(--rainbow) top left/100% 2px no-repeat,
+    radial-gradient(circle,color-mix(in srgb,var(--text2) 13%,transparent) 1px,transparent 1.4px) 0 0/20px 20px;
+}
+/* ---- 顶栏：彩虹底线 + 每入口一色 ---- */
+nav#topnav::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;
+  background:var(--rainbow);opacity:.55;pointer-events:none}
+.brand .logo{background:linear-gradient(135deg,var(--p-blue),var(--p-teal) 55%,var(--p-violet))}
+.pill{background:linear-gradient(90deg,color-mix(in srgb,var(--p-blue) 13%,var(--surface)),
+  color-mix(in srgb,var(--p-teal) 13%,var(--surface)));
+  border:1px solid color-mix(in srgb,var(--p-teal) 35%,var(--border));color:var(--p-blue);font-weight:600}
+#topnav a.nlink{--nc:var(--p-slate)}
+#topnav a.nlink[data-nav="home"]{--nc:var(--p-blue)}
+#topnav a.nlink[data-nav="problems"]{--nc:var(--p-teal)}
+#topnav a.nlink[data-nav="paths"]{--nc:var(--p-violet)}
+#topnav a.nlink[data-nav="learn"]{--nc:var(--p-green)}
+#topnav a.nlink[data-nav="cards"]{--nc:var(--p-amber)}
+#topnav a.nlink[data-nav="exam"]{--nc:var(--p-rose)}
+#topnav a.nlink[data-nav="status"]{--nc:var(--p-cyan)}
+#topnav a.nlink[data-nav="custom"]{--nc:var(--p-fuchsia)}
+#topnav a.nlink[data-nav="extend"]{--nc:var(--p-indigo)}
+#topnav a.nlink:hover{color:color-mix(in srgb,var(--nc) 82%,var(--text));background:color-mix(in srgb,var(--nc) 8%,transparent)}
+#topnav a.nlink.on{color:color-mix(in srgb,var(--nc) 82%,var(--text));background:color-mix(in srgb,var(--nc) 11%,var(--surface));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--nc) 42%,transparent)}
+/* ---- 页标题渐变下划线 / 卡片角落微光 ---- */
+h1.pg-t{padding-bottom:7px;background:var(--rainbow) left bottom/58px 3px no-repeat}
+.card{background-image:radial-gradient(150px 90px at top right,
+  color-mix(in srgb,var(--accent) 5%,transparent),transparent 70%)}
+.rec-card{border:1.5px solid transparent;
+  background:linear-gradient(var(--surface),var(--surface)) padding-box,
+    linear-gradient(135deg,var(--p-blue),var(--p-teal),var(--p-violet)) border-box}
+.card:has(.heat){box-shadow:inset 0 3px 0 var(--p-green),var(--shadow-sm)}
+.card:has(>.path-chips>span.chip){box-shadow:inset 0 3px 0 var(--p-gold),var(--shadow-sm)}
+/* ---- Hero：彩虹顶条 + 斜纹角饰 + 渐变水印 ---- */
+.hero{background:
+  radial-gradient(circle,color-mix(in srgb,var(--p-blue) 13%,transparent) 1.2px,transparent 1.7px) right -6px top -6px/18px 18px,
+  linear-gradient(150deg,var(--surface) 52%,color-mix(in srgb,var(--p-blue) 8%,var(--surface)) 78%,
+    color-mix(in srgb,var(--p-violet) 9%,var(--surface)))}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--rainbow)}
+.hero::after{content:'';position:absolute;right:0;bottom:0;width:230px;height:130px;pointer-events:none;
+  background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--p-teal) 22%,transparent) 0 2px,transparent 2px 13px);
+  -webkit-mask-image:radial-gradient(closest-side at 100% 100%,#000,transparent);
+  mask-image:radial-gradient(closest-side at 100% 100%,#000,transparent);opacity:.55}
+.hero .wm{background:linear-gradient(135deg,color-mix(in srgb,var(--p-blue) 34%,transparent),
+  color-mix(in srgb,var(--p-violet) 30%,transparent),color-mix(in srgb,var(--p-rose) 26%,transparent));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+/* ---- 首页统计与三卡：按列分色 ---- */
+.stat{--sc:var(--p-blue);box-shadow:inset 0 3px 0 var(--sc),var(--shadow-sm)}
+.stat:nth-child(2){--sc:var(--p-violet)}
+.stat:nth-child(3){--sc:var(--p-amber)}
+.stat:hover{box-shadow:inset 0 3px 0 var(--sc),var(--shadow-md)}
+.stat b{color:var(--sc)}
+.stat .progress i{background:
+  repeating-linear-gradient(45deg,rgba(255,255,255,.20) 0 6px,transparent 6px 12px),
+  linear-gradient(90deg,var(--sc),color-mix(in srgb,var(--sc) 62%,var(--surface)))}
+.cards3>.card{--cc:var(--p-blue);box-shadow:inset 0 3px 0 var(--cc),var(--shadow-sm)}
+.cards3>.card:nth-child(2){--cc:var(--p-teal)}
+.cards3>.card:nth-child(3){--cc:var(--p-violet)}
+.cards3>a.card:hover{box-shadow:inset 0 3px 0 var(--cc),var(--shadow-md);
+  border-color:color-mix(in srgb,var(--cc) 48%,var(--border))}
+.cards3>.card h3::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;
+  background:var(--cc);margin-right:8px;vertical-align:2px}
+/* ---- 进度条通用斜纹 ---- */
+.progress i{background:
+  repeating-linear-gradient(45deg,rgba(255,255,255,.20) 0 6px,transparent 6px 12px),
+  linear-gradient(90deg,var(--accent),var(--teal))}
+/* ---- 难度 / 状态徽章（内联色映射到深色渐变，白字达标） ---- */
+.bdg{letter-spacing:.02em}
+.bdg[style*="var(--ok)"]{background:linear-gradient(135deg,#15803d,#166534)!important}
+.bdg[style*="var(--warn)"]{background:linear-gradient(135deg,#b45309,#92400e)!important}
+.bdg[style*="var(--bad)"]{background:linear-gradient(135deg,#dc2626,#b91c1c)!important}
+.bdg[style*="var(--purple)"]{background:linear-gradient(135deg,#7c3aed,#6d28d9)!important}
+.bdg[style*="var(--text2)"]{background:linear-gradient(135deg,#64748b,#52637a)!important}
+.verdict.v-AC{background:linear-gradient(135deg,#15803d,#166534)}
+.verdict.v-WA{background:linear-gradient(135deg,#dc2626,#b91c1c)}
+.verdict.v-RE{background:linear-gradient(135deg,#7c3aed,#6d28d9)}
+.verdict.v-CE{background:linear-gradient(135deg,#b45309,#92400e)}
+.verdict.v-TLE{background:linear-gradient(135deg,#c2410c,#9a3412)}
+/* ---- 状态文字药丸 + 表格状态圆点 + 行左色条 ---- */
+.tp-s{border-radius:999px;padding:1px 10px}
+.tp-s.st-AC{color:color-mix(in srgb,var(--p-green) 80%,var(--text));background:color-mix(in srgb,var(--p-green) 13%,var(--surface))}
+.tp-s.st-WA{color:color-mix(in srgb,var(--p-rose) 85%,var(--text));background:color-mix(in srgb,var(--p-rose) 11%,var(--surface))}
+.tp-s.st-RE{color:var(--p-violet);background:color-mix(in srgb,var(--p-violet) 11%,var(--surface))}
+.tp-s.st-CE{color:var(--p-amber);background:color-mix(in srgb,var(--p-amber) 12%,var(--surface))}
+.tp-s.st-TLE{color:color-mix(in srgb,var(--p-orange) 82%,var(--text));background:color-mix(in srgb,var(--p-orange) 12%,var(--surface))}
+.tp-s.st-PD{color:var(--p-slate);background:var(--surface2)}
+.tbl td:first-child .st-AC,.tbl td:first-child .st-WA,.tbl td:first-child .dim{
+  display:inline-flex;width:25px;height:25px;align-items:center;justify-content:center;
+  border-radius:50%;font-weight:700}
+.tbl td:first-child .st-AC{color:color-mix(in srgb,var(--p-green) 80%,var(--text));background:color-mix(in srgb,var(--p-green) 15%,var(--surface))}
+.tbl td:first-child .st-WA{color:color-mix(in srgb,var(--p-orange) 82%,var(--text));background:color-mix(in srgb,var(--p-orange) 15%,var(--surface))}
+.tbl td:first-child .dim{color:var(--p-slate);background:var(--surface2)}
+.tbl tr.rrow:has(.st-AC){box-shadow:inset 3px 0 0 var(--p-green)}
+.tbl tr.rrow:has(.st-WA){box-shadow:inset 3px 0 0 var(--p-orange)}
+.tp:has(.st-AC){box-shadow:inset 3px 0 0 var(--p-green)}
+.tp:has(.st-WA){box-shadow:inset 3px 0 0 var(--p-rose)}
+.tp:has(.st-CE),.tp:has(.st-TLE){box-shadow:inset 3px 0 0 var(--p-amber)}
+.tp:has(.st-RE){box-shadow:inset 3px 0 0 var(--p-violet)}
+/* ---- 标签：专题蓝 / 错题玫红 / 复盘琥珀 / 错因紫 ---- */
+.tag{background:var(--surface2);font-weight:600}
+.p-head .tag{color:var(--p-blue);background:color-mix(in srgb,var(--p-blue) 11%,var(--surface));
+  border-color:color-mix(in srgb,var(--p-blue) 36%,var(--border))}
+.tbl .tag{color:var(--p-rose);background:color-mix(in srgb,var(--p-rose) 10%,var(--surface));
+  border-color:color-mix(in srgb,var(--p-rose) 34%,var(--border))}
+.tbl .tag+.tag{color:var(--p-amber);background:color-mix(in srgb,var(--p-amber) 11%,var(--surface));
+  border-color:color-mix(in srgb,var(--p-amber) 36%,var(--border))}
+.due-it .tag{color:var(--p-violet);background:color-mix(in srgb,var(--p-violet) 10%,var(--surface));
+  border-color:color-mix(in srgb,var(--p-violet) 34%,var(--border))}
+.due-it::before{content:'';flex:0 0 auto;width:7px;height:7px;border-radius:50%;
+  background:var(--p-amber);align-self:center}
+.star-btn{color:var(--p-gold)}
+.pid{color:var(--p-blue)}
+.timer{color:var(--p-blue)} .timer.low{color:var(--p-rose)}
+/* ---- 筛选 chips：难度与模式各一色（圆点 + 选中填色） ---- */
+.chip{--c:var(--accent)}
+.chip.on{color:var(--on-p)}
+.chip[data-d]::before,.chip[data-m]::before,.chip[data-a]::before{content:'';
+  display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);
+  margin-right:7px;vertical-align:1px}
+.chip[data-d="简单"]{--c:var(--p-green)} .chip[data-d="中等"]{--c:var(--p-gold)}
+.chip[data-d="较难"]{--c:var(--p-orange)} .chip[data-d="困难"]{--c:var(--p-violet)}
+.chip[data-m="due"]{--c:var(--p-orange)} .chip[data-m="wrong"]{--c:var(--p-rose)}
+.chip[data-m="fav"]{--c:var(--p-gold)} .chip[data-m="todo"]{--c:var(--p-slate)}
+.chip[data-m="ac"]{--c:var(--p-green)}
+.chip[data-d]:hover,.chip[data-m]:hover,.chip[data-a]:hover{
+  border-color:color-mix(in srgb,var(--c) 58%,var(--border))}
+.chip[data-d].on,.chip[data-m].on,.chip[data-a].on{background:var(--c);
+  border-color:var(--c);color:var(--on-p);
+  box-shadow:0 3px 10px color-mix(in srgb,var(--c) 42%,transparent)}
+.chip[data-d].on::before,.chip[data-m].on::before,.chip[data-a].on::before{background:var(--on-p)}
+.chip.seen:not(.on){background:color-mix(in srgb,var(--p-green) 10%,var(--surface))}
+/* 动画 chips 11 色轮转 */
+.chip[data-a]:nth-child(1){--c:var(--p-blue)} .chip[data-a]:nth-child(2){--c:var(--p-teal)}
+.chip[data-a]:nth-child(3){--c:var(--p-violet)} .chip[data-a]:nth-child(4){--c:var(--p-green)}
+.chip[data-a]:nth-child(5){--c:var(--p-cyan)} .chip[data-a]:nth-child(6){--c:var(--p-rose)}
+.chip[data-a]:nth-child(7){--c:var(--p-amber)} .chip[data-a]:nth-child(8){--c:var(--p-indigo)}
+.chip[data-a]:nth-child(9){--c:var(--p-fuchsia)} .chip[data-a]:nth-child(10){--c:var(--p-orange)}
+.chip[data-a]:nth-child(11){--c:var(--p-gold)}
+/* ---- 专题掌握度：8 专题代表色 ---- */
+.mastery{--g:var(--p-blue);position:relative;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--g) 6%,var(--surface)),var(--surface) 55%);
+  box-shadow:inset 0 3px 0 var(--g),var(--shadow-sm)}
+.mastery:nth-child(2){--g:var(--p-teal)} .mastery:nth-child(3){--g:var(--p-violet)}
+.mastery:nth-child(4){--g:var(--p-amber)} .mastery:nth-child(5){--g:var(--p-rose)}
+.mastery:nth-child(6){--g:var(--p-cyan)} .mastery:nth-child(7){--g:var(--p-indigo)}
+.mastery:nth-child(8){--g:var(--p-fuchsia)}
+.mastery:hover{box-shadow:inset 0 3px 0 var(--g),var(--shadow-md);
+  border-color:color-mix(in srgb,var(--g) 45%,var(--border))}
+.mastery b{color:var(--g)}
+.mastery b::before{content:'';display:inline-block;width:9px;height:9px;border-radius:3px;
+  background:var(--g);margin-right:8px}
+.mastery .progress i{background:
+  repeating-linear-gradient(45deg,rgba(255,255,255,.20) 0 6px,transparent 6px 12px),
+  linear-gradient(90deg,var(--g),color-mix(in srgb,var(--g) 60%,var(--surface)))}
+.mastery .btn-ghost:hover{border-color:color-mix(in srgb,var(--g) 55%,var(--border));
+  background:color-mix(in srgb,var(--g) 9%,var(--surface))}
+.mastery.weak{background:linear-gradient(160deg,var(--badbg),var(--surface) 60%);
+  box-shadow:inset 0 3px 0 var(--p-rose),var(--shadow-sm)}
+/* ---- 学习路径阶段与题单 chips ---- */
+.stage{background:linear-gradient(180deg,var(--p-blue),var(--p-teal),var(--p-violet)) left 0 top 12px/3px calc(100% - 16px) no-repeat;
+  padding-left:14px}
+a.chip.path-chip.seen{color:color-mix(in srgb,var(--p-green) 80%,var(--text));font-weight:600;
+  border-color:color-mix(in srgb,var(--p-green) 48%,var(--border))}
+a.chip.path-chip:not(.seen):hover{border-color:color-mix(in srgb,var(--p-blue) 55%,var(--border))}
+/* ---- 成就徽章 11 色：解锁填色描边，未解锁虚线褪色 ---- */
+.path-chips>span.chip{--a:var(--p-green);border-style:dashed;color:var(--text2);filter:saturate(.35)}
+.path-chips>span.chip:nth-child(2){--a:var(--p-blue)}
+.path-chips>span.chip:nth-child(3){--a:var(--p-indigo)}
+.path-chips>span.chip:nth-child(4){--a:var(--p-amber)}
+.path-chips>span.chip:nth-child(5){--a:var(--p-fuchsia)}
+.path-chips>span.chip:nth-child(6){--a:var(--p-orange)}
+.path-chips>span.chip:nth-child(7){--a:var(--p-cyan)}
+.path-chips>span.chip:nth-child(8){--a:var(--p-gold)}
+.path-chips>span.chip:nth-child(9){--a:var(--p-violet)}
+.path-chips>span.chip:nth-child(10){--a:var(--p-teal)}
+.path-chips>span.chip:nth-child(11){--a:var(--p-rose)}
+.path-chips>span.chip.seen{border-style:solid;filter:none;color:var(--text);font-weight:650;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--a) 20%,var(--surface)),
+    color-mix(in srgb,var(--a) 9%,var(--surface)));
+  border-color:var(--a);box-shadow:0 2px 8px color-mix(in srgb,var(--a) 34%,transparent)}
+/* ---- 学习手册章节色 ---- */
+#lchips>.ch{--chc:var(--p-blue);color:color-mix(in srgb,var(--chc) 85%,var(--text));border-left:3px solid var(--chc);
+  padding-left:9px;border-radius:2px}
+#lchips>.ch:nth-of-type(2){--chc:var(--p-teal)} #lchips>.ch:nth-of-type(3){--chc:var(--p-green)}
+#lchips>.ch:nth-of-type(4){--chc:var(--p-violet)} #lchips>.ch:nth-of-type(5){--chc:var(--p-amber)}
+#lchips>.ch:nth-of-type(6){--chc:var(--p-cyan)} #lchips>.ch:nth-of-type(7){--chc:var(--p-rose)}
+#lchips>.ch:nth-of-type(8){--chc:var(--p-indigo)} #lchips>.ch:nth-of-type(9){--chc:var(--p-fuchsia)}
+#lchips>.ch:nth-of-type(10){--chc:var(--p-orange)}
+.lnav .chip.on{background:linear-gradient(135deg,var(--accent),var(--teal));border-color:transparent}
+/* ---- 闪卡花纹：正面波点、背面网格 ---- */
+.face{background:
+  radial-gradient(circle,color-mix(in srgb,var(--p-blue) 12%,transparent) 1.2px,transparent 1.7px) right -4px top -4px/18px 18px,
+  linear-gradient(155deg,var(--surface) 55%,color-mix(in srgb,var(--p-teal) 9%,var(--surface)));
+  box-shadow:inset 0 4px 0 var(--p-teal),var(--shadow-md)}
+.face.back{background:
+  linear-gradient(color-mix(in srgb,var(--p-violet) 13%,transparent) 1px,transparent 1px) 0 0/100% 25px,
+  linear-gradient(90deg,color-mix(in srgb,var(--p-violet) 13%,transparent) 1px,transparent 1px) 0 0/25px 100%,
+  linear-gradient(155deg,var(--surface) 55%,color-mix(in srgb,var(--p-violet) 9%,var(--surface)));
+  box-shadow:inset 0 4px 0 var(--p-violet),var(--shadow-md)}
+/* ---- 热力图改绿阶 ---- */
+.heat i.l1{background:#bbf7d0;border-color:#86efac}
+.heat i.l2{background:#4ade80;border-color:#22c55e}
+.heat i.l3{background:#16a34a;border-color:#15803d}
+.heat i.l4{background:linear-gradient(135deg,#15803d,#14532d);border-color:#14532d}
+[data-theme="dark"] .heat i.l1{background:#14532d;border-color:#166534}
+[data-theme="dark"] .heat i.l2{background:#15803d;border-color:#16a34a}
+[data-theme="dark"] .heat i.l3{background:#22c55e;border-color:#4ade80}
+[data-theme="dark"] .heat i.l4{background:linear-gradient(135deg,#4ade80,#22c55e);border-color:#86efac}
+/* ---- 折叠讲解分色 / 引用 / 代码 / 搜索 / 开关 / 按钮 ---- */
+details.fold.explain summary{color:var(--p-teal)}
+details.fold.trace summary{color:var(--p-amber)}
+details.fold.sol summary{color:var(--p-violet)}
+details.fold.explain[open]{background:color-mix(in srgb,var(--p-teal) 5%,var(--surface))}
+details.fold.trace[open]{background:color-mix(in srgb,var(--p-amber) 5%,var(--surface))}
+details.fold.sol[open]{background:color-mix(in srgb,var(--p-violet) 5%,var(--surface))}
+blockquote{border-left:3px solid;border-image:linear-gradient(180deg,var(--p-teal),var(--p-blue)) 1;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--p-teal) 8%,var(--surface2)),var(--surface2))}
+pre.code{border-left:3px solid color-mix(in srgb,var(--p-blue) 55%,var(--border))}
+pre .f{color:var(--p-violet)}
+.selfcheck-list li.ok{color:var(--p-green)}
+.selfcheck-list li.warn{color:var(--p-orange)}
+.srch-it .k{color:var(--p-blue);background:color-mix(in srgb,var(--p-blue) 12%,var(--surface));font-weight:600}
+.srch-it.sel{background:linear-gradient(90deg,color-mix(in srgb,var(--p-blue) 12%,var(--surface)),
+  color-mix(in srgb,var(--p-teal) 10%,var(--surface)))}
+.switch-row input[type=checkbox]:checked{background:linear-gradient(90deg,var(--accent),var(--teal))}
+.btn{color:var(--on-p)}
+.btn-ghost{color:var(--text)} .btn-danger{color:var(--bad)}
+canvas{border-color:color-mix(in srgb,var(--p-blue) 32%,var(--border))}
 </style>
 </head>
 <body>
