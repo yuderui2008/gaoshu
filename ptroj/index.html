@@ -14,12 +14,12 @@
    本文件只含样式；结构、逻辑、localStorage 键均未改动。 */
 :root{
   --bg:#f5f7fa; --surface:#ffffff; --surface2:#eff3f8; --surface3:#e7edf5;
-  --text:#182233; --text2:#57687f; --text3:#8494ab;
+  --text:#182233; --text2:#57687f; --text3:#5b6b82;
   --border:#e2e8f1; --border2:#cbd6e6;
-  --accent:#2563eb; --accent2:#1d4ed8; --accent-soft:#e8effd; --weak:#e8effd;
-  --ok:#15803d; --okbg:#e7f6ec; --warn:#b45309; --warnbg:#fdf3e3;
-  --bad:#dc2626; --badbg:#fdecec; --purple:#7c3aed; --purplebg:#f1eafd; --amber:#b45309;
-  --code-bg:#f6f8fb; --syn-k:#2456c8; --syn-c:#7c8aa0; --syn-s:#b45309; --syn-n:#15803d; --syn-f:#6d28d9;
+  --accent:#1d4ed8; --accent2:#1e40af; --accent-soft:#e8effd; --weak:#e8effd;
+  --ok:#166534; --okbg:#e7f6ec; --warn:#92400e; --warnbg:#fdf3e3;
+  --bad:#b91c1c; --badbg:#fdecec; --purple:#7c3aed; --purplebg:#f1eafd; --amber:#b45309;
+  --code-bg:#f6f8fb; --syn-k:#2456c8; --syn-c:#5f7089; --syn-s:#b45309; --syn-n:#15803d; --syn-f:#6d28d9;
   --radius:14px; --radius-sm:10px;
   --shadow-sm:0 1px 2px rgba(15,23,42,.05),0 1px 3px rgba(15,23,42,.04);
   --shadow-md:0 4px 14px rgba(15,23,42,.08),0 2px 4px rgba(15,23,42,.05);
@@ -31,7 +31,7 @@
 }
 [data-theme="dark"]{
   --bg:#0a0e16; --surface:#111827; --surface2:#0d1421; --surface3:#1a2438;
-  --text:#e6edf7; --text2:#9fb0c9; --text3:#6e80a0;
+  --text:#e6edf7; --text2:#9fb0c9; --text3:#8ba0c2;
   --border:#212d44; --border2:#31425f;
   --accent:#6b9bff; --accent2:#8ab2ff; --accent-soft:#182a4d; --weak:#182a4d;
   --ok:#4ade80; --okbg:#0c2a1b; --warn:#fbbf24; --warnbg:#2e230a;
@@ -707,28 +707,153 @@ pre.code::-webkit-scrollbar-thumb,pre.io::-webkit-scrollbar-thumb,
 .afx-more summary{cursor:pointer;font-weight:650}
 .afx-check{list-style:none;padding-left:2px}
 .afx-note{margin:8px 0 0;font-size:12.5px}
+
+/* ============================================================
+   第2轮优化层（2026-12-20）：无障碍 + 375px 移动端 + 触摸目标
+   + 加载骨架/空状态/错误状态 + 速查闪卡 + 搜索框。纯追加层，
+   保留多色花纹；新增 ptroj_v3 章节迁移标记。
+   ============================================================ */
+html,body{overflow-x:clip}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip-link{position:fixed;left:12px;top:-60px;z-index:300;background:var(--accent);color:#fff;
+  padding:11px 18px;border-radius:0 0 12px 12px;font-weight:650;transition:top .18s var(--ease)}
+.skip-link:focus{top:0;color:#fff}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 72%,transparent);
+  outline-offset:2px;box-shadow:var(--ring)}
+#codeTa:focus-visible,#stdinTa:focus-visible{outline:none;box-shadow:none}
+.ed:focus-within{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:1px}
+#topnav a.nlink{display:inline-flex;align-items:center;min-height:42px}
+.ghost-btn{width:42px;height:42px}
+.btn-sm{min-height:40px;padding:9px 14px}
+.chip{min-height:42px;display:inline-flex;align-items:center;justify-content:center}
+a.chip{text-decoration:none}
+.tagchip{min-height:42px}
+.fav-btn{min-width:42px;min-height:42px}
+details.fold summary{min-height:46px}
+details.stdin summary{min-height:42px;display:flex;align-items:center}
+.tp{min-height:42px}
+input[type="checkbox"]{width:20px;height:20px;flex:0 0 auto}
+.skill-node a{display:inline-block;padding:6px 2px;min-height:32px}
+.rec-banner a.btn{min-height:40px;display:inline-flex;align-items:center}
+.hero .btn,.pager .btn{display:inline-flex;align-items:center;justify-content:center}
+.star-bar a.star-btn{min-height:44px}
+.search-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.search-box{position:relative;flex:1 1 240px;max-width:460px}
+.search-box input{width:100%;min-height:44px;padding:10px 40px 10px 38px;border-radius:12px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;
+  box-shadow:var(--shadow-sm)}
+.search-box input::placeholder{color:var(--text3)}
+.search-box .s-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);
+  color:var(--text3);pointer-events:none;font-size:15px}
+.search-box .s-clear{position:absolute;right:3px;top:50%;transform:translateY(-50%);
+  width:38px;height:38px;border:none;background:none;color:var(--text2);cursor:pointer;
+  border-radius:9px;font-size:16px}
+.search-box .s-clear:hover{color:var(--text);background:var(--surface2)}
+.search-meta{color:var(--text2);font-size:13px}
+.search-meta kbd{font:11px var(--mono);border:1px solid var(--border2);border-bottom-width:2px;
+  border-radius:5px;padding:0 5px;background:var(--surface2);color:var(--text2)}
+.skel{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);
+  padding:20px;margin:14px 0;box-shadow:var(--shadow-sm)}
+.skel i{display:block;height:14px;border-radius:7px;margin:10px 0;
+  background:linear-gradient(90deg,var(--surface2) 25%,
+    color-mix(in srgb,var(--c2b) 22%,var(--surface2)) 42%,
+    color-mix(in srgb,var(--c4b) 22%,var(--surface2)) 55%,var(--surface2) 72%);
+  background-size:220% 100%;animation:skel-slide 1.25s ease-in-out infinite}
+.skel i.w40{width:40%}.skel i.w65{width:65%}.skel i.w85{width:85%}
+@keyframes skel-slide{from{background-position:110% 0}to{background-position:-110% 0}}
+.empty-state,.error-state{text-align:center;padding:30px 20px;border:1.5px dashed var(--border2);
+  border-radius:var(--radius);background:
+  radial-gradient(circle at 1.5px 1.5px,color-mix(in srgb,var(--c4b) 16%,transparent) 1.5px,transparent 1.7px),
+  var(--surface);background-size:18px 18px,auto;margin:14px 0}
+.empty-state .es-ico,.error-state .es-ico{font-size:30px;line-height:1.2;display:block;margin-bottom:8px}
+.empty-state b,.error-state b{display:block;font-size:15.5px;margin-bottom:5px}
+.empty-state p,.error-state p{color:var(--text2);font-size:13.5px;margin:0 auto 13px;max-width:430px}
+.error-state{border-color:color-mix(in srgb,var(--bad) 55%,transparent);
+  background:radial-gradient(circle at 1.5px 1.5px,color-mix(in srgb,var(--bad) 14%,transparent) 1.5px,transparent 1.7px),
+  var(--badbg);background-size:18px 18px,auto}
+td .empty-state{margin:4px 0}
+.flash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:11px;margin:13px 0}
+.flash-card{position:relative;text-align:left;min-height:118px;padding:15px 14px 12px;cursor:pointer;
+  border:1px solid var(--border);border-top:3px solid var(--topicb,var(--c2b));
+  border-radius:var(--radius);background:linear-gradient(180deg,
+    color-mix(in srgb,var(--topicb,var(--c2b)) 9%,var(--surface)),var(--surface) 62%);
+  color:var(--text);font:inherit;box-shadow:var(--shadow-sm);
+  content-visibility:auto;contain-intrinsic-size:auto 118px;
+  transition:transform .16s var(--ease),box-shadow .16s var(--ease),border-color .16s var(--ease)}
+@media(hover:hover){.flash-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}}
+.flash-card:nth-child(8n+1){--topicb:var(--c1b)}.flash-card:nth-child(8n+2){--topicb:var(--c2b)}
+.flash-card:nth-child(8n+3){--topicb:var(--c3b)}.flash-card:nth-child(8n+4){--topicb:var(--c4b)}
+.flash-card:nth-child(8n+5){--topicb:var(--c5b)}.flash-card:nth-child(8n+6){--topicb:var(--c6b)}
+.flash-card:nth-child(8n+7){--topicb:var(--c7b)}.flash-card:nth-child(8n+8){--topicb:var(--c8b)}
+.flash-card .fc-no{font:650 11px var(--mono);color:var(--text3);letter-spacing:.06em}
+.flash-card .fc-q{display:block;font-weight:650;font-size:14px;line-height:1.6;margin:5px 0 7px}
+.flash-card .fc-a{display:none;font-size:13px;line-height:1.65;color:var(--text2)}
+.flash-card .fc-hint{font-size:12px;color:var(--accent);font-weight:600}
+.flash-card.open .fc-a{display:block}
+.flash-card.open .fc-hint{display:none}
+.flash-card code{white-space:normal;overflow-wrap:anywhere}
+.skill-node{content-visibility:auto;contain-intrinsic-size:auto 132px}
+body::before,body::after{contain:strict;transform:translateZ(0)}
+@media(max-width:640px){
+  #topnav .wrap{gap:1px;padding:0 10px}
+  #topnav a.nlink{padding:6px 8px;font-size:13.5px}
+  .brand{gap:6px;margin-right:4px}
+  .ghost-btn{margin-left:4px}
+  .skill-node{flex-basis:calc(50% - 8px);min-width:0}
+  .search-box{max-width:none}
+  .search-meta{display:none}
+  #lbody .tbl{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  p code,li code,td code,.tip code,.notice code,.why code,.warnbox code{
+    white-space:normal;overflow-wrap:anywhere}
+  pre.code,pre.io{max-width:100%}
+  .demo{padding:11px}
+  .ed-bar{gap:6px;padding:9px 10px}
+  pre.gutter{width:36px;padding-right:7px}
+  .p-head h1{font-size:18.5px}
+  .flash-grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:9px}
+  .empty-state,.error-state{padding:24px 15px}
+  .tbl td:first-child{white-space:nowrap}
+}
+@media(max-width:430px){
+  .brand .brand-word{display:none}
+  #topnav a.nlink{padding:6px 7px;font-size:13px}
+  #topnav a.star-link{padding:6px 5px}
+  .stats{gap:8px}
+  .stat{padding:11px 10px}
+  .stat b{font-size:17.5px}
+  .hero{padding:24px 18px}
+  .btn{padding:11px 13px}
+  .crumb .btn-sm{padding:8px 10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .skel i{animation:none;background:var(--surface2)}
+  .skip-link{transition:none}
+  .flash-card:hover{transform:none}
+}
 </style>
 </head>
 <body>
-<nav id="topnav"><div class="wrap">
-  <a class="brand" href="#/"><span class="logo">P*</span>PtrOJ <span style="font-weight:400;font-size:13px;color:var(--text2)">指针特训营</span></a>
+<a class="skip-link" href="#app">跳到主要内容</a>
+<nav id="topnav" aria-label="主导航"><div class="wrap">
+  <a class="brand" href="#/" aria-label="PtrOJ 指针特训营 · 首页"><span class="logo" aria-hidden="true">P*</span><span class="brand-word">PtrOJ</span> <span style="font-weight:400;font-size:13px;color:var(--text2)">指针特训营</span></a>
   <a class="nlink" data-nav="home" href="#/">首页</a>
   <a class="nlink" data-nav="problems" href="#/problems">题库</a>
   <a class="nlink" data-nav="learn" href="#/learn">学习</a>
   <a class="nlink" data-nav="status" href="#/status">记录</a>
   <a class="nlink" data-nav="extend" href="#/extend">拓展</a>
-  <a class="nlink star-link" href="https://github.com/yuderui2008/gaoshu" target="_blank" rel="noopener noreferrer" title="去 GitHub 给作者点个 Star">⭐<span class="star-word"> Star</span></a>
+  <a class="nlink star-link" href="https://github.com/yuderui2008/gaoshu" target="_blank" rel="noopener noreferrer" title="去 GitHub 给作者点个 Star" aria-label="去 GitHub 给作者点个 Star（新窗口打开）">⭐<span class="star-word"> Star</span></a>
   <span class="spacer"></span>
-  <span class="pill" id="navProg"></span>
-  <button class="ghost-btn" id="themeBtn" title="切换深浅色">☾</button>
+  <span class="pill" id="navProg" role="status" aria-label="已解决题目进度"></span>
+  <button class="ghost-btn" id="themeBtn" title="切换深浅色" aria-label="切换深色/浅色主题" aria-pressed="false">☾</button>
 </div></nav>
-<main id="app"></main>
+<main id="app" tabindex="-1" aria-label="主要内容"><div class="skel" role="status" aria-label="正在加载"><i class="w40"></i><i class="w85"></i><i class="w65"></i><i class="w85"></i></div></main>
 <footer><div class="wrap">
   <div class="star-bar">
     <span class="star-ico" aria-hidden="true">⭐</span>
     <div class="star-txt"><b>觉得这个特训营有帮助？</b>
     <span>去 GitHub 给作者点个 Star，支持一下，也方便以后找回这个站。</span></div>
-    <a class="star-btn" href="https://github.com/yuderui2008/gaoshu" target="_blank" rel="noopener noreferrer">⭐ 给作者点个 Star</a>
+    <a class="star-btn" href="https://github.com/yuderui2008/gaoshu" target="_blank" rel="noopener noreferrer" aria-label="去 GitHub 给作者点个 Star（新窗口打开）">⭐ 给作者点个 Star</a>
   </div>
   PtrOJ · 指针特训营 — 纯前端单文件网页，手机 / 电脑浏览器直接打开 ·
 评测通道：Godbolt（主）/ Piston / Wandbox · 学习进度与提交记录保存在本机浏览器</div></footer>
@@ -742,7 +867,23 @@ const store = {
   set(k,v){ try { window.localStorage.setItem(k,v); } catch(e){} }
 };
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+/* —— 性能工具（第2轮）：防抖、rAF 合并高频渲染 —— */
+const REDUCED_MOTION = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function debounce(fn, ms){ let t = null;
+  return function(){ const a = arguments, self = this;
+    clearTimeout(t); t = setTimeout(() => fn.apply(self, a), ms); }; }
+function rafThrottle(fn){ let queued = false;
+  return function(){ if (queued) return; queued = true;
+    requestAnimationFrame(() => { queued = false; fn(); }); }; }
+const _hlCache = new Map();
 function hl(src){
+  const hit = _hlCache.get(src); if (hit !== undefined) return hit;
+  const out = hlRaw(src);
+  if (_hlCache.size >= 64) _hlCache.clear();
+  _hlCache.set(src, out);
+  return out;
+}
+function hlRaw(src){
   const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\]|\\.)*")|\b(int|char|void|long|short|unsigned|const|static|struct|if|else|for|while|do|return|sizeof|typedef)\b|\b(NULL|malloc|free|printf|scanf|strcmp|strcpy|strlen|swap|main)\b|(0x[0-9A-Fa-f]+|\b\d+\b)/g;
   return esc(src).replace(re, (m,c,s,k,f,n) => {
     if (c) return '<span class="c">'+c+'</span>';
@@ -1742,7 +1883,7 @@ function ioTraceHtml(p){
   return '<section class="card"><h3 style="margin-top:0">输入输出对照推演</h3>'
     + '<p class="muted" style="margin:0 0 8px">先在脑子里（或纸上）推一遍：给定样例输入，你的程序应该输出什么？写下预测再核对，推演对了再写代码，WA 会少很多。</p>'
     + '<div class="smp"><div class="smp-h">样例输入</div><pre class="io">' + esc(s.in) + '</pre></div>'
-    + '<textarea class="note-ta" id="predictTa" placeholder="预测输出（写完点核对）"></textarea>'
+    + '<label class="sr-only" for="predictTa">预测输出</label><textarea class="note-ta" id="predictTa" placeholder="预测输出（写完点核对）"></textarea>'
     + '<div class="btns"><button class="btn btn-ghost btn-sm" id="predictBtn">核对预测</button>'
     + '<span class="muted" id="predictMsg"></span></div></section>';
 }
@@ -1792,7 +1933,7 @@ function autoReviewHtml(p){
 /* —— 新功能：概念题与题目联动推荐 —— */
 const QZ_CAT_NODE = { '基础解引用':'basic','数组与退化':'array','指针运算':'array','函数与传址':'func',
   '声明读法':'double','动态内存':'malloc','const 与声明':'basic','二级指针':'double','二维数组':'array',
-  '字符串':'string','结构体':'struct','函数指针':'func' };
+  '字符串':'string','结构体':'struct','函数指针':'func','多维数组进阶':'array','未定义行为':'malloc' };
 function quizProblemRecHtml(cat){
   const key = QZ_CAT_NODE[cat];
   const node = (typeof SKILL_NODES !== 'undefined') ? SKILL_NODES.find(n => n.key === key) : null;
@@ -1848,7 +1989,7 @@ function labScenarios(){
   function render(){
     const sc = LAB_SCENES[scene], f = sc.frames[step];
     box.innerHTML = '<div class="btns" style="margin:0 0 10px">' + LAB_SCENES.map((s, i) =>
-      '<button class="chip' + (i === scene ? ' on' : '') + '" data-sc="' + i + '">' + esc(s.name) + '</button>').join('') + '</div>'
+      '<button class="chip' + (i === scene ? ' on' : '') + '" data-sc="' + i + '" aria-pressed="' + (i === scene) + '">' + esc(s.name) + '</button>').join('') + '</div>'
       + '<pre class="io">' + esc(f.code) + '\n' + esc(f.mem) + '</pre>'
       + '<p style="margin:6px 0">' + esc(f.info) + '（第 ' + (step + 1) + '/' + sc.frames.length + ' 步）</p>'
       + '<div style="margin:2px 0 8px;letter-spacing:3px;color:var(--accent)">' + sc.frames.map((_, i) => i === step ? '●' : '○').join('') + '</div>'
@@ -1886,7 +2027,7 @@ const LEARN = [];
 
 /* —— 0 导览 —— */
 LEARN.push({ nav:'导览', html: `
-<p>指针是 C 语言的灵魂：它就是一个<b>存地址的变量</b>。数组、字符串、函数改外部变量、动态内存、链表，底层全是指针。本手册 13 章由浅入深，每章都有可动手的内存演示，配合右侧（下方）的题库练习效果最好。</p>
+<p>指针是 C 语言的灵魂：它就是一个<b>存地址的变量</b>。数组、字符串、函数改外部变量、动态内存、链表，底层全是指针。本手册 16 章由浅入深，每章都有可动手的内存演示，配合右侧（下方）的题库练习效果最好。</p>
 <div class="card">
   <h3 style="margin-top:0">学习路线</h3>
   <ol style="margin:4px 0;padding-left:20px">
@@ -1901,12 +2042,14 @@ LEARN.push({ nav:'导览', html: `
     <li>const 与指针 —— 三种锁法</li>
     <li>结构体与函数指针 —— -&gt; 与回调</li>
     <li>内存实验室 —— 单步看指针遍历</li>
-    <li>随堂测验 —— 35 题池随机抽 10 题验收</li>
-    <li>速查表 —— 忘了随时翻</li>
+    <li>多维数组进阶 —— 行指针与假二维</li>
+    <li>UB 清单 —— 12 个未定义行为</li>
+    <li>随堂测验 —— 45 题池随机抽 10 题验收</li>
+    <li>速查表 + 闪卡 —— 忘了随时翻</li>
   </ol>
 </div>
 <div class="card">
-  <p style="margin:0 0 6px">已读：<b id="gd">0</b> / <span id="gt">14</span> 章 · 测验最好成绩：<b id="gb">未测</b></p>
+  <p style="margin:0 0 6px">已读：<b id="gd">0</b> / <span id="gt">16</span> 章 · 测验最好成绩：<b id="gb">未测</b></p>
   <a class="btn btn-sm" href="#/problems">去做题巩固 →</a>
 </div>
 <div class="tip">建议节奏：看一章 → 立刻去题库做对应题（每章末尾标了推荐题目）。做完题回来翻速查表复习。</div>`,
@@ -2459,7 +2602,7 @@ LEARN.push({ nav:'内存实验室', rec:'P1017 · P1025 · 指针遍历', html: 
 <div class="card">
 <div class="mono" id="labCode" style="font-size:13.5px;line-height:1.9"></div>
 <div id="labMem" style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0"></div>
-<p id="labInfo" style="margin:6px 0"></p>
+<p id="labInfo" style="margin:6px 0" role="status" aria-live="polite"></p>
 <div class="btns">
 <button class="btn btn-ghost btn-sm" id="labPrev">← 上一步</button>
 <button class="btn btn-sm" id="labNext">下一步 →</button>
@@ -2516,15 +2659,147 @@ init(){
   labScenarios();
 } });
 
-/* —— 12 随堂测验 —— */
-LEARN.push({ nav:'随堂测验', rec:'35 题池抽 10 题', html: `
+
+/* —— 12 指针与多维数组进阶（第2轮新增） —— */
+LEARN.push({ nav:'多维数组进阶', rec:'P1009 · P1024 · P1044 · P1053', html: `
+<h2>指针与多维数组进阶</h2>
+<p>二维数组不是「数组的数组的指针」，而是<b>一整块连续内存</b>：<code>int a[3][4]</code> 就是 12 个 int 按行排队。理解这一点，行指针、传参、动态二维就全通了。</p>
+<h3>1. 四个长得像、类型完全不同的表达式</h3>
+<table class="tbl">
+  <tr><th scope="col">表达式</th><th scope="col">类型</th><th scope="col">+1 移动</th><th scope="col">解引用得到</th></tr>
+  <tr><td><code>a</code></td><td><code>int (*)[4]</code> 行指针</td><td>16 字节（一行）</td><td><code>a[0]</code>，即第 0 行</td></tr>
+  <tr><td><code>a[0]</code> / <code>*a</code></td><td><code>int *</code></td><td>4 字节（一个 int）</td><td><code>a[0][0]</code></td></tr>
+  <tr><td><code>&amp;a[0][0]</code></td><td><code>int *</code></td><td>4 字节</td><td><code>a[0][0]</code></td></tr>
+  <tr><td><code>&amp;a</code></td><td><code>int (*)[3][4]</code></td><td>48 字节（整个数组）</td><td>整个 a</td></tr>
+</table>
+<p>四者<b>数值地址相同</b>（都指向这块内存的开头），但类型决定 <code>+1</code> 的步长和解引用结果——这是指针运算的全部秘密。</p>
+<h3>2. a[i][j] 到底怎么算地址</h3>
+${code(`int a[3][4];
+a[i][j]  ≡  *(*(a + i) + j)
+/* a+i 跳 i 行 → *(a+i) 是第 i 行（退化为 int*）→ +j 跳 j 个 int → * 取值 */
+/* 字节偏移 = (i * 4 + j) * sizeof(int)，行优先存储 */`)}
+<div class="demo">
+  <p class="cap">点任意格子，看 <code>a[i][j]</code> 的偏移怎么算（设 a 起始地址 0x1000，int 为 4 字节）</p>
+  <div id="mdGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:430px"></div>
+  <div class="out" id="mdOut" role="status" aria-live="polite">点一个格子试试…</div>
+</div>
+<h3>3. 二维数组传参：列数不能省</h3>
+${code(`void f(int a[][4], int rows);     /* 对：等价于 int (*a)[4] */
+void g(int (*a)[4], int rows);    /* 对：和上面完全一样 */
+void h(int **a, int rows);        /* 错！int** 指向的是指针，
+                                     a[i] 会把一行数据当地址读，必崩 */`)}
+<p>为什么列数必须写？编译器算 <code>a[i][j]</code> 偏移要用到列数（<code>i*列数+j</code>）；行数不参与计算，所以可以省。C99 变长数组可以把列数也传进来：<code>void f(int r, int c, int a[r][c])</code>。</p>
+<h3>4. 真二维 vs 指针数组拼的「假二维」</h3>
+<table class="tbl">
+  <tr><th scope="col"></th><th scope="col"><code>int a[3][4]</code></th><th scope="col"><code>int *rows[3]</code>（每行 malloc）</th></tr>
+  <tr><td>内存</td><td>一整块连续 48 字节</td><td>3 块分散的堆内存 + 指针数组</td></tr>
+  <tr><td><code>a[i][j]</code> 写法</td><td colspan="2">两种都能这样写，但底层完全不同</td></tr>
+  <tr><td>每行长度</td><td>必须相同</td><td>可以不同（锯齿数组）</td></tr>
+  <tr><td>传参类型</td><td><code>int (*)[4]</code></td><td><code>int **</code></td></tr>
+  <tr><td>释放</td><td>不用（或整块 free 一次）</td><td>逐行 free，再 free 指针数组</td></tr>
+</table>
+<div class="warnbox"><b>最高频错误：</b>把 <code>int a[3][4]</code> 传给 <code>int **</code> 参数。两者 <code>a[i][j]</code> 写法相同，但内存布局不同，强转也救不了——<code>int**</code> 会把第 i 行的前 8 字节数据当成地址去跳。</div>
+<h3>5. 动态二维的两种正规做法</h3>
+${code(`/* 做法 A：一维模拟二维（推荐：一块内存、一次 free、缓存友好） */
+int *a = malloc(rows * cols * sizeof(int));
+a[i * cols + j] = x;
+free(a);
+
+/* 做法 B：指针数组 + 逐行 malloc（P1053 练这个） */
+int **b = malloc(rows * sizeof(int *));
+for (int i = 0; i < rows; i++) b[i] = malloc(cols * sizeof(int));
+b[i][j] = x;
+for (int i = 0; i < rows; i++) free(b[i]);
+free(b);`)}
+<div class="tip">口诀：<b>二维是一块内存按行排队；a 是行指针，a[0] 才是元素指针；传参省行不省列；int** 拼的是假二维。</b>配套练习：P1009 行和、P1024 列和、P1044 矩阵最大值、P1053 动态二维。</div>`,
+init(){
+  const grid = $('mdGrid'); if (!grid) return;
+  let h = '';
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++)
+    h += '<button class="chip" data-i="' + i + '" data-j="' + j + '" aria-label="a[' + i + '][' + j + ']">a[' + i + '][' + j + ']</button>';
+  grid.innerHTML = h;
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('[data-i]'); if (!b) return;
+    const i = +b.dataset.i, j = +b.dataset.j, off = (i * 4 + j) * 4;
+    [...grid.children].forEach(x => x.classList.toggle('on', x === b));
+    $('mdOut').innerHTML = '<span class="val">a[' + i + '][' + j + ']</span> = *(*(a+' + i + ')+' + j
+      + ')，字节偏移 (' + i + '×4+' + j + ')×4 = <span class="val">' + off
+      + '</span>，地址 0x' + (0x1000 + off).toString(16).toUpperCase();
+  });
+}});
+
+/* —— 13 常见未定义行为（UB）清单（第2轮新增） —— */
+LEARN.push({ nav:'UB 清单', rec:'概念章 · 配合随堂测验', html: `
+<h2>常见未定义行为（UB）清单</h2>
+<p>未定义行为（Undefined Behavior）不是「报错」，而是<b>标准不管了</b>：可能崩溃、可能输出垃圾、也可能「看起来正常」直到换个编译器或开 -O2 才爆。PtrOJ 用 -O2 评测，UB 代码最容易「本地能过、提交 WA/RE」。</p>
+<div class="demo">
+  <p class="cap">点一条表达式，判断它是不是 UB（先自己想，再点开看）</p>
+  <div id="ubList" class="btns" style="margin-top:0"></div>
+  <div class="out" id="ubOut" role="status" aria-live="polite">选一条表达式…</div>
+</div>
+<h3>清单：12 个最常见的 UB</h3>
+<table class="tbl">
+  <tr><th scope="col">#</th><th scope="col">写法</th><th scope="col">为什么危险</th><th scope="col">正确做法</th></tr>
+  <tr><td>1</td><td>解引用 NULL / 野指针</td><td>指向不存在的内存</td><td>定义即置 NULL，用前判空</td></tr>
+  <tr><td>2</td><td>数组越界读写（含 a[n] 解引用）</td><td>踩到别人的内存</td><td>下标 &lt; n；a+n 只能比较</td></tr>
+  <tr><td>3</td><td>free 后继续用（use-after-free）</td><td>内存已还给系统</td><td>free 后立刻 p = NULL</td></tr>
+  <tr><td>4</td><td>重复 free / free 非 malloc 的地址</td><td>破坏堆管理结构</td><td>只 free 一次 malloc 的返回值</td></tr>
+  <tr><td>5</td><td>返回局部变量的地址</td><td>函数返回后栈帧销毁</td><td>malloc / static / 调用者传缓冲区</td></tr>
+  <tr><td>6</td><td>修改字符串字面量 <code>char *s="abc"; s[0]='x';</code></td><td>字面量在只读区</td><td>用 <code>char s[] = "abc"</code></td></tr>
+  <tr><td>7</td><td>有符号整数溢出</td><td>编译器按「不会溢出」优化</td><td>用 long long 或先判范围</td></tr>
+  <tr><td>8</td><td>读未初始化的自动变量</td><td>值是垃圾且不稳定</td><td>定义时赋初值</td></tr>
+  <tr><td>9</td><td><code>i = i++</code> 等无序副作用</td><td>求值顺序未规定</td><td>拆成两句</td></tr>
+  <tr><td>10</td><td>不同数组的指针相减/比较大小</td><td>只对同一数组有定义</td><td>只在同一数组内运算</td></tr>
+  <tr><td>11</td><td>printf 格式与实参类型不符</td><td>按错误类型读栈/寄存器</td><td>%d 配 int，%lld 配 long long，%p 配指针</td></tr>
+  <tr><td>12</td><td>严格别名违规 <code>*(float*)&amp;i</code></td><td>编译器假设不同类型不重叠</td><td>用 memcpy 拷贝位模式</td></tr>
+</table>
+<h3>三个「看起来没事」的陷阱</h3>
+${code(`/* 陷阱 1：越界一格常常"能跑"——踩的是相邻变量 */
+int a[3] = {1,2,3}, x = 9;
+a[3] = 0;          /* UB！可能把 x 改成 0，也可能什么都不发生 */
+
+/* 陷阱 2：-O2 会删掉"不可能"的判空 */
+int *p = malloc(n);
+*p = 1;            /* 先解引用…… */
+if (!p) return;    /* 编译器：p 已解引用说明非空，此判断可删 */
+
+/* 陷阱 3：有符号溢出被优化成死循环 */
+for (int i = 1; i > 0; i *= 2) { }  /* 编译器假设 i 不溢出，
+                                       循环条件恒真 */`)}
+<div class="warnbox"><b>自查习惯：</b>每个指针先问三句——它指向谁？那块内存还活着吗？下标/步长会不会越界？提交前用 n=1、空表、最大值各推一遍。</div>
+<div class="tip">口诀：<b>UB 不是报错，是「没人管」；本地能跑不算对，-O2 下还对才算对。</b></div>`,
+init(){
+  const box = $('ubList'); if (!box) return;
+  const items = [
+    ['int *p=NULL; *p=1;', true, '解引用空指针，经典 UB，多半段错误。'],
+    ['int a[5]; int *p=a+5; p==a+5;', false, '尾后指针可以比较、可以相减，只是不能解引用。'],
+    ['int a[5]; a[5]=0;', true, '越界写一格也是 UB，可能踩坏相邻变量。'],
+    ['free(p); p=NULL; free(p);', false, 'free(NULL) 是安全的，这正是 free 后置空的意义。'],
+    ['char *s="abc"; s[0]=120;', true, '修改字符串字面量是 UB（只读区）。'],
+    ['int i=1; i=i++;', true, '同一表达式里对 i 两次无序副作用，UB。'],
+    ['unsigned u=0; u--;', false, '无符号溢出有定义：回绕到 UINT_MAX。'],
+    ['int x=INT_MAX; x+1;', true, '有符号溢出是 UB，和无符号完全不同。']
+  ];
+  box.innerHTML = items.map((it, k) =>
+    '<button class="chip" data-k="' + k + '" aria-pressed="false"><code>' + esc(it[0]) + '</code></button>').join('');
+  box.addEventListener('click', e => {
+    const b = e.target.closest('[data-k]'); if (!b) return;
+    const it = items[+b.dataset.k];
+    [...box.children].forEach(x => { x.classList.toggle('on', x === b);
+      x.setAttribute('aria-pressed', String(x === b)); });
+    $('ubOut').innerHTML = (it[1] ? '<span class="bad"><b>是 UB</b></span>：' : '<span class="good"><b>合法</b></span>：') + esc(it[2]);
+  });
+}});
+
+/* —— 14 随堂测验 —— */
+LEARN.push({ nav:'随堂测验', rec:'45 题池抽 10 题', html: `
 <h2>随堂测验</h2>
-<p class="muted">题池 35 题，每轮随机抽 10 题，当场判对错并给讲解，成绩记录最好的一次。</p>
+<p class="muted">题池 45 题，每轮随机抽 10 题，当场判对错并给讲解，成绩记录最好的一次。</p>
 <div id="quiz"></div>` ,
 init(){ quizHome(); }});
 
-/* —— 13 速查表 —— */
-LEARN.push({ nav:'速查表', rec:'常回来看看', html: `
+/* —— 15 速查表 + 闪卡 —— */
+LEARN.push({ nav:'速查表+闪卡', rec:'常回来看看 · 闪卡 20 张', html: `
 <h2>速查表</h2>
 <h3>声明读法（从右往左读）</h3>
 <table class="tbl">
@@ -2555,7 +2830,47 @@ LEARN.push({ nav:'速查表', rec:'常回来看看', html: `
   <li>函数内 <code>sizeof(数组参数)</code> 得到的是指针大小 8。</li>
   <li><code>*p++</code> 移指针，<code>(*p)++</code> 改值——注意括号。</li>
 </ul>
-<div class="tip">总口诀：<b>指针存地址，* 按址取物，&amp; 取物之址；数组名退化首地址，[] 就是 *(加偏移)；传值拿副本，传址改本体；malloc 配 free，free 完置空。</b></div>` });
+
+<h3>指针速查闪卡（20 张，点卡片翻面）</h3>
+<p class="muted">先在心里答，再点开核对。键盘可用 Tab 选中、Enter/空格翻面。</p>
+<div class="flash-grid" id="flashGrid"></div>
+<div class="tip">总口诀：<b>指针存地址，* 按址取物，&amp; 取物之址；数组名退化首地址，[] 就是 *(加偏移)；传值拿副本，传址改本体；malloc 配 free，free 完置空。</b></div>`,
+init(){
+  const FLASH = [
+    ['*p 和 p 有什么区别？','p 是地址（门牌号），*p 是顺地址找到的对象本身。改值带星，改指向不带星。'],
+    ['& 和 * 是什么关系？','互为逆操作：*&x == x，&*p == p（p 合法时）。'],
+    ['a[i] 的真面目？','*(a+i)。下标就是偏移，所以 3[a] 也合法（别这么写）。'],
+    ['p++ 移动多少？','一个元素：步长 = sizeof(*p)。int* 移 4 字节，行指针移一整行。'],
+    ['*p++ 先做哪个？','++ 贴着 p：先读 *p，再让 p 后移。改值要用 (*p)++。'],
+    ['数组名退化成什么？','首元素地址。例外：sizeof(a)、&a 时不退化。'],
+    ['sizeof(数组参数) 为什么是 8？','数组传参退化为指针，sizeof 得到指针大小。长度要另外传。'],
+    ['int *a[5] vs int (*a)[5]？','前者是装 5 个 int* 的数组；后者是指向 int[5] 的指针。[] 优先级更高。'],
+    ['const int *p 锁什么？','锁内容：*p 不能改，p 能改指向。int *const p 反过来锁指针。'],
+    ['函数想改调用者的 int*，传什么？','传 int**：想改谁就传谁的地址，改 int 传 int*，改 int* 传 int**。'],
+    ['malloc 后三件事？','判 NULL、乘 sizeof、记住 free。malloc(n) 只给 n 字节。'],
+    ['free 后为什么置 NULL？','防悬空使用和重复 free；free(NULL) 安全。'],
+    ['realloc 为什么用临时指针接？','失败返回 NULL，直接 p=realloc(p) 会丢原地址导致泄漏。'],
+    ['字符串复制惯用法？','while ((*d++ = *s++)) ; —— 复制到 \\0 时表达式为 0 自动停。'],
+    ['char *s="abc" 能改 s[0] 吗？','不能，字面量只读，改是 UB。用 char s[]="abc"。'],
+    ['p->m 等价于？','(*p).m。括号不能省，. 优先级高于 *。'],
+    ['int (*f)(int) 怎么读？','f 是指针，指向「收 int 返回 int」的函数。括号让 * 先绑 f。'],
+    ['尾后指针 a+n 能做什么？','能比较、能相减（循环哨兵），不能解引用。'],
+    ['二维传参为什么不能省列数？','偏移 = i×列数+j，列数参与计算。int a[][4] 对，int** 错。'],
+    ['返回局部变量地址为什么错？','函数返回后栈帧销毁，指针悬空。用 malloc 或调用者传缓冲区。']
+  ];
+  const grid = $('flashGrid'); if (!grid) return;
+  grid.innerHTML = FLASH.map((c, k) =>
+    '<button class="flash-card" data-k="' + k + '" aria-pressed="false" aria-label="闪卡 ' + (k+1) + '：' + esc(c[0]) + '，点击翻面看答案">'
+    + '<span class="fc-no">CARD ' + String(k+1).padStart(2,'0') + ' / 20</span>'
+    + '<span class="fc-q">' + esc(c[0]) + '</span>'
+    + '<span class="fc-a">' + esc(c[1]) + '</span>'
+    + '<span class="fc-hint">点开看答案 ↓</span></button>').join('');
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('.flash-card'); if (!b) return;
+    const open = b.classList.toggle('open');
+    b.setAttribute('aria-pressed', String(open));
+  });
+}});
 
 /* ================= 测验引擎 ================= */
 const QZ = [
@@ -2614,6 +2929,37 @@ const QZ = [
 {"q": "char **w; 把 w 传给参数 const char ** 的函数，标准 C 要求？", "o": ["隐式转换，合法", "不允许隐式转换，需显式 (const char**)w", "只能传 NULL", "编译器自动加 const"], "a": 1, "w": "char**→const char** 若允许，可通过 const 指针改掉本应只读的字符串，破坏 const 安全，故标准禁止隐式转换。"},
 {"q": "int a[5]={1,2,3,4,5}; int *p=&a[2]; p[-1] 的值是？", "o": ["未定义", "2", "3", "编译错误"], "a": 1, "w": "p[-1] ≡ *(p-1)，只要指向数组内合法元素就完全合法，等于 a[1]=2。负下标本身不违法，越界才违法。"},
 {"q": "realloc 扩容搬家后，之前保存的旧地址别名指针 q 会怎样？", "o": ["自动更新到新地址", "成为悬空指针，继续使用是未定义行为", "指向新内存的副本", "自动变 NULL"], "a": 1, "w": "realloc 可能搬家并释放旧块，所有旧别名一律失效。扩容后只能用新返回的指针。"},
+
+  { q:'int a[3][4]; sizeof(a[0]) 的值是（int 为 4 字节）？',
+    o:['4','12','16','48'], a:2,
+    w:'a[0] 是第 0 行，类型 int[4]，sizeof 不退化：4 个 int = 16 字节。sizeof(a)=48。' },
+  { q:'int a[3][4]; int (*p)[4] = a; 表达式 p[1][2] 等价于？',
+    o:['*(*(p+1)+2)','*(p+1)+2','**p+3','p[3]'], a:0,
+    w:'p 是行指针：p+1 跳一行，*(p+1) 是第 1 行（退化 int*），+2 跳两个 int，再 * 取值。' },
+  { q:'把 int a[3][4] 传给函数，哪个参数声明是正确的？',
+    o:['int **a','int a[][]','int a[][4]','int *a[4]'], a:2,
+    w:'二维传参退化为行指针 int(*)[4]，写成 int a[][4] 等价。列数参与偏移计算不能省；int** 是假二维，必崩。' },
+  { q:'int a[3][4]; a 与 &a 的关系是？',
+    o:['完全相同','数值相同，a+1 移 16 字节，&a+1 移 48 字节','&a 比 a 大','a 是 int*，&a 是 int**'], a:1,
+    w:'a 退化为行指针 int(*)[4]，步长一行 16 字节；&a 是整个数组的指针 int(*)[3][4]，步长 48 字节。' },
+  { q:'int *rows[3]（每行单独 malloc）与 int a[3][4] 的区别是？',
+    o:['完全一样','rows 每行可不同长、内存分散；a 是一整块连续内存','rows 不能用 rows[i][j]','a 传参类型是 int**'], a:1,
+    w:'写法 rows[i][j] 相同但布局不同：rows 是指针数组拼的假二维（传参 int**），a 是连续内存（传参 int(*)[4]）。' },
+  { q:'有符号整数溢出（如 INT_MAX + 1）在 C 里是？',
+    o:['回绕到负数，有定义','未定义行为','编译错误','自动变 long long'], a:1,
+    w:'有符号溢出是 UB，-O2 会按「不会溢出」优化。无符号溢出才有定义（回绕）。' },
+  { q:'读一个未初始化的自动变量 int x; printf("%d", x); 是？',
+    o:['输出 0','未定义行为','编译错误','输出随机但固定值'], a:1,
+    w:'自动变量未初始化的值不确定，读取是 UB。定义时赋初值最稳妥。' },
+  { q:'int a[5]; int *p = a + 5; 下面哪句合法？',
+    o:['*p = 1;','printf("%d", *p);','p == a + 5 比较','p[0] = 1;'], a:2,
+    w:'尾后指针可以比较、相减（循环哨兵就靠它），但解引用是 UB。' },
+  { q:'表达式 i = i++; 在 C 里是？',
+    o:['i 加 1','i 不变','未定义行为','编译错误'], a:2,
+    w:'同一表达式对 i 两次无序副作用是 UB。拆成 i++; 一句。' },
+  { q:'想查看 int 的位模式，标准做法是？',
+    o:['*(float*)&i 强转读','用 memcpy 拷贝到 unsigned char 数组','printf("%f", i)','union 读非活跃成员保证合法'], a:1,
+    w:'严格别名规则下 *(float*)&i 是 UB；memcpy 拷贝位模式是标准推荐做法。' },
 ];
 let qi = 0, qok = 0, qwrong = [], qOrder = [];
 const QUIZ_N = 10;
@@ -2628,7 +2974,7 @@ function quizQ(){
   let h = '<p class="muted">第 '+(qi+1)+' / '+QUIZ_N+' 题（题池 '+QZ.length+' 题随机抽）　已对 '+qok+'</p>'
     + '<div class="card"><p style="margin:0 0 8px"><code>'+esc(q.q)+'</code></p>';
   q.o.forEach((o,k) => { h += '<button class="opt" data-k="'+k+'">'+String.fromCharCode(65+k)+'. '+esc(o)+'</button>'; });
-  h += '<div id="qwhy"></div></div>';
+  h += '<div id="qwhy" role="status" aria-live="polite"></div></div>';
   $('quiz').innerHTML = h;
   [...$('quiz').querySelectorAll('.opt')].forEach(b => b.onclick = () => {
     const k = +b.dataset.k, right = k === q.a;
@@ -2675,7 +3021,7 @@ let subs = []; try { subs = JSON.parse(store.get('ptroj_subs')||'[]'); } catch(e
 let readSet = new Set(); try { readSet = new Set(JSON.parse(store.get('ptroj_read')||'[0]')); } catch(e){}
 let srs = {}; try { srs = JSON.parse(store.get('ptroj_srs')||'{}'); } catch(e){}
 const SRS_DAYS = [1, 3, 7, 21];
-function saveSrs(){ try{ store.set('ptroj_srs', JSON.stringify(srs)); }catch(e){} }
+function saveSrs(){ try{ store.set('ptroj_srs', JSON.stringify(srs)); }catch(e){} try { bumpStats(); } catch(e){} }
 function srsRecord(pid, ok){
   const now = Date.now(), day = 86400000;
   if (!ok){
@@ -2726,7 +3072,14 @@ function saveQuizCat(){ try { store.set('ptroj_quizcat', JSON.stringify(quizCat)
 function isFav(id){ return !!favs[id]; }
 function toggleFav(id){ if (favs[id]) delete favs[id]; else favs[id] = true; saveFavs(); return isFav(id); }
 const ERR_TAGS = ['解引用混淆','指针步长','越界','\\0 封口','边界条件','传址/传值','内存释放','输入输出格式','语法细节','思路没想清'];
+let _statsVer = 0; const _statsCache = {};
+function bumpStats(){ _statsVer++; }
 function nodeStats(node){
+  const ck = _statsVer + ':' + node.key;
+  if (_statsCache[ck]) return _statsCache[ck];
+  const r = nodeStatsRaw(node); _statsCache[ck] = r; return r;
+}
+function nodeStatsRaw(node){
   const ids = node.ids.filter(id => byId[id]);
   const ac = ids.filter(id => solved[id]).length;
   const mySubs = subs.filter(x => ids.indexOf(x.pid) >= 0);
@@ -2759,7 +3112,7 @@ function nextRecommendation(){
 function recBannerHtml(){
   const r = nextRecommendation();
   if (!r) return '<div class="rec-banner"><b>下一题推荐</b><span>' + PROBLEMS.length + ' 题全部解决，去随堂测验验收，或翻速查表复习。</span>'
-    + '<a class="btn btn-sm" href="#/learn/12">去测验</a></div>';
+    + '<a class="btn btn-sm" href="#/learn/14">去测验</a></div>';
   return '<div class="rec-banner"><b>下一题推荐</b><span>' + esc(r.reason) + '：</span>'
     + '<a class="btn btn-sm" href="#/problem/' + r.id + '">' + r.id + ' ' + esc(byId[r.id].title) + ' →</a></div>';
 }
@@ -2775,7 +3128,7 @@ function skillTreeHtml(){
     h += '<div class="skill-node' + (i === curIdx ? ' cur' : '') + (st.ac >= st.total ? ' done' : '') + '">'
       + '<h4>' + (i+1) + '. ' + esc(st.node.name) + ' <span class="bdg2' + (lab[1] === 'ok' ? ' ok' : lab[1] === 'bad' ? ' no' : '') + '">' + lab[0] + '</span></h4>'
       + '<div class="muted">' + esc(st.node.desc) + '</div>'
-      + '<div class="bar"><i class="' + lab[1] + '" style="width:' + Math.round(st.pct * 100) + '%"></i></div>'
+      + '<div class="bar" role="progressbar" aria-label="' + esc(st.node.name) + '专题进度" aria-valuemin="0" aria-valuemax="' + st.total + '" aria-valuenow="' + st.ac + '"><i class="' + lab[1] + '" style="width:' + Math.round(st.pct * 100) + '%"></i></div>'
       + '<div class="mono" style="font-size:12.5px">' + st.ac + '/' + st.total + ' 已解决'
       + (st.due ? ' · <span style="color:var(--bad)">' + st.due + ' 道待复习</span>' : '') + '</div>'
       + '<div style="margin-top:6px;font-size:13px">'
@@ -2802,7 +3155,7 @@ function masteryHtml(){
     + (weak.next ? '，建议先做 <a href="#/problem/' + weak.next + '">' + weak.next + ' ' + esc(byId[weak.next].title) + '</a>' : '')
     + '，或回看<a href="#/learn/' + weak.node.learn + '">对应手册章</a>。</p>';
   else h += '<p style="margin:0 0 8px">还没有提交数据，从技能树「基础」节点开始，掌握度会自动生成。</p>';
-  h += '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>专题</th><th>进度</th><th>提交</th><th>正确率</th><th>状态</th></tr></thead><tbody>'
+  h += '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th scope="col">专题</th><th scope="col">进度</th><th scope="col">提交</th><th scope="col">正确率</th><th scope="col">状态</th></tr></thead><tbody>'
     + stats.map(st => {
       const lab = masteryLabel(st);
       return '<tr><td><b>' + esc(st.node.name) + '</b></td>'
@@ -2817,12 +3170,14 @@ function masteryHtml(){
     '<span class="tag">' + esc(x[0]) + ' ×' + x[1] + '</span>').join('') + '</p>';
   return h + '</div>';
 }
-/* 概念题类别（与 QZ 同序，35 题） */
+/* 概念题类别（与 QZ 同序，45 题） */
 const QZ_CAT = ['基础解引用','基础解引用','数组与退化','数组与退化','指针运算','函数与传址','声明读法','动态内存','const 与声明','二级指针',
   '二维数组','字符串','基础解引用','数组与退化','结构体','函数指针','指针运算','基础解引用','动态内存','声明读法',
-  '动态内存','const 与声明','字符串','指针运算','结构体','函数指针','声明读法','函数与传址','二级指针','数组与退化','函数指针','动态内存','const 与声明','指针运算','动态内存'];
+  '动态内存','const 与声明','字符串','指针运算','结构体','函数指针','声明读法','函数与传址','二级指针','数组与退化','函数指针','动态内存','const 与声明','指针运算','动态内存',
+  '多维数组进阶','多维数组进阶','多维数组进阶','多维数组进阶','多维数组进阶',
+  '未定义行为','未定义行为','未定义行为','未定义行为','未定义行为'];
 const QZ_CAT_LEARN = { '基础解引用':2, '数组与退化':3, '指针运算':4, '函数与传址':5, '声明读法':6, '动态内存':8,
-  'const 与声明':9, '二级指针':7, '二维数组':6, '字符串':4, '结构体':10, '函数指针':10 };
+  'const 与声明':9, '二级指针':7, '二维数组':12, '多维数组进阶':12, '未定义行为':13, '字符串':4, '结构体':10, '函数指针':10 };
 function quizCatRecord(idx, right){
   const cat = QZ_CAT[idx] || '其他';
   const e = quizCat[cat] || { ok:0, total:0 };
@@ -2837,13 +3192,13 @@ function quizCatRows(){
 function quizCatHtml(){
   const rows = quizCatRows();
   if (!rows.length) return '<div class="card"><h3 style="margin-top:0">概念题类别弱项</h3>'
-    + '<p class="muted" style="margin:0">还没做过<a href="#/learn/12">随堂测验</a>。做完一轮，这里按类别统计对错，指出最弱的概念。</p></div>';
+    + '<p class="muted" style="margin:0">还没做过<a href="#/learn/14">随堂测验</a>。做完一轮，这里按类别统计对错，指出最弱的概念。</p></div>';
   const weak = rows.find(r => r.pct < 1);
   let h = '<div class="card"><h3 style="margin-top:0">概念题类别弱项（累计）</h3>';
   if (weak) h += '<p style="margin:0 0 8px">最弱类别：<b>' + esc(weak.cat) + '</b>（' + weak.ok + '/' + weak.total + '）'
-    + '，建议回看<a href="#/learn/' + (QZ_CAT_LEARN[weak.cat] == null ? 13 : QZ_CAT_LEARN[weak.cat]) + '">对应手册章</a>再测一轮。</p>' + (featureOn('quizcat') ? quizProblemRecHtml(weak.cat) : '');
+    + '，建议回看<a href="#/learn/' + (QZ_CAT_LEARN[weak.cat] == null ? 15 : QZ_CAT_LEARN[weak.cat]) + '">对应手册章</a>再测一轮。</p>' + (featureOn('quizcat') ? quizProblemRecHtml(weak.cat) : '');
   else h += '<p style="margin:0 0 8px">已测类别全部答对，概念很扎实。</p>';
-  h += '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>类别</th><th>答对</th><th>正确率</th><th></th></tr></thead><tbody>'
+  h += '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th scope="col">类别</th><th scope="col">答对</th><th scope="col">正确率</th><th scope="col"><span class="sr-only">百分比</span></th></tr></thead><tbody>'
     + rows.map(r => '<tr><td><b>' + esc(r.cat) + '</b></td><td class="mono">' + r.ok + '/' + r.total + '</td>'
       + '<td><div class="bar"><i class="' + (r.pct >= 0.8 ? 'ok' : r.pct >= 0.5 ? 'warn' : 'bad') + '" style="width:' + Math.round(r.pct * 100) + '%"></i></div></td>'
       + '<td class="mono">' + Math.round(r.pct * 100) + '%</td></tr>').join('')
@@ -2879,9 +3234,20 @@ if (!store.get('ptroj_v2')){
   }
   try { store.set('ptroj_v2', '1'); } catch(e){}
 }
+/* 第2轮章节扩容迁移：旧 12/13（测验/速查）-> 新 14/15（插入多维/UB 两章），只执行一次 */
+if (!store.get('ptroj_v3')){
+  if (readSet.has(12) || readSet.has(13)){
+    const nr = new Set([...readSet].filter(i => i < 12));
+    if (readSet.has(12)) nr.add(14);
+    if (readSet.has(13)) nr.add(15);
+    readSet = nr;
+    try { store.set('ptroj_read', JSON.stringify([...readSet])); } catch(e){}
+  }
+  try { store.set('ptroj_v3', '1'); } catch(e){}
+}
 function updateNav(){ $('navProg').textContent = '已解决 ' + Object.keys(solved).length + '/' + PROBLEMS.length; }
-function saveSolved(){ try{ store.set('ptroj_solved', JSON.stringify(solved)); }catch(e){} updateNav(); }
-function saveSubs(){ try{ store.set('ptroj_subs', JSON.stringify(subs.slice(0,50))); }catch(e){} }
+function saveSolved(){ try{ store.set('ptroj_solved', JSON.stringify(solved)); }catch(e){} bumpStats(); updateNav(); }
+function saveSubs(){ try{ store.set('ptroj_subs', JSON.stringify(subs.slice(0,50))); }catch(e){} bumpStats(); }
 function fmtTime(ts){
   const d = new Date(ts);
   const p = n => String(n).padStart(2,'0');
@@ -3007,8 +3373,11 @@ async function runAny(code, stdin, onMsg){
 }
 
 /* ================= 编辑器 ================= */
+let _gutLines = -1;
 function updateGutter(){
   const ta = $('codeTa'), n = ta.value.split('\n').length;
+  if (n === _gutLines) return; /* 行数没变就不重建行号 DOM */
+  _gutLines = n;
   let s = '';
   for (let i = 1; i <= n; i++) s += i + '\n';
   $('gut').textContent = s;
@@ -3079,7 +3448,8 @@ function edCursor(){
   const ln = ta.value.slice(0, ta.selectionStart).split('\n');
   $('curPos').textContent = '行 ' + ln.length + '，列 ' + (ln[ln.length-1].length + 1);
 }
-function edSync(){ edBrace(); edCursor(); }
+function edSyncNow(){ if (!$('codeTa')) return; edBrace(); edCursor(); }
+const edSync = rafThrottle(edSyncNow); /* 高频输入/按键合并到下一帧渲染 */
 function edInsert(ta, s){
   let ok = false;
   try { ok = document.execCommand && document.execCommand('insertText', false, s); } catch(e){ ok = false; }
@@ -3506,7 +3876,7 @@ window.autoFixGoto=function(line){
   ta.focus();ta.setSelectionRange(pos,pos+(lines[line-1]||'').length);
   var lh=parseFloat(getComputedStyle(ta).lineHeight)||20;
   ta.scrollTop=Math.max(0,(line-3)*lh);
-  ta.scrollIntoView({behavior:'smooth',block:'center'});
+  ta.scrollIntoView({behavior:(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?'auto':'smooth',block:'center'});
 };
 window.AutoFix={analyze:afxAnalyze,html:autoFixHtml,rules:[],
   parseCompile:afxParseCompile,analyzeWA:afxAnalyzeWA,staticCheck:afxStaticCheck};
@@ -3642,7 +4012,7 @@ function viewHome(){
   <div class="hero">
     <div class="wm">*</div>
     <h1>指针，从怕到懂。</h1>
-    <p>` + PROBLEMS.length + ` 道指针专项题、14 章交互式图解、真实 GCC 在线评测——像洛谷一样逐测试点判定，学习进度自动保存在本机浏览器。</p>
+    <p>` + PROBLEMS.length + ` 道指针专项题、16 章交互式图解、真实 GCC 在线评测——像洛谷一样逐测试点判定，学习进度自动保存在本机浏览器。</p>
     <a class="btn" href="#/problems">进入题库</a>
     <a class="btn btn-ghost" href="#/learn">从零学习</a>
   </div>
@@ -3654,15 +4024,15 @@ function viewHome(){
   <div class="cards3">
     <a class="card" href="#/learn" style="display:block">
       <h3 style="margin:0 0 6px">学习手册</h3>
-      <p class="muted" style="margin:0">14 章由浅入深：内存图解、单步 swap、*p++ 实验、malloc 的一生、内存实验室，每个演示都能动手点。</p>
+      <p class="muted" style="margin:0">16 章由浅入深：内存图解、单步 swap、*p++ 实验、malloc 的一生、内存实验室，每个演示都能动手点。</p>
     </a>
     <a class="card" href="#/problems" style="display:block">
       <h3 style="margin:0 0 6px">专项题库</h3>
       <p class="muted" style="margin:0">从 swap 到行指针、动态数组，每题 4-5 个测试点，带提示与完整题解。</p>
     </a>
-    <a class="card" href="#/learn/12" style="display:block">
+    <a class="card" href="#/learn/14" style="display:block">
       <h3 style="margin:0 0 6px">测验 + 速查</h3>
-      <p class="muted" style="margin:0">35 题池随机抽 10 题当场判分；速查表覆盖声明读法、常见坑与口诀。</p>
+      <p class="muted" style="margin:0">45 题池随机抽 10 题当场判分；速查表覆盖声明读法、常见坑与口诀。</p>
     </a>
   </div>` + (featureOn('skilltree') ? skillTreeHtml() : '') + (featureOn('review') ? reviewCard() : '') + recent;
 }
@@ -3681,27 +4051,68 @@ function reviewCard(){
   return h + '</div>';
 }
 
-let pFilter = -1;
+let pFilter = -1, pQuery = '';
+/* 搜索索引预建：题号+标题+标签小写串，过滤时不再重复拼字符串 */
+const _searchIdx = {};
+function searchKey(p){
+  return _searchIdx[p.id] || (_searchIdx[p.id] =
+    (p.id + ' ' + p.title + ' ' + (p.tags || []).join(' ')).toLowerCase());
+}
 function viewProblems(){
-  APP.innerHTML = '<h1 class="pg-t">题库</h1>' + recBannerHtml() + '<div class="chips" id="dchips"></div>'
+  APP.innerHTML = '<h1 class="pg-t">题库</h1>' + recBannerHtml()
+    + '<div class="search-row" role="search">'
+    + '<label class="sr-only" for="pSearch">搜索题目（题号、标题或标签）</label>'
+    + '<div class="search-box"><span class="s-ico" aria-hidden="true">🔍</span>'
+    + '<input type="search" id="pSearch" placeholder="搜题号 / 标题 / 标签，如 P1024、链表、二级指针"'
+    + ' autocomplete="off" value="' + esc(pQuery) + '">'
+    + '<button class="s-clear" id="pSearchClear" aria-label="清除搜索"' + (pQuery ? '' : ' hidden') + '>✕</button></div>'
+    + '<span class="search-meta">按 <kbd>/</kbd> 快速搜索，<kbd>Esc</kbd> 清除</span>'
+    + '<span class="search-meta" id="pCount" role="status" aria-live="polite"></span></div>'
+    + '<div class="chips" id="dchips" role="group" aria-label="按难度筛选"></div>'
     + '<div class="card table-card" style="padding:4px 12px;overflow-x:auto"><table class="tbl">'
-    + '<thead><tr><th>状态</th><th>题号</th><th>题目</th><th>难度</th><th class="hide-m">标签</th><th>通过/提交</th><th>收藏</th></tr></thead>'
+    + '<caption class="sr-only">指针专项题库列表</caption>'
+    + '<thead><tr><th scope="col">状态</th><th scope="col">题号</th><th scope="col">题目</th><th scope="col">难度</th><th scope="col" class="hide-m">标签</th><th scope="col" class="hide-m">通过/提交</th><th scope="col">收藏</th></tr></thead>'
     + '<tbody id="ptbody"></tbody></table></div>'
     + '<p class="muted">点任意一行进入题目。评测为真实 GCC 编译（-O2），逐测试点判定，判定忽略行末多余空白。</p>';
   renderDChips(); renderPRows();
+  const inp = $('pSearch'), clr = $('pSearchClear');
+  const applyQuery = debounce(() => { pQuery = inp.value.trim(); renderPRows(); }, 150);
+  inp.addEventListener('input', () => { clr.hidden = !inp.value; applyQuery(); });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && inp.value){ inp.value = ''; clr.hidden = true; pQuery = ''; renderPRows(); }
+  });
+  clr.onclick = () => { inp.value = ''; clr.hidden = true; pQuery = ''; renderPRows(); inp.focus(); };
+  /* 事件委托：整表只绑 1 个 click（原每行 2 个监听，60 题共 120 个） */
+  $('dchips').addEventListener('click', e => {
+    const b = e.target.closest('[data-d]'); if (!b) return;
+    pFilter = +b.dataset.d; renderDChips(); renderPRows();
+  });
+  $('ptbody').addEventListener('click', e => {
+    const fav = e.target.closest('[data-fav]');
+    if (fav){ toggleFav(fav.dataset.fav); renderPRows(); return; }
+    if (e.target.closest('a')) return; /* 标题链接走默认跳转 */
+    const tr = e.target.closest('tr[data-id]');
+    if (tr) location.hash = '#/problem/' + tr.dataset.id;
+  });
 }
 function renderDChips(){
   const opts = [[-1,'全部'],[0,'入门'],[1,'普及−'],[2,'普及'],[3,'错题本'],[4,'★ 收藏']];
   $('dchips').innerHTML = opts.map(o =>
-    '<button class="chip' + (pFilter === o[0] ? ' on' : '') + '" data-d="' + o[0] + '">' + o[1] + '</button>').join('');
-  [...$('dchips').children].forEach(b => b.onclick = () => { pFilter = +b.dataset.d; renderDChips(); renderPRows(); });
+    '<button class="chip' + (pFilter === o[0] ? ' on' : '') + '" data-d="' + o[0]
+    + '" aria-pressed="' + (pFilter === o[0]) + '">' + o[1] + '</button>').join('');
 }
 function renderPRows(){
-  const rows = PROBLEMS
-    .filter(p => pFilter < 0 || (pFilter === 3 ? !!srs[p.id] : pFilter === 4 ? !!favs[p.id] : p.diff === pFilter));
-  $('ptbody').innerHTML = rows.length ? rows
-    .map(p => {
-      const nTry = subs.filter(s => s.pid === p.id).length;
+  /* 提交次数一次遍历建表（原每行 filter 全表，60×subs） */
+  const tryCnt = {};
+  subs.forEach(x => { tryCnt[x.pid] = (tryCnt[x.pid] || 0) + 1; });
+  const q = pQuery.toLowerCase();
+  const rows = PROBLEMS.filter(p =>
+    (pFilter < 0 || (pFilter === 3 ? !!srs[p.id] : pFilter === 4 ? !!favs[p.id] : p.diff === pFilter))
+    && (!q || searchKey(p).indexOf(q) >= 0));
+  const cnt = $('pCount');
+  if (cnt) cnt.textContent = '共 ' + rows.length + ' 题' + (q ? '（搜索「' + pQuery + '」）' : '');
+  $('ptbody').innerHTML = rows.length ? rows.map(p => {
+      const nTry = tryCnt[p.id] || 0;
       const dueNow = srs[p.id] && srs[p.id].due <= Date.now();
       const st = dueNow
         ? '<span class="tp-s st-WA" style="min-width:auto">待复习</span>'
@@ -3711,19 +4122,27 @@ function renderPRows(){
       return '<tr class="rrow" data-id="' + p.id + '">'
         + '<td>' + st + '</td>'
         + '<td class="mono">' + p.id + '</td>'
-        + '<td><b>' + esc(p.title) + '</b></td>'
+        + '<td><a href="#/problem/' + p.id + '" aria-label="' + p.id + ' ' + esc(p.title) + '"><b>' + esc(p.title) + '</b></a></td>'
         + '<td>' + diffBadge(p) + '</td>'
         + '<td class="hide-m"><span class="muted">' + p.tags.map(esc).join(' · ') + '</span></td>'
-        + '<td class="mono dim">' + (solved[p.id] ? 1 : 0) + '/' + nTry + '</td>'
-        + '<td><button class="fav-btn' + (favs[p.id] ? ' on' : '') + '" data-fav="' + p.id + '" title="收藏/取消收藏">'
+        + '<td class="mono dim hide-m">' + (solved[p.id] ? 1 : 0) + '/' + nTry + '</td>'
+        + '<td><button class="fav-btn' + (favs[p.id] ? ' on' : '') + '" data-fav="' + p.id
+        + '" title="收藏/取消收藏" aria-pressed="' + !!favs[p.id]
+        + '" aria-label="' + (favs[p.id] ? '取消收藏 ' : '收藏 ') + p.id + ' ' + esc(p.title) + '">'
         + (favs[p.id] ? '★' : '☆') + '</button></td></tr>';
     }).join('')
-    : '<tr><td colspan="7" class="muted">' + (pFilter === 4 ? '还没有收藏。点题目右侧的 ☆ 收藏，之后在这里集中复习。' : '这个筛选下暂时没有题目。') + '</td></tr>';
-  [...$('ptbody').querySelectorAll('tr[data-id]')].forEach(tr =>
-    tr.onclick = () => { location.hash = '#/problem/' + tr.dataset.id; });
-  [...$('ptbody').querySelectorAll('[data-fav]')].forEach(b => b.onclick = e => {
-    e.stopPropagation(); toggleFav(b.dataset.fav); renderPRows();
-  });
+    : '<tr><td colspan="7"><div class="empty-state"><span class="es-ico" aria-hidden="true">'
+      + (q ? '🔍' : pFilter === 4 ? '☆' : '🗂️') + '</span><b>'
+      + (q ? '没有找到匹配的题目' : pFilter === 4 ? '还没有收藏' : pFilter === 3 ? '错题本是空的' : '这个筛选下暂时没有题目')
+      + '</b><p>' + (q ? '换个关键词试试：题号（如 P1024）、标题片段或标签（如「链表」）。'
+        : pFilter === 4 ? '点题目右侧的 ☆ 收藏，之后在这里集中复习。'
+        : pFilter === 3 ? '提交未通过的题会自动进错题本，按 1/3/7/21 天提醒复习。'
+        : '切回「全部」看看完整题库。') + '</p>'
+      + (q ? '<button class="btn btn-ghost btn-sm" id="pEmptyClear">清除搜索</button>' : '')
+      + '</div></td></tr>';
+  const ec = $('pEmptyClear');
+  if (ec) ec.onclick = () => { pQuery = ''; const i = $('pSearch'); if (i){ i.value = ''; i.focus(); }
+    const c = $('pSearchClear'); if (c) c.hidden = true; renderPRows(); };
 }
 
 function viewProblem(pid){
@@ -3745,7 +4164,7 @@ function viewProblem(pid){
   <div class="p-head">
     <h1><span class="pid">` + pid + `</span> ` + esc(p.title) + `</h1>` + diffBadge(p) +
     p.tags.map(t => '<span class="tag">' + esc(t) + '</span>').join('') + pStat +
-    ' <button class="fav-btn' + (favs[pid] ? ' on' : '') + '" id="favBtn" title="收藏/取消收藏">' + (favs[pid] ? '★ 已收藏' : '☆ 收藏') + '</button>' + `
+    ' <button class="fav-btn' + (favs[pid] ? ' on' : '') + '" id="favBtn" title="收藏/取消收藏" aria-pressed="' + !!favs[pid] + '" aria-label="' + (favs[pid] ? '取消收藏本题' : '收藏本题') + '">' + (favs[pid] ? '★ 已收藏' : '☆ 收藏') + '</button>' + `
     <div class="muted" style="font-size:13px;margin-top:2px">时间限制（每个测试点）：` + (p.tl/1000).toFixed(2) + ` s</div>
   </div>
   <div class="chips" id="pnav"></div>
@@ -3772,33 +4191,36 @@ function viewProblem(pid){
         <span class="mono dim" style="font-size:12.5px">C · GCC -O2 -std=c11</span>
         <span class="mono dim" id="curPos" style="font-size:12px">行 1，列 1</span>
         <span class="flex-sp"></span>
-        <button class="btn btn-ghost btn-sm" id="btnFontDown" title="减小编辑器字号">A−</button>
-        <button class="btn btn-ghost btn-sm" id="btnFontUp" title="增大编辑器字号">A+</button>
-        <button class="btn btn-ghost btn-sm" id="btnFull" title="编辑器全屏/退出全屏">⛶ 全屏</button>
+        <button class="btn btn-ghost btn-sm" id="btnFontDown" title="减小编辑器字号" aria-label="减小编辑器字号">A−</button>
+        <button class="btn btn-ghost btn-sm" id="btnFontUp" title="增大编辑器字号" aria-label="增大编辑器字号">A+</button>
+        <button class="btn btn-ghost btn-sm" id="btnFull" title="编辑器全屏/退出全屏" aria-label="编辑器全屏或退出全屏">⛶ 全屏</button>
         <button class="btn btn-ghost btn-sm" id="btnReset">重置</button>
         <button class="btn btn-ghost btn-sm" id="btnRun">运行 ▸</button>
         <button class="btn btn-sm" id="btnSubmit">提交评测</button>
       </div>
-      <div class="ed-body"><pre class="gutter" id="gut">1</pre><div class="ed-stack"><pre class="hl-layer" id="hlLayer" aria-hidden="true"><code id="hlCode"></code></pre><textarea id="codeTa" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></div>
+      <div class="ed-body"><pre class="gutter" id="gut">1</pre><div class="ed-stack"><pre class="hl-layer" id="hlLayer" aria-hidden="true"><code id="hlCode"></code></pre><textarea id="codeTa" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="C 代码编辑器（Ctrl+Enter 提交评测，Tab 缩进）"></textarea></div></div>
       <details class="stdin"><summary>自定义输入（stdin，仅「运行」使用）</summary>
-        <textarea id="stdinTa" spellcheck="false" placeholder="运行时喂给程序的输入"></textarea></details>
-      <div id="runBox" class="console hidden"></div>
-      <div id="judgeBox" class="judge hidden"></div>
+        <textarea id="stdinTa" spellcheck="false" aria-label="自定义输入 stdin" placeholder="运行时喂给程序的输入"></textarea></details>
+      <div id="runBox" class="console hidden" role="status" aria-live="polite" aria-label="运行结果"></div>
+      <div id="judgeBox" class="judge hidden" role="status" aria-live="polite" aria-label="评测结果"></div>
     </section>
   </div>
   <section class="card" id="noteCard">
     <h3 style="margin-top:0">错因标签 + 复盘笔记</h3>
     <p class="muted" style="margin:0 0 8px">这道题错在哪？点选错因（可多选），再写一句复盘。自动保存到本机，记录页能看到高频错因，导出进度时会一并带走。</p>
     <div class="btns" id="errTags" style="margin-top:0"></div>
-    <textarea class="note-ta" id="noteTa" placeholder="例：*p++ 先取值再移指针，我写成了 (*p)++ 把值改了。下次先想括号。"></textarea>
+    <label class="sr-only" for="noteTa">复盘笔记</label><textarea class="note-ta" id="noteTa" placeholder="例：*p++ 先取值再移指针，我写成了 (*p)++ 把值改了。下次先想括号。"></textarea>
     <div class="btns"><span class="muted" id="noteMsg"></span><span class="flex-sp"></span>
     <button class="btn btn-ghost btn-sm" id="noteClear">清空本题笔记</button></div>
   </section>` + ioTraceHtml(p) + autoReviewHtml(p);
   const ta = $('codeTa');
   ta.value = saved != null ? saved : p.starter;
   updateGutter(); edSync();
-  ta.addEventListener('input', () => {
-    updateGutter(); edSync();
+  const saveDraft = debounce(() => {
+    try { store.set('ptroj_draft_' + pid, ta.value); } catch(e){}
+  }, 400);
+  ta.addEventListener('input', () => { updateGutter(); edSync(); saveDraft(); });
+  ta.addEventListener('blur', () => {
     try { store.set('ptroj_draft_' + pid, ta.value); } catch(e){}
   });
   ta.addEventListener('scroll', () => {
@@ -3831,6 +4253,8 @@ function viewProblem(pid){
     const on = toggleFav(pid);
     $('favBtn').className = 'fav-btn' + (on ? ' on' : '');
     $('favBtn').textContent = on ? '★ 已收藏' : '☆ 收藏';
+    $('favBtn').setAttribute('aria-pressed', String(on));
+    $('favBtn').setAttribute('aria-label', on ? '取消收藏本题' : '收藏本题');
   };
   /* 编辑器字号 / 全屏 */
   function applyEdFont(){
@@ -3855,7 +4279,7 @@ function viewProblem(pid){
   const myNote = notes[pid] || { tags:[], note:'' };
   function renderErrTags(){
     $('errTags').innerHTML = ERR_TAGS.map(t =>
-      '<button class="tagchip' + (myNote.tags.indexOf(t) >= 0 ? ' on' : '') + '" data-tag="' + esc(t) + '">' + esc(t) + '</button>').join('');
+      '<button class="tagchip' + (myNote.tags.indexOf(t) >= 0 ? ' on' : '') + '" data-tag="' + esc(t) + '" aria-pressed="' + (myNote.tags.indexOf(t) >= 0) + '">' + esc(t) + '</button>').join('');
     [...$('errTags').children].forEach(b => b.onclick = () => {
       const t = b.dataset.tag, i = myNote.tags.indexOf(t);
       if (i >= 0) myNote.tags.splice(i, 1); else myNote.tags.push(t);
@@ -3874,9 +4298,17 @@ function viewProblem(pid){
   renderErrTags();
   bindIoTrace(p);
   if (!featureOn('notes')) $('noteCard').style.display = 'none';
+  $('pnav').setAttribute('role', 'navigation');
+  $('pnav').setAttribute('aria-label', '题目快速跳转');
   $('pnav').innerHTML = PROBLEMS.map(q =>
-    '<button class="chip' + (q.id === pid ? ' on' : '') + (solved[q.id] ? ' seen' : '') + '" data-id="' + q.id + '" title="' + esc(q.title) + '">' + q.id + '</button>').join('');
-  [...$('pnav').children].forEach(b => b.onclick = () => { location.hash = '#/problem/' + b.dataset.id; });
+    '<button class="chip' + (q.id === pid ? ' on' : '') + (solved[q.id] ? ' seen' : '') + '" data-id="' + q.id
+    + '" title="' + esc(q.title) + '" aria-label="' + q.id + ' ' + esc(q.title) + (solved[q.id] ? '（已解决）' : '') + '"'
+    + (q.id === pid ? ' aria-current="true"' : '') + '>' + q.id + '</button>').join('');
+  $('pnav').addEventListener('click', e => {
+    const b = e.target.closest('[data-id]'); if (b) location.hash = '#/problem/' + b.dataset.id;
+  });
+  const curChip = $('pnav').querySelector('.chip.on');
+  if (curChip) $('pnav').scrollLeft = Math.max(0, curChip.offsetLeft - $('pnav').clientWidth / 2);
 }
 
 function viewLearn(i){
@@ -3889,11 +4321,12 @@ function viewLearn(i){
     + '<div class="pager"><button class="btn btn-ghost" id="lprev">上一章</button>'
     + '<button class="btn" id="lnext">下一章</button></div></div></div>';
   function chips(){
+    $('lchips').setAttribute('aria-label', '手册章节目录');
     $('lchips').innerHTML = LEARN.map((c,k) =>
-      '<button class="chip' + (k === i ? ' on' : '') + (readSet.has(k) ? ' seen' : '') + '" data-i="' + k + '">'
-      + '<span class="mono" style="opacity:.65;margin-right:5px;font-size:11px">' + String(k).padStart(2,'0') + '</span>'
+      '<button class="chip' + (k === i ? ' on' : '') + (readSet.has(k) ? ' seen' : '') + '" data-i="' + k + '"'
+      + (k === i ? ' aria-current="true"' : '') + ' aria-label="第' + k + '章 ' + esc(c.nav) + (readSet.has(k) ? '（已读）' : '') + '">'
+      + '<span class="mono" style="opacity:.65;margin-right:5px;font-size:11px" aria-hidden="true">' + String(k).padStart(2,'0') + '</span>'
       + c.nav + '</button>').join('');
-    [...$('lchips').children].forEach(b => b.onclick = () => { location.hash = '#/learn/' + b.dataset.i; });
   }
   function body(){
     const c = LEARN[i];
@@ -3902,6 +4335,11 @@ function viewLearn(i){
     $('lprev').disabled = i === 0;
     $('lnext').textContent = i === LEARN.length - 1 ? '去题库实战 →' : '下一章';
   }
+  $('lchips').addEventListener('click', e => {
+    const b = e.target.closest('[data-i]'); if (b) location.hash = '#/learn/' + b.dataset.i;
+  });
+  $('lprev').setAttribute('aria-label', '上一章');
+  $('lnext').setAttribute('aria-label', '下一章');
   $('lprev').onclick = () => { location.hash = '#/learn/' + (i-1); };
   $('lnext').onclick = () => { i === LEARN.length - 1 ? (location.hash = '#/problems') : (location.hash = '#/learn/' + (i+1)); };
   chips(); body();
@@ -3910,10 +4348,12 @@ function viewLearn(i){
 function viewStatus(){
   let h = '<h1 class="pg-t">提交记录</h1>' + (featureOn('skilltree') ? skillTreeHtml() : '') + (featureOn('mastery') ? masteryHtml() : '') + (featureOn('quizcat') ? quizCatHtml() : '') + (featureOn('favs') ? favListHtml() : '') + (featureOn('notes') ? notesListHtml() : '');
   if (!subs.length){
-    h += '<div class="card"><p style="margin:0">还没有提交记录。去<a href="#/problems">题库</a>写第一题吧。</p></div>';
+    h += '<div class="empty-state"><span class="es-ico" aria-hidden="true">📝</span><b>还没有提交记录</b>'
+      + '<p>去题库写第一题吧，提交后这里会记录每次评测结果，错题自动进间隔复习。</p>'
+      + '<a class="btn btn-sm" href="#/problems">去题库写第一题 →</a></div>';
   } else {
     h += '<div class="card table-card" style="padding:4px 12px;overflow-x:auto"><table class="tbl"><thead><tr>'
-      + '<th>时间</th><th>题目</th><th>结果</th><th>得分</th><th>测试点</th></tr></thead><tbody>'
+      + '<th scope="col">时间</th><th scope="col">题目</th><th scope="col">结果</th><th scope="col">得分</th><th scope="col">测试点</th></tr></thead><tbody>'
       + subs.map(s => '<tr>'
         + '<td class="mono dim">' + fmtTime(s.ts) + '</td>'
         + '<td><a href="#/problem/' + s.pid + '">' + s.pid + ' ' + (byId[s.pid] ? esc(byId[s.pid].title) : '') + '</a></td>'
@@ -3927,7 +4367,7 @@ function viewStatus(){
   if (srsIds.length){
     h += '<h2>错题本（间隔复习 1/3/7/21 天）</h2>'
       + '<div class="card table-card" style="padding:4px 12px;overflow-x:auto"><table class="tbl"><thead><tr>'
-      + '<th>题目</th><th>错过次数</th><th>当前轮次</th><th>下次复习</th></tr></thead><tbody>'
+      + '<th scope="col">题目</th><th scope="col">错过次数</th><th scope="col">当前轮次</th><th scope="col">下次复习</th></tr></thead><tbody>'
       + srsIds.map(id => '<tr><td><a href="#/problem/' + id + '">' + id + ' ' + esc(byId[id].title) + '</a></td>'
         + '<td class="mono">' + (srs[id].wrongs || 1) + '</td>'
         + '<td class="mono">' + SRS_DAYS[Math.min(srs[id].stage || 0, 3)] + ' 天轮</td>'
@@ -3949,7 +4389,7 @@ function viewStatus(){
 
 /* ================= 路由 ================= */
 /* ================= 进度迁移（导出 / 导入 / 内嵌初始化） ================= */
-const STATE_KEYS = ['ptroj_solved','ptroj_subs','ptroj_read','ptroj_quiz','ptroj_theme','ptroj_srs','ptroj_v2','ptroj_notes','ptroj_favs','ptroj_quizcat','ptroj_edfont','ptroj_custom_problems','ptroj_features'];
+const STATE_KEYS = ['ptroj_solved','ptroj_subs','ptroj_read','ptroj_quiz','ptroj_theme','ptroj_srs','ptroj_v2','ptroj_notes','ptroj_favs','ptroj_quizcat','ptroj_edfont','ptroj_custom_problems','ptroj_features','ptroj_v3'];
 function collectState(){
   const st = {};
   STATE_KEYS.forEach(k => { const v = store.get(k); if (v != null) st[k] = v; });
@@ -3965,6 +4405,7 @@ function applyStateText(txt){
   if (!o || o.app !== 'PtrOJ' || !o.data) throw new Error('不是有效的 PtrOJ 进度数据');
   const d = o.data;
   STATE_KEYS.forEach(k => { if (d[k] != null) store.set(k, d[k]); });
+  if (d.ptroj_v3 == null){ try { localStorage.removeItem('ptroj_v3'); } catch(e){} }
   if (d.drafts) Object.keys(d.drafts).forEach(id =>
     store.set('ptroj_draft_' + id, d.drafts[id]));
   return o;
@@ -3992,7 +4433,7 @@ function stateSection(){
     + '<div class="btns"><button class="btn btn-sm" id="btnExport">导出进度</button>'
     + '<button class="btn btn-ghost btn-sm" id="btnCopy">复制导出码</button>'
     + '<button class="btn btn-ghost btn-sm" id="btnImport">导入进度</button></div>'
-    + '<textarea id="stateTa" spellcheck="false" style="width:100%;min-height:96px;margin-top:10px;'
+    + '<textarea id="stateTa" aria-label="进度导出码" spellcheck="false" style="width:100%;min-height:96px;margin-top:10px;'
     + 'border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--surface2);'
     + 'color:var(--text);font:12px/1.6 var(--mono)" placeholder="点「导出进度」生成导出码；或把导出码粘贴到这里再点「导入进度」"></textarea>'
     + '<div id="stateMsg" class="muted" style="margin-top:6px"></div></div></details>';
@@ -4044,13 +4485,13 @@ function viewExtend(){
   h += '<div class="card"><h3 style="margin-top:0">添加自创指针题</h3>'
     + '<p class="muted" style="margin:0 0 8px">存 localStorage，可正常判题、收藏、记笔记。测试点格式：每组「输入 / === / 输出」，组间用一行 --- 分隔。</p>'
     + '<div style="display:grid;gap:8px">'
-    + '<input id="exId" placeholder="题号 id，如 U1001（字母/数字/_/-，不与已有重复）" style="padding:9px;border:1px solid var(--border);border-radius:9px;background:var(--surface2);color:var(--text)">'
-    + '<input id="exTitle" placeholder="标题，如 二级指针练习" style="padding:9px;border:1px solid var(--border);border-radius:9px;background:var(--surface2);color:var(--text)">'
-    + '<input id="exTags" placeholder="标签，逗号分隔，如 指针,二级指针" style="padding:9px;border:1px solid var(--border);border-radius:9px;background:var(--surface2);color:var(--text)">'
-    + '<textarea id="exDesc" class="note-ta" placeholder="题目描述"></textarea>'
-    + '<textarea id="exTests" class="note-ta" placeholder="3 5\n===\n5 3\n---\n1 2\n===\n2 1"></textarea>'
-    + '<textarea id="exStarter" class="note-ta" placeholder="起始代码（可空，用默认模板）"></textarea>'
-    + '<textarea id="exHint" class="note-ta" placeholder="提示（可空）"></textarea>'
+    + '<input id="exId" aria-label="自创题题号" placeholder="题号 id，如 U1001（字母/数字/_/-，不与已有重复）" style="padding:9px;border:1px solid var(--border);border-radius:9px;background:var(--surface2);color:var(--text)">'
+    + '<input id="exTitle" aria-label="自创题标题" placeholder="标题，如 二级指针练习" style="padding:9px;border:1px solid var(--border);border-radius:9px;background:var(--surface2);color:var(--text)">'
+    + '<input id="exTags" aria-label="自创题标签" placeholder="标签，逗号分隔，如 指针,二级指针" style="padding:9px;border:1px solid var(--border);border-radius:9px;background:var(--surface2);color:var(--text)">'
+    + '<textarea id="exDesc" aria-label="自创题题目描述" class="note-ta" placeholder="题目描述"></textarea>'
+    + '<textarea id="exTests" aria-label="自创题测试点" class="note-ta" placeholder="3 5\n===\n5 3\n---\n1 2\n===\n2 1"></textarea>'
+    + '<textarea id="exStarter" aria-label="自创题起始代码" class="note-ta" placeholder="起始代码（可空，用默认模板）"></textarea>'
+    + '<textarea id="exHint" aria-label="自创题提示" class="note-ta" placeholder="提示（可空）"></textarea>'
     + '</div><div class="btns"><button class="btn btn-sm" id="exAdd">添加自创题</button><span class="muted" id="exMsg"></span></div>'
     + (customList.length ? '<h4>我的自创/导入题（' + customList.length + '）</h4>' + customList.map(p =>
         '<p style="margin:4px 0"><a href="#/problem/' + esc(p.id) + '">' + esc(p.id) + ' ' + esc(p.title) + '</a> '
@@ -4059,7 +4500,7 @@ function viewExtend(){
 
   h += '<div class="card"><h3 style="margin-top:0">导入 / 导出 JSON 题单</h3>'
     + '<p class="muted" style="margin:0 0 8px">粘贴题单 JSON（数组，或 {"problems":[...]}，或单题对象），校验通过后合并进题库；重复 id 会跳过并报告。</p>'
-    + '<textarea id="impTa" class="note-ta" style="min-height:120px" placeholder=\'[{"id":"U1001","title":"示例","diff":1,"tags":["指针"],"desc":"输入 a b 输出和","tests":[{"in":"1 2","out":"3"}]}]\'></textarea>'
+    + '<textarea id="impTa" aria-label="导入题单 JSON" class="note-ta" style="min-height:120px" placeholder=\'[{"id":"U1001","title":"示例","diff":1,"tags":["指针"],"desc":"输入 a b 输出和","tests":[{"in":"1 2","out":"3"}]}]\'></textarea>'
     + '<div class="btns"><button class="btn btn-sm" id="impBtn">导入题单</button>'
     + '<button class="btn btn-ghost btn-sm" id="expBtn">导出我的题单</button><span class="muted" id="impMsg"></span></div></div>';
 
@@ -4124,7 +4565,7 @@ function viewExtend(){
   { id:'skilltree', name:'技能树', desc:'8 专题学习路径、掌握度、下一题推荐', menu:{ label:'题库', hash:'#/problems' }, builtin:true },
   { id:'mastery', name:'掌握度与错因统计', desc:'专题掌握度、错因标签频次', builtin:true },
   { id:'review', name:'错题间隔复习', desc:'SRS 1/3/7/21 天错题本', builtin:true },
-  { id:'quizcat', name:'概念题测验', desc:'35 题池随堂测验、类别弱项与题目联动推荐', menu:{ label:'学习', hash:'#/learn/12' }, builtin:true },
+  { id:'quizcat', name:'概念题测验', desc:'45 题池随堂测验、类别弱项与题目联动推荐', menu:{ label:'学习', hash:'#/learn/14' }, builtin:true },
   { id:'lab', name:'内存实验室', desc:'指针遍历单步演示 + swap/链表/二级指针/malloc 多场景', menu:{ label:'实验室', hash:'#/learn/11' }, builtin:true },
   { id:'notes', name:'错因标签+复盘笔记', desc:'每题个人笔记，自动保存', builtin:true },
   { id:'favs', name:'收藏', desc:'收藏题目集中复习', builtin:true },
@@ -4136,25 +4577,63 @@ function viewExtend(){
 renderPluginNav();
 
 function setNav(name){
-  document.querySelectorAll('#topnav .nlink').forEach(a =>
-    a.classList.toggle('on', a.dataset.nav === name));
+  document.querySelectorAll('#topnav .nlink').forEach(a => {
+    const on = a.dataset.nav === name;
+    a.classList.toggle('on', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
 }
+function viewNotFound(what){
+  APP.innerHTML = '<h1 class="pg-t">页面不存在</h1>'
+    + '<div class="error-state" role="alert"><span class="es-ico" aria-hidden="true">🧭</span>'
+    + '<b>找不到' + esc(what) + '</b>'
+    + '<p>链接可能写错了，或这道题已被删除（自创题删除后旧链接会失效）。进度数据不受影响。</p>'
+    + '<a class="btn btn-sm" href="#/problems">回题库</a> '
+    + '<a class="btn btn-ghost btn-sm" href="#/">回首页</a></div>';
+}
+let _firstRoute = true;
 function route(){
   const h = (location.hash || '#/').replace(/^#/, '');
   const parts = h.split('/').filter(Boolean);
   window.scrollTo(0, 0);
-  if (!parts.length){ setNav('home'); return viewHome(); }
-  if (parts[0] === 'problems'){ setNav('problems'); return viewProblems(); }
-  if (parts[0] === 'problem' && byId[parts[1]]){ setNav('problems'); return viewProblem(parts[1]); }
-  if (parts[0] === 'learn'){ setNav('learn'); return viewLearn(+(parts[1] || 0)); }
-  if (parts[0] === 'status'){ setNav('status'); return viewStatus(); }
-  if (parts[0] === 'extend'){ setNav('extend'); return viewExtend(); }
-  setNav('home'); return viewHome();
+  if (!parts.length){ setNav('home'); viewHome(); }
+  else if (parts[0] === 'problems'){ setNav('problems'); viewProblems(); }
+  else if (parts[0] === 'problem' && byId[parts[1]]){ setNav('problems'); viewProblem(parts[1]); }
+  else if (parts[0] === 'problem'){ setNav('problems'); viewNotFound('题目 ' + (parts[1] || '')); }
+  else if (parts[0] === 'learn'){ setNav('learn'); viewLearn(+(parts[1] || 0)); }
+  else if (parts[0] === 'status'){ setNav('status'); viewStatus(); }
+  else if (parts[0] === 'extend'){ setNav('extend'); viewExtend(); }
+  else { setNav('home'); viewNotFound('这个页面'); }
+  /* SPA 路由后把焦点移到页面标题，键盘/读屏用户不迷路（首屏不抢焦点） */
+  if (!_firstRoute){
+    const t = APP.querySelector('h1');
+    if (t){ t.setAttribute('tabindex', '-1'); t.focus({ preventScroll:true }); }
+  }
+  _firstRoute = false;
 }
 window.addEventListener('hashchange', route);
+/* 键盘：/ 聚焦题库搜索；chips 组内方向键移动焦点 */
+document.addEventListener('keydown', e => {
+  const tag = (e.target && e.target.tagName) || '';
+  if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(tag) && !e.target.isContentEditable){
+    const inp = $('pSearch');
+    if (inp){ e.preventDefault(); inp.focus(); inp.select(); }
+    return;
+  }
+  if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && e.target.classList
+      && e.target.classList.contains('chip')){
+    const group = e.target.closest('.chips, .lnav');
+    if (!group) return;
+    const items = [...group.querySelectorAll('.chip')];
+    const i = items.indexOf(e.target);
+    const j = e.key === 'ArrowRight' ? Math.min(items.length - 1, i + 1) : Math.max(0, i - 1);
+    if (items[j] && items[j] !== e.target){ e.preventDefault(); items[j].focus(); }
+  }
+});
 function setTheme(t, save){
   document.documentElement.dataset.theme = t;
   $('themeBtn').textContent = t === 'dark' ? '☀' : '☾';
+  $('themeBtn').setAttribute('aria-pressed', String(t === 'dark'));
   if (save) try { store.set('ptroj_theme', t); } catch(e){}
 }
 $('themeBtn').onclick = () =>
