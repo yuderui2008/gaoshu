@@ -1049,6 +1049,21 @@ int main(void) {
     return 0;
 }` } },
 
+{"id": "P1016", "title": "指针改值", "diff": 0, "tags": ["指针", "基础"], "tokens": ["*"], "desc": "<p>输入整数 x 和增量 d。声明指针 <code>p</code> 指向 x，<b>通过指针</b>把 x 增加 d，再通过指针把 x 乘以 2，输出 x。</p><p>全程不许直接写 <code>x = ...</code> 修改 x（初始化除外），体会 <code>*p</code> 就是 x 本人。</p>", "inFmt": "<p>一行两个整数 x、d（|x|,|d| ≤ 10⁶）。</p>", "outFmt": "<p>一行一个整数，修改后的 x。</p>", "samples": [{"in": "3 4", "out": "14"}], "tests": [{"in": "3 4", "out": "14"}, {"in": "0 5", "out": "10"}, {"in": "-2 2", "out": "0"}, {"in": "10 -3", "out": "14"}, {"in": "1000000 1000000", "out": "4000000"}], "hint": "<p><code>int *p = &amp;x;</code> 之后 <code>*p += d;</code>、<code>*p *= 2;</code>。</p>", "starter": "#include <stdio.h>\n\nint main(void) {\n    int x, d;\n    scanf(\"%d %d\", &x, &d);\n    /* TODO: 声明指针 p 指向 x，通过 *p 修改 */\n    printf(\"%d\\n\", x);\n    return 0;\n}", "sol": {"explain": "<ul><li><code>int *p = &amp;x;</code>：p 里存的是 x 的地址。</li><li><code>*p += d</code> 等价于 <code>x += d</code>，因为 *p 就是 x 本人。</li><li>指针变量本身和它指向的对象是两个东西：改 p 是换指向，改 *p 是改值。</li></ul>", "alt": "<p><b>坑</b>：<code>p += d</code> 改的是地址（让 p 指向别处），不是改 x 的值。想改值必须带星号。</p>", "code": "#include <stdio.h>\n\nint main(void) {\n    int x, d;\n    scanf(\"%d %d\", &x, &d);\n    int *p = &x;\n    *p += d;\n    *p *= 2;\n    printf(\"%d\\n\", x);\n    return 0;\n}"}},
+{"id": "P1017", "title": "最大值的位置", "diff": 0, "tags": ["指针", "数组", "指针运算"], "tokens": ["*"], "desc": "<p>输入 n 个整数，用指针遍历找出最大值，并输出它的值和<b>下标</b>（多个最大值取第一个）。下标要用指针相减 <code>p - a</code> 得到。</p>", "inFmt": "<p>第一行 n（1 ≤ n ≤ 100）；第二行 n 个整数。</p>", "outFmt": "<p>一行：最大值 下标（下标从 0 开始）。</p>", "samples": [{"in": "5\n3 7 2 9 4", "out": "9 3"}], "tests": [{"in": "5\n3 7 2 9 4", "out": "9 3"}, {"in": "1\n42", "out": "42 0"}, {"in": "4\n5 5 5 5", "out": "5 0"}, {"in": "6\n-1 -5 0 3 -9 8", "out": "8 5"}, {"in": "3\n9 1 9", "out": "9 0"}], "hint": "<p>用 <code>int *mx = a;</code> 记住最大值的位置，遍历时 <code>*p &gt; *mx</code> 才更新；最后下标是 <code>mx - a</code>。</p>", "starter": "#include <stdio.h>\n\nint main(void) {\n    int n, a[100];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    /* TODO: 指针遍历找最大值位置 */\n    return 0;\n}", "sol": {"explain": "<ul><li>记住\"位置\"而不是\"值\"：<code>int *mx = a;</code></li><li>严格大于才更新，保证取第一个最大值。</li><li><code>mx - a</code> 是两指针的元素距离，正好是下标。</li></ul>", "alt": "<p><b>坑</b>：用 <code>&gt;=</code> 更新会取到最后一个最大值。指针相减得到的是元素个数，不是字节数。</p>", "code": "#include <stdio.h>\n\nint main(void) {\n    int n, a[100];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    int *mx = a;\n    for (int *p = a + 1; p < a + n; p++)\n        if (*p > *mx) mx = p;\n    printf(\"%d %d\\n\", *mx, (int)(mx - a));\n    return 0;\n}"}},
+{"id": "P1018", "title": "返回指针的函数", "diff": 1, "tags": ["指针", "函数", "数组"], "tokens": ["*"], "desc": "<p>写函数 <code>int *find_max(int *a, int n)</code>，返回指向数组最大元素的<b>指针</b>。main 里通过返回的指针输出最大值和下标。</p><p>注意：返回的指针必须指向数组元素，绝不能指向函数里的局部变量。</p>", "inFmt": "<p>第一行 n（1 ≤ n ≤ 100）；第二行 n 个整数。</p>", "outFmt": "<p>一行：最大值 下标。</p>", "samples": [{"in": "4\n1 8 3 8", "out": "8 1"}], "tests": [{"in": "4\n1 8 3 8", "out": "8 1"}, {"in": "1\n-5", "out": "-5 0"}, {"in": "5\n5 4 3 2 1", "out": "5 0"}, {"in": "5\n1 2 3 4 5", "out": "5 4"}, {"in": "3\n0 0 -1", "out": "0 0"}], "hint": "<p>函数里 <code>int *mx = a;</code> 遍历更新，最后 <code>return mx;</code>。main 里下标 = 返回指针 − a。</p>", "starter": "#include <stdio.h>\n\nint *find_max(int *a, int n) {\n    /* TODO: 返回指向最大元素的指针 */\n}\n\nint main(void) {\n    int n, a[100];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    int *p = find_max(a, n);\n    printf(\"%d %d\\n\", *p, (int)(p - a));\n    return 0;\n}", "sol": {"explain": "<ul><li>函数可以返回指针，前提是指向的对象在函数返回后还活着（数组在 main 里）。</li><li>返回局部变量地址是经典未定义行为：函数一返回那块内存就失效。</li><li>拿到指针后，值和下标都能得到，一举两得。</li></ul>", "alt": "<p><b>坑</b>：<code>int t = 最大值; return &amp;t;</code> 是错的，t 是局部变量。返回指向数组元素的指针才安全。</p>", "code": "#include <stdio.h>\n\nint *find_max(int *a, int n) {\n    int *mx = a;\n    for (int *p = a + 1; p < a + n; p++)\n        if (*p > *mx) mx = p;\n    return mx;\n}\n\nint main(void) {\n    int n, a[100];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    int *p = find_max(a, n);\n    printf(\"%d %d\\n\", *p, (int)(p - a));\n    return 0;\n}"}},
+{"id": "P1019", "title": "二级指针交换指向", "diff": 1, "tags": ["指针", "二级指针", "函数"], "tokens": ["**"], "desc": "<p>输入 a、b。令 <code>p</code> 指向 a、<code>q</code> 指向 b。写函数 <code>swap_ptr(int **pp, int **qq)</code>，通过<b>二级指针</b>交换 p 和 q 的指向（a、b 本身不变），然后输出 <code>*p</code> 和 <code>*q</code>。</p>", "inFmt": "<p>一行两个整数 a、b。</p>", "outFmt": "<p>一行：交换指向后的 *p *q（即原来的 b a）。</p>", "samples": [{"in": "3 5", "out": "5 3"}], "tests": [{"in": "3 5", "out": "5 3"}, {"in": "1 1", "out": "1 1"}, {"in": "-4 9", "out": "9 -4"}, {"in": "0 100", "out": "100 0"}, {"in": "7 -7", "out": "-7 7"}], "hint": "<p>要改 p 本身，就传 p 的地址：参数是 <code>int **</code>。函数里 <code>int *t = *pp; *pp = *qq; *qq = t;</code></p>", "starter": "#include <stdio.h>\n\nvoid swap_ptr(int **pp, int **qq) {\n    /* TODO: 交换 *pp 和 *qq */\n}\n\nint main(void) {\n    int a, b;\n    scanf(\"%d %d\", &a, &b);\n    int *p = &a, *q = &b;\n    swap_ptr(&p, &q);\n    printf(\"%d %d\\n\", *p, *q);\n    return 0;\n}", "sol": {"explain": "<ul><li>口诀：想改谁，就传谁的地址。想改 int 传 int*，想改 int* 就传 int**。</li><li><code>*pp</code> 就是 main 里的 p 本人，交换 *pp、*qq 就是交换 p、q 的指向。</li><li>a、b 的值没动，只是两个指针换了目标。</li></ul>", "alt": "<p><b>坑</b>：函数参数写成 <code>int *pp</code> 只能改指向的值，改不了指针本身——和 swap 传值是一个道理，高一层。</p>", "code": "#include <stdio.h>\n\nvoid swap_ptr(int **pp, int **qq) {\n    int *t = *pp;\n    *pp = *qq;\n    *qq = t;\n}\n\nint main(void) {\n    int a, b;\n    scanf(\"%d %d\", &a, &b);\n    int *p = &a, *q = &b;\n    swap_ptr(&p, &q);\n    printf(\"%d %d\\n\", *p, *q);\n    return 0;\n}"}},
+{"id": "P1020", "title": "结构体指针找最高分", "diff": 1, "tags": ["指针", "结构体"], "tokens": ["->"], "desc": "<p>输入 n 名学生的姓名和分数（姓名无空格），用<b>结构体指针</b>遍历，输出最高分学生的姓名和分数（并列取第一个）。访问成员用 <code>-&gt;</code>。</p>", "inFmt": "<p>第一行 n（1 ≤ n ≤ 50）；接下来 n 行，每行姓名 分数。</p>", "outFmt": "<p>一行：姓名 分数。</p>", "samples": [{"in": "3\nAlice 85\nBob 92\nCarol 78", "out": "Bob 92"}], "tests": [{"in": "3\nAlice 85\nBob 92\nCarol 78", "out": "Bob 92"}, {"in": "1\nSolo 60", "out": "Solo 60"}, {"in": "3\nA 90\nB 90\nC 80", "out": "A 90"}, {"in": "4\na 1\nb 2\nc 3\nd 4", "out": "d 4"}, {"in": "2\nX 100\nY 99", "out": "X 100"}], "hint": "<p><code>struct Stu *best = s;</code> 遍历 <code>for (struct Stu *p = s; p &lt; s + n; p++)</code>，比较 <code>p-&gt;score</code>。</p>", "starter": "#include <stdio.h>\n\nstruct Stu { char name[32]; int score; };\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    struct Stu s[50];\n    for (int i = 0; i < n; i++) scanf(\"%s %d\", s[i].name, &s[i].score);\n    /* TODO: 结构体指针遍历找最高分 */\n    return 0;\n}", "sol": {"explain": "<ul><li><code>p-&gt;score</code> 等价于 <code>(*p).score</code>，箭头就是为结构体指针准备的。</li><li>记住最高分学生的指针，最后姓名分数一起输出。</li><li>结构体数组也能用指针遍历，p++ 自动跳过整个结构体。</li></ul>", "alt": "<p><b>坑</b>：<code>*p.score</code> 是错的，. 优先级比 * 高。写 <code>p-&gt;score</code> 或 <code>(*p).score</code>。</p>", "code": "#include <stdio.h>\n\nstruct Stu { char name[32]; int score; };\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    struct Stu s[50];\n    for (int i = 0; i < n; i++) scanf(\"%s %d\", s[i].name, &s[i].score);\n    struct Stu *best = s;\n    for (struct Stu *p = s + 1; p < s + n; p++)\n        if (p->score > best->score) best = p;\n    printf(\"%s %d\\n\", best->name, best->score);\n    return 0;\n}"}},
+{"id": "P1021", "title": "realloc 动态扩容", "diff": 2, "tags": ["指针", "动态内存"], "tokens": ["realloc"], "desc": "<p>不断读入整数直到 -1 为止（个数未知，可能很多）。用 <code>malloc</code> + <code>realloc</code> 动态扩容存储，最后输出个数和总和。-1 本身不计入。</p>", "inFmt": "<p>若干整数，以 -1 结尾（每个 0 ≤ x ≤ 1000，个数 ≤ 100000）。</p>", "outFmt": "<p>一行：个数 总和（总和可能超过 int，用 long long）。</p>", "samples": [{"in": "1 2 3 -1", "out": "3 6"}], "tests": [{"in": "1 2 3 -1", "out": "3 6"}, {"in": "-1", "out": "0 0"}, {"in": "5 -1", "out": "1 5"}, {"in": "10 20 30 40 -1", "out": "4 100"}, {"in": "0 0 0 -1", "out": "3 0"}], "hint": "<p>容量 cap 从 4 开始，满了就 <code>cap *= 2; a = realloc(a, cap * sizeof(int));</code>。用临时指针接 realloc 返回值更安全。</p>", "starter": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int cap = 4, n = 0;\n    int *a = malloc(cap * sizeof(int));\n    int x;\n    while (scanf(\"%d\", &x) == 1 && x != -1) {\n        /* TODO: 满了就 realloc 扩容，再存入 */\n    }\n    /* TODO: 输出个数和总和，free */\n    return 0;\n}", "sol": {"explain": "<ul><li>个数未知时不能写死数组大小，动态扩容是标准解法。</li><li>容量翻倍扩容，均摊复杂度 O(1)。</li><li>realloc 可能搬家到新地址，必须用返回值更新指针。</li></ul>", "alt": "<p><b>坑</b>：直接 <code>a = realloc(a, ...)</code> 若失败返回 NULL，原内存就泄漏找不回了。严谨写法用临时指针判空。本题数据温和，但习惯要养成。</p>", "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int cap = 4, n = 0;\n    int *a = malloc(cap * sizeof(int));\n    int x;\n    while (scanf(\"%d\", &x) == 1 && x != -1) {\n        if (n == cap) {\n            cap *= 2;\n            int *t = realloc(a, cap * sizeof(int));\n            if (!t) { free(a); return 1; }\n            a = t;\n        }\n        a[n++] = x;\n    }\n    long long sum = 0;\n    for (int *p = a; p < a + n; p++) sum += *p;\n    printf(\"%d %lld\\n\", n, sum);\n    free(a);\n    return 0;\n}"}},
+{"id": "P1022", "title": "原地删除字符", "diff": 1, "tags": ["指针", "字符串", "双指针"], "tokens": ["*"], "desc": "<p>输入一个无空格字符串和一个字符 c，用<b>双指针原地删除</b>字符串中所有 c，输出处理后的字符串（可能为空，此时输出空行）。不许用辅助数组。</p>", "inFmt": "<p>第一行字符串（长度 ≤ 100）；第二行一个字符 c。</p>", "outFmt": "<p>一行，删除后的字符串。</p>", "samples": [{"in": "banana\na", "out": "bnn"}], "tests": [{"in": "banana\na", "out": "bnn"}, {"in": "hello\nl", "out": "heo"}, {"in": "abc\nd", "out": "abc"}, {"in": "aaaa\na", "out": ""}, {"in": "aXbXc\nX", "out": "abc"}], "hint": "<p>读指针 r 扫一遍，写指针 w 只在 <code>*r != c</code> 时落笔：<code>*w++ = *r</code>。最后 <code>*w = '\\0'</code> 封口。</p>", "starter": "#include <stdio.h>\n\nint main(void) {\n    char s[128], c;\n    scanf(\"%s %c\", s, &c);\n    /* TODO: 双指针原地删除 */\n    printf(\"%s\\n\", s);\n    return 0;\n}", "sol": {"explain": "<ul><li>快慢指针：r 负责读，w 负责写，w 永远不超 r，所以原地安全。</li><li>最后必须补 <code>*w = '\\0'</code>，否则旧尾巴还在。</li><li>这是很多字符串原地处理题的模板。</li></ul>", "alt": "<p><b>坑</b>：忘了封口 \\0，输出会带上删除前的残余字符。</p>", "code": "#include <stdio.h>\n\nint main(void) {\n    char s[128], c;\n    scanf(\"%s %c\", s, &c);\n    char *r = s, *w = s;\n    while (*r) {\n        if (*r != c) *w++ = *r;\n        r++;\n    }\n    *w = 0;\n    printf(\"%s\\n\", s);\n    return 0;\n}"}},
+{"id": "P1023", "title": "函数指针计算器", "diff": 2, "tags": ["指针", "函数指针"], "tokens": ["(*"], "desc": "<p>输入 <code>a op b</code>，op 是 + - * / 之一（整数除法，b ≠ 0）。要求用<b>函数指针数组</b>分发运算，不许用 if/switch 判断 op。</p>", "inFmt": "<p>一行：a op b（|a|,|b| ≤ 10⁴）。</p>", "outFmt": "<p>一行，运算结果。</p>", "samples": [{"in": "6 * 7", "out": "42"}], "tests": [{"in": "6 * 7", "out": "42"}, {"in": "10 + 5", "out": "15"}, {"in": "10 - 5", "out": "5"}, {"in": "7 / 2", "out": "3"}, {"in": "-3 * 4", "out": "-12"}], "hint": "<p>定义四个函数 add/sub/mul/div2，函数指针数组 <code>int (*ops[4])(int,int)</code>，用 op 在 \"+-*/\" 中的位置选下标。</p>", "starter": "#include <stdio.h>\n#include <string.h>\n\nint add(int a, int b) { return a + b; }\n/* TODO: sub / mul / div2 和函数指针数组 */\n\nint main(void) {\n    int a, b; char op;\n    scanf(\"%d %c %d\", &a, &op, &b);\n    /* TODO: 用函数指针调用 */\n    return 0;\n}", "sol": {"explain": "<ul><li><code>int (*f)(int,int)</code>：f 是指针，指向\"收两个 int、返回 int\"的函数。括号不能少。</li><li>函数名本身就是函数地址，数组里存四个函数地址，按下标取用。</li><li>这是回调、qsort 比较器背后的同一机制。</li></ul>", "alt": "<p><b>坑</b>：<code>int *f(int,int)</code> 是\"返回 int* 的函数\"，和函数指针完全不同。* 必须和 f 用括号绑在一起。</p>", "code": "#include <stdio.h>\n#include <string.h>\n\nint add(int a, int b) { return a + b; }\nint sub(int a, int b) { return a - b; }\nint mul(int a, int b) { return a * b; }\nint div2(int a, int b) { return a / b; }\n\nint main(void) {\n    int a, b; char op;\n    scanf(\"%d %c %d\", &a, &op, &b);\n    int (*ops[4])(int, int) = {add, sub, mul, div2};\n    char *pos = strchr(\"+-*/\", op);\n    int idx = (int)(pos - \"+-*/\");\n    printf(\"%d\\n\", ops[idx](a, b));\n    return 0;\n}"}},
+{"id": "P1024", "title": "行指针求列和", "diff": 2, "tags": ["指针", "二维数组", "数组指针"], "tokens": ["(*"], "desc": "<p>输入 3 行 4 列矩阵。用<b>数组指针</b> <code>int (*p)[4]</code> 逐行遍历，输出每一列的和（4 个数）。</p><p>体会：p++ 跳一整行（4 个 int），(*p)[j] 是这一行的第 j 个元素。</p>", "inFmt": "<p>3 行，每行 4 个整数。</p>", "outFmt": "<p>一行 4 个整数，各列之和。</p>", "samples": [{"in": "1 2 3 4\n5 6 7 8\n9 10 11 12", "out": "15 18 21 24"}], "tests": [{"in": "1 2 3 4\n5 6 7 8\n9 10 11 12", "out": "15 18 21 24"}, {"in": "0 0 0 0\n0 0 0 0\n0 0 0 0", "out": "0 0 0 0"}, {"in": "1 0 0 0\n0 1 0 0\n0 0 1 0", "out": "1 1 1 0"}, {"in": "-1 -2 -3 -4\n1 2 3 4\n0 0 0 0", "out": "0 0 0 0"}, {"in": "10 20 30 40\n1 1 1 1\n2 2 2 2", "out": "13 23 33 43"}], "hint": "<p><code>int (*p)[4] = a;</code> 然后 <code>for (int i = 0; i &lt; 3; i++, p++) for (int j = 0; j &lt; 4; j++) col[j] += (*p)[j];</code></p>", "starter": "#include <stdio.h>\n\nint main(void) {\n    int a[3][4];\n    for (int i = 0; i < 3; i++)\n        for (int j = 0; j < 4; j++) scanf(\"%d\", &a[i][j]);\n    /* TODO: 数组指针逐行遍历求列和 */\n    return 0;\n}", "sol": {"explain": "<ul><li>二维数组名 a 退化为指向第一行的数组指针，类型正是 int (*)[4]。</li><li>p++ 移动一整行；(*p) 是这一行的一维数组，(*p)[j] 取元素。</li><li>a[i][j] 本质是 *(*(a+i)+j)，两层解引用。</li></ul>", "alt": "<p><b>坑</b>：<code>int *p[4]</code> 是指针数组（4 个指针），<code>int (*p)[4]</code> 才是数组指针。一字之差，期末高频。</p>", "code": "#include <stdio.h>\n\nint main(void) {\n    int a[3][4];\n    for (int i = 0; i < 3; i++)\n        for (int j = 0; j < 4; j++) scanf(\"%d\", &a[i][j]);\n    int col[4] = {0, 0, 0, 0};\n    int (*p)[4] = a;\n    for (int i = 0; i < 3; i++, p++)\n        for (int j = 0; j < 4; j++)\n            col[j] += (*p)[j];\n    printf(\"%d %d %d %d\\n\", col[0], col[1], col[2], col[3]);\n    return 0;\n}"}},
+{"id": "P1025", "title": "第一个大于 k 的位置", "diff": 1, "tags": ["指针", "数组", "指针运算"], "tokens": ["*"], "desc": "<p>输入 n 个整数和 k，用指针遍历找第一个大于 k 的元素，输出它的下标；不存在输出 -1。下标用指针相减得到。</p>", "inFmt": "<p>第一行 n k（1 ≤ n ≤ 100）；第二行 n 个整数。</p>", "outFmt": "<p>一行，下标或 -1。</p>", "samples": [{"in": "5 6\n3 7 2 9 4", "out": "1"}], "tests": [{"in": "5 6\n3 7 2 9 4", "out": "1"}, {"in": "3 10\n1 2 3", "out": "-1"}, {"in": "1 0\n5", "out": "0"}, {"in": "4 5\n5 5 5 6", "out": "3"}, {"in": "3 -1\n-5 -1 0", "out": "2"}], "hint": "<p><code>for (int *p = a; p &lt; a + n; p++) if (*p &gt; k) { 输出 p - a; 结束; }</code></p>", "starter": "#include <stdio.h>\n\nint main(void) {\n    int n, k, a[100];\n    scanf(\"%d %d\", &n, &k);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    /* TODO: 指针遍历查找 */\n    return 0;\n}", "sol": {"explain": "<ul><li>哨兵写法：p 走到 a+n 还没找到，就是不存在。</li><li>p - a 直接给出下标，不用另维护计数器。</li></ul>", "alt": "<p><b>坑</b>：循环条件写 <code>p &lt;= a + n</code> 会解引用越界位置 a[n]。末尾后一位只能比较，不能读。</p>", "code": "#include <stdio.h>\n\nint main(void) {\n    int n, k, a[100];\n    scanf(\"%d %d\", &n, &k);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    int *p = a;\n    while (p < a + n && *p <= k) p++;\n    printf(\"%d\\n\", p < a + n ? (int)(p - a) : -1);\n    return 0;\n}"}},
+{"id": "P1026", "title": "统计单词个数", "diff": 1, "tags": ["指针", "字符串"], "tokens": ["*"], "desc": "<p>输入一行英文（可能含多个空格），用指针扫描统计单词个数。单词由空格分隔，连续空格算一个分隔。</p>", "inFmt": "<p>一行字符串，长度 ≤ 200，只含字母和空格。</p>", "outFmt": "<p>一行，单词个数。</p>", "samples": [{"in": "hello world", "out": "2"}], "tests": [{"in": "hello world", "out": "2"}, {"in": "one", "out": "1"}, {"in": "a  b   c", "out": "3"}, {"in": "  leading space", "out": "2"}, {"in": "trailing space  ", "out": "2"}], "hint": "<p>状态机：指针扫描，记录\"是否在单词内\"，从空格进入字母时计数加一。用 fgets 读整行。</p>", "starter": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char s[256];\n    fgets(s, sizeof s, stdin);\n    /* TODO: 指针扫描统计单词 */\n    return 0;\n}", "sol": {"explain": "<ul><li>关键是检测\"空格→字母\"的跳变，而不是数空格个数。</li><li>指针扫描 + 状态标记是处理字符串的通用套路。</li></ul>", "alt": "<p><b>坑</b>：数空格个数在首尾有空格、连续空格时全错。fgets 会把换行也读进来，记得它不算字母。</p>", "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char s[256];\n    if (!fgets(s, sizeof s, stdin)) { printf(\"0\\n\"); return 0; }\n    int cnt = 0, in = 0;\n    for (char *p = s; *p; p++) {\n        if (*p == ' ' || *p == '\\n' || *p == '\\t') in = 0;\n        else if (!in) { in = 1; cnt++; }\n    }\n    printf(\"%d\\n\", cnt);\n    return 0;\n}"}},
+{"id": "P1027", "title": "指针数组字符串排序", "diff": 2, "tags": ["指针", "指针数组", "字符串"], "tokens": ["*"], "desc": "<p>输入 n 个单词（无空格），用<b>指针数组</b> <code>char *w[]</code> 指向它们，冒泡排序时只交换指针（不搬动字符串内容），按字典序输出。</p>", "inFmt": "<p>第一行 n（1 ≤ n ≤ 20）；接下来 n 行，每行一个单词（长度 ≤ 30）。</p>", "outFmt": "<p>n 行，排序后的单词。</p>", "samples": [{"in": "3\nbanana\napple\ncherry", "out": "apple\nbanana\ncherry"}], "tests": [{"in": "3\nbanana\napple\ncherry", "out": "apple\nbanana\ncherry"}, {"in": "1\nsolo", "out": "solo"}, {"in": "4\nd\nc\nb\na", "out": "a\nb\nc\nd"}, {"in": "3\npear\npeach\npea", "out": "pea\npeach\npear"}, {"in": "2\nb\na", "out": "a\nb"}], "hint": "<p>存储用二维数组 buf[20][32]，指针数组 w[i] = buf[i]；比较用 strcmp(w[j], w[j+1])，交换只换 w 里的地址。</p>", "starter": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    char buf[20][32];\n    char *w[20];\n    for (int i = 0; i < n; i++) { scanf(\"%s\", buf[i]); w[i] = buf[i]; }\n    /* TODO: 冒泡排序，只交换指针 */\n    return 0;\n}", "sol": {"explain": "<ul><li>指针数组每个元素是一个 char*，指向一行字符串。</li><li>排序交换指针只需三次赋值，搬字符串要 strcpy 整串——这是指针数组的优势。</li><li>strcmp 比较的是指向的内容，不是地址大小。</li></ul>", "alt": "<p><b>坑</b>：直接比较 <code>w[j] &gt; w[j+1]</code> 比的是地址，毫无意义。字符串比较必须 strcmp。</p>", "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    char buf[20][32];\n    char *w[20];\n    for (int i = 0; i < n; i++) { scanf(\"%s\", buf[i]); w[i] = buf[i]; }\n    for (int i = 0; i < n - 1; i++)\n        for (int j = 0; j < n - 1 - i; j++)\n            if (strcmp(w[j], w[j + 1]) > 0) {\n                char *t = w[j]; w[j] = w[j + 1]; w[j + 1] = t;\n            }\n    for (int i = 0; i < n; i++) printf(\"%s\\n\", w[i]);\n    return 0;\n}"}},
+{"id": "P1028", "title": "动态结构体数组", "diff": 2, "tags": ["指针", "结构体", "动态内存"], "tokens": ["malloc"], "desc": "<p>输入 n 名学生姓名和分数，用 <code>malloc</code> 动态分配结构体数组存储，输出平均分（保留两位小数）和最高分学生姓名。用完 <code>free</code>。</p>", "inFmt": "<p>第一行 n（1 ≤ n ≤ 1000）；接下来 n 行姓名 分数。</p>", "outFmt": "<p>一行：平均分 最高分姓名。</p>", "samples": [{"in": "3\nAlice 85\nBob 92\nCarol 78", "out": "85.00 Bob"}], "tests": [{"in": "3\nAlice 85\nBob 92\nCarol 78", "out": "85.00 Bob"}, {"in": "1\nSolo 60", "out": "60.00 Solo"}, {"in": "2\nA 90\nB 80", "out": "85.00 A"}, {"in": "4\na 10\nb 20\nc 30\nd 40", "out": "25.00 d"}, {"in": "2\nX 100\nY 99", "out": "99.50 X"}], "hint": "<p><code>struct Stu *s = malloc(n * sizeof(struct Stu));</code> 访问用 s[i].name 或 (s+i)-&gt;name。</p>", "starter": "#include <stdio.h>\n#include <stdlib.h>\n\nstruct Stu { char name[32]; int score; };\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    /* TODO: malloc 分配，读入，统计，free */\n    return 0;\n}", "sol": {"explain": "<ul><li>malloc 的大小是 n × sizeof(结构体)，别漏乘。</li><li>动态数组和普通数组用法一样：s[i]、指针遍历都可以。</li><li>free 释放整块，一次就够。</li></ul>", "alt": "<p><b>坑</b>：<code>malloc(n)</code> 只分配 n 字节。永远写 <code>malloc(n * sizeof(类型))</code>。</p>", "code": "#include <stdio.h>\n#include <stdlib.h>\n\nstruct Stu { char name[32]; int score; };\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    struct Stu *s = malloc(n * sizeof(struct Stu));\n    if (!s) return 1;\n    long long sum = 0;\n    struct Stu *best = s;\n    for (int i = 0; i < n; i++) {\n        scanf(\"%s %d\", s[i].name, &s[i].score);\n        sum += s[i].score;\n        if (s[i].score > best->score) best = s + i;\n    }\n    printf(\"%.2f %s\\n\", (double)sum / n, best->name);\n    free(s);\n    return 0;\n}"}},
+{"id": "P1029", "title": "qsort 降序排序", "diff": 1, "tags": ["指针", "函数指针", "排序"], "tokens": ["qsort"], "desc": "<p>输入 n 个整数，用标准库 <code>qsort</code> 降序排序后输出。比较函数要通过<b>指针</b>读取元素，并注意防溢出写法。</p>", "inFmt": "<p>第一行 n（1 ≤ n ≤ 1000）；第二行 n 个整数（绝对值 ≤ 10⁹）。</p>", "outFmt": "<p>一行，降序排列的 n 个整数，空格分隔。</p>", "samples": [{"in": "5\n3 7 2 9 4", "out": "9 7 4 3 2"}], "tests": [{"in": "5\n3 7 2 9 4", "out": "9 7 4 3 2"}, {"in": "1\n42", "out": "42"}, {"in": "4\n5 5 5 5", "out": "5 5 5 5"}, {"in": "5\n-1 0 -5 3 2", "out": "3 2 0 -1 -5"}, {"in": "3\n1000000000 -1000000000 0", "out": "1000000000 0 -1000000000"}], "hint": "<p>比较函数签名 <code>int cmp(const void *a, const void *b)</code>，先转成 <code>const int *</code> 再解引用。降序返回\"后减前\"的符号，别直接相减防溢出。</p>", "starter": "#include <stdio.h>\n#include <stdlib.h>\n\nint cmp(const void *a, const void *b) {\n    /* TODO: 降序比较 */\n}\n\nint main(void) {\n    int n, a[1000];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    /* TODO: qsort 并输出 */\n    return 0;\n}", "sol": {"explain": "<ul><li>qsort 通过函数指针回调你的比较函数——函数指针的实战应用。</li><li>void* 是\"万能指针\"，用之前要转回具体类型。</li><li>比较函数返回负/零/正表示 a 在前/相等/a 在后。</li></ul>", "alt": "<p><b>坑</b>：<code>return *(int*)b - *(int*)a;</code> 在极值相减时会溢出。用三目比较符号更安全。</p>", "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint cmp(const void *a, const void *b) {\n    int x = *(const int *)a;\n    int y = *(const int *)b;\n    return (x < y) - (x > y);\n}\n\nint main(void) {\n    int n, a[1000];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    qsort(a, n, sizeof(int), cmp);\n    for (int i = 0; i < n; i++) printf(\"%d%c\", a[i], i + 1 == n ? '\\n' : ' ');\n    return 0;\n}"}},
+{"id": "P1030", "title": "链表头插法", "diff": 2, "tags": ["指针", "结构体", "动态内存", "链表"], "tokens": ["malloc"], "desc": "<p>输入 n 个整数，用<b>头插法</b>逐个插入链表（每个结点 malloc），然后遍历输出链表——结果正好是输入的逆序。最后逐个 free。</p><p>这是综合题：结构体指针、动态内存、指针改指向全用上了。</p>", "inFmt": "<p>第一行 n（1 ≤ n ≤ 100）；第二行 n 个整数。</p>", "outFmt": "<p>一行，逆序的 n 个整数。</p>", "samples": [{"in": "5\n1 2 3 4 5", "out": "5 4 3 2 1"}], "tests": [{"in": "5\n1 2 3 4 5", "out": "5 4 3 2 1"}, {"in": "1\n42", "out": "42"}, {"in": "3\n10 20 30", "out": "30 20 10"}, {"in": "4\n-1 -2 -3 -4", "out": "-4 -3 -2 -1"}, {"in": "2\n0 0", "out": "0 0"}], "hint": "<p>结点 <code>struct Node { int v; struct Node *next; };</code> 头插两步：<code>nd-&gt;next = head; head = nd;</code> 顺序不能反。</p>", "starter": "#include <stdio.h>\n#include <stdlib.h>\n\nstruct Node { int v; struct Node *next; };\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    struct Node *head = NULL;\n    for (int i = 0; i < n; i++) {\n        int x; scanf(\"%d\", &x);\n        /* TODO: malloc 新结点，头插 */\n    }\n    /* TODO: 遍历输出并逐个 free */\n    return 0;\n}", "sol": {"explain": "<ul><li>头插法：新结点的 next 先指向旧头，再让 head 指向新结点。</li><li>遍历靠 p = p-&gt;next 顺着链走，NULL 是终点。</li><li>释放时先存 next 再 free 当前，否则链就断了找不到后面。</li></ul>", "alt": "<p><b>坑</b>：先 <code>head = nd</code> 再 <code>nd-&gt;next = head</code> 会让结点指向自己、丢掉整条链。顺序是命门。</p>", "code": "#include <stdio.h>\n#include <stdlib.h>\n\nstruct Node { int v; struct Node *next; };\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    struct Node *head = NULL;\n    for (int i = 0; i < n; i++) {\n        int x; scanf(\"%d\", &x);\n        struct Node *nd = malloc(sizeof(struct Node));\n        nd->v = x;\n        nd->next = head;\n        head = nd;\n    }\n    int first = 1;\n    for (struct Node *p = head; p; ) {\n        printf(\"%s%d\", first ? \"\" : \" \", p->v);\n        first = 0;\n        struct Node *t = p->next;\n        free(p);\n        p = t;\n    }\n    printf(\"\\n\");\n    return 0;\n}"}},
 ];
 
 /* 时间限制（毫秒/测试点），未标注的默认 1000ms */
@@ -1075,7 +1090,7 @@ const LEARN = [];
 
 /* —— 0 导览 —— */
 LEARN.push({ nav:'导览', html: `
-<p>指针是 C 语言的灵魂：它就是一个<b>存地址的变量</b>。数组、字符串、函数改外部变量、动态内存、链表，底层全是指针。本手册 11 章由浅入深，每章都有可动手的内存演示，配合右侧（下方）的题库练习效果最好。</p>
+<p>指针是 C 语言的灵魂：它就是一个<b>存地址的变量</b>。数组、字符串、函数改外部变量、动态内存、链表，底层全是指针。本手册 13 章由浅入深，每章都有可动手的内存演示，配合右侧（下方）的题库练习效果最好。</p>
 <div class="card">
   <h3 style="margin-top:0">学习路线</h3>
   <ol style="margin:4px 0;padding-left:20px">
@@ -1088,12 +1103,14 @@ LEARN.push({ nav:'导览', html: `
     <li>二级指针 —— 指向指针的指针</li>
     <li>动态内存 —— malloc / free 与悬空指针</li>
     <li>const 与指针 —— 三种锁法</li>
-    <li>随堂测验 —— 10 题验收</li>
+    <li>结构体与函数指针 —— -&gt; 与回调</li>
+    <li>内存实验室 —— 单步看指针遍历</li>
+    <li>随堂测验 —— 20 题池随机抽 10 题验收</li>
     <li>速查表 —— 忘了随时翻</li>
   </ol>
 </div>
 <div class="card">
-  <p style="margin:0 0 6px">已读：<b id="gd">0</b> / <span id="gt">12</span> 章 · 测验最好成绩：<b id="gb">未测</b></p>
+  <p style="margin:0 0 6px">已读：<b id="gd">0</b> / <span id="gt">14</span> 章 · 测验最好成绩：<b id="gb">未测</b></p>
   <a class="btn btn-sm" href="#/problems">去做题巩固 →</a>
 </div>
 <div class="tip">建议节奏：看一章 → 立刻去题库做对应题（每章末尾标了推荐题目）。做完题回来翻速查表复习。</div>`,
@@ -1614,14 +1631,102 @@ init(){
   r();
 }});
 
-/* —— 10 随堂测验 —— */
-LEARN.push({ nav:'随堂测验', rec:'10 题验收', html: `
+
+/* —— 10 结构体与函数指针 —— */
+LEARN.push({ nav:'结构体与函数指针', rec:'P1020 · P1023 · P1028 · P1029 · P1030', html: `
+<h2>结构体与函数指针</h2>
+<p>结构体指针用箭头访问成员：<code>p-&gt;score</code> 就是 <code>(*p).score</code>。函数指针则让"把行为当参数传"成为可能，qsort 的比较器就是它。</p>
+<div class="card">
+<h3 style="margin-top:0">结构体在内存里长什么样</h3>
+<table class="tbl">
+<tr><th>地址</th><th>内容</th><th>说明</th></tr>
+<tr><td class="mono">0x1000</td><td class="mono">name[0..31]</td><td>struct Stu 的起始，p 指向这里</td></tr>
+<tr><td class="mono">0x1020</td><td class="mono">score</td><td>p-&gt;score 读这里；偏移由编译器算</td></tr>
+<tr><td class="mono">0x1024</td><td class="mono">下一个 Stu</td><td>p+1 跳到这里（整个结构体大小）</td></tr>
+</table>
+<p class="muted">链表结点就是结构体里再放一个指向同类结构体的指针：<code>struct Node { int v; struct Node *next; };</code> 靠 next 串成链。</p>
+</div>
+<h3>函数指针读法</h3>
+<table class="tbl">
+<tr><th>写法</th><th>读法</th></tr>
+<tr><td><code>int (*f)(int)</code></td><td>f 是指针，指向「收 int、返回 int」的函数</td></tr>
+<tr><td><code>int *f(int)</code></td><td>f 是函数，返回 int*</td></tr>
+<tr><td><code>int (*ops[4])(int,int)</code></td><td>ops 是数组，装 4 个函数指针</td></tr>
+</table>
+<div class="tip">口诀：<b>括号绑住 * 和名字，就是函数指针；没有括号，就是返回指针的函数。</b>期末概念题高频。</div>
+<p>配套练习：P1020 结构体指针、P1023 函数指针计算器、P1029 qsort、P1030 链表头插法。</p>` });
+
+/* —— 11 内存可视化实验室 —— */
+LEARN.push({ nav:'内存实验室', rec:'P1017 · P1025 · 指针遍历', html: `
+<h2>内存可视化实验室</h2>
+<p>亲手单步走一遍指针遍历求和：看 p 怎么移动、<code>*p</code> 读到什么、sum 怎么累积。地址是示意的（每个 int 占 4 字节）。</p>
+<div class="card">
+<div class="mono" id="labCode" style="font-size:13.5px;line-height:1.9"></div>
+<div id="labMem" style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0"></div>
+<p id="labInfo" style="margin:6px 0"></p>
+<div class="btns">
+<button class="btn btn-ghost btn-sm" id="labPrev">← 上一步</button>
+<button class="btn btn-sm" id="labNext">下一步 →</button>
+<button class="btn btn-ghost btn-sm" id="labPlay">自动播放</button>
+<button class="btn btn-ghost btn-sm" id="labReset">重置</button>
+</div>
+</div>
+<div class="tip">看懂这个演示，P1002、P1007、P1017、P1025 都是同一套路：<b>p 从 a 走到 a+n，*p 是当前元素，p-a 是下标。</b></div>`,
+init(){
+  const A = [3, 7, 2, 9, 4];
+  const lines = ['int a[5] = {3, 7, 2, 9, 4};','int sum = 0;','for (int *p = a; p < a + 5; p++)','    sum += *p;','printf("%d\\n", sum);  // 25'];
+  let step = 0, timer = null;
+  const maxStep = A.length + 1;
+  function render(){
+    const idx = Math.min(step, A.length);
+    $('labCode').innerHTML = lines.map((l, i) => {
+      const on = (step === 0 && i < 2) || (step > 0 && step <= A.length && (i === 2 || i === 3)) || (step > A.length && i === 4);
+      return '<div style="padding:1px 8px;border-radius:6px;' + (on ? 'background:var(--weak);font-weight:600' : 'color:var(--text2)') + '">' + esc(l) + '</div>';
+    }).join('');
+    $('labMem').innerHTML = A.map((v, i) => {
+      const cur = step > 0 && step <= A.length && i === step - 1;
+      const done = i < idx - (step > A.length ? 0 : 1) || step > A.length;
+      return '<div style="text-align:center;min-width:64px;padding:8px 4px;border-radius:10px;border:2px solid '
+        + (cur ? 'var(--accent)' : 'var(--border)') + ';background:' + (cur ? 'var(--weak)' : 'var(--surface2)') + ';opacity:' + (done || cur || step === 0 ? 1 : .55) + '">'
+        + '<div class="mono" style="font-size:11px;color:var(--text2)">0x' + (0x1000 + i * 4).toString(16).toUpperCase() + '</div>'
+        + '<div style="font-size:20px;font-weight:700">' + v + '</div>'
+        + '<div class="mono" style="font-size:11px;color:var(--text2)">a[' + i + ']</div>'
+        + '<div style="height:18px;color:var(--accent);font-weight:700">' + (cur ? '↑ p' : '') + '</div></div>';
+    }).join('') + '<div style="text-align:center;min-width:64px;padding:8px 4px;border-radius:10px;border:2px dashed var(--border);opacity:.7">'
+      + '<div class="mono" style="font-size:11px;color:var(--text2)">0x1014</div><div style="font-size:20px">⌀</div>'
+      + '<div class="mono" style="font-size:11px;color:var(--text2)">a+5 哨兵</div><div style="height:18px;color:var(--accent);font-weight:700">'
+      + (step > A.length ? '↑ p' : '') + '</div></div>';
+    const sum = A.slice(0, idx).reduce((x, y) => x + y, 0);
+    $('labInfo').innerHTML = step === 0
+      ? '初始：p 还没出发，sum = 0。点「下一步」开始遍历。'
+      : step <= A.length
+        ? 'p 指向 a[' + (step - 1) + ']（地址 0x' + (0x1000 + (step - 1) * 4).toString(16).toUpperCase() + '），<code>*p = ' + A[step - 1] + '</code>，sum 累积为 <b>' + sum + '</b>。p - a = ' + (step - 1) + '。'
+        : 'p == a + 5，到达哨兵位置，循环结束。sum = <b>' + sum + '</b>。注意：a+5 可以比较，但不能解引用。';
+    $('labPrev').disabled = step === 0;
+    $('labNext').disabled = step > A.length;
+  }
+  function stop(){ if (timer) { clearInterval(timer); timer = null; $('labPlay').textContent = '自动播放'; } }
+  $('labNext').onclick = () => { stop(); if (step <= A.length) step++; render(); };
+  $('labPrev').onclick = () => { stop(); if (step > 0) step--; render(); };
+  $('labReset').onclick = () => { stop(); step = 0; render(); };
+  $('labPlay').onclick = () => {
+    if (timer) { stop(); return; }
+    if (step > A.length) step = 0;
+    $('labPlay').textContent = '暂停';
+    timer = setInterval(() => { step++; render(); if (step > A.length) stop(); }, 900);
+    render();
+  };
+  render();
+} });
+
+/* —— 12 随堂测验 —— */
+LEARN.push({ nav:'随堂测验', rec:'20 题池抽 10 题', html: `
 <h2>随堂测验</h2>
-<p class="muted">10 题，当场判对错并给讲解，成绩记录最好的一次。</p>
+<p class="muted">题池 20 题，每轮随机抽 10 题，当场判对错并给讲解，成绩记录最好的一次。</p>
 <div id="quiz"></div>` ,
 init(){ quizHome(); }});
 
-/* —— 11 速查表 —— */
+/* —— 13 速查表 —— */
 LEARN.push({ nav:'速查表', rec:'常回来看看', html: `
 <h2>速查表</h2>
 <h3>声明读法（从右往左读）</h3>
@@ -1686,17 +1791,29 @@ const QZ = [
     w:'const 在 * 左边锁内容：*p = 1 不行，p = &x 可以。反过来 int *const p 是锁指针。' },
   { q:'char **pp; 表达式 *pp 的类型是？',
     o:['char**','char','char*','int*'], a:2,
-    w:'每解一层引用就脱一层 *：pp 是 char**，*pp 是 char*，**pp 才是 char。' }
+    w:'每解一层引用就脱一层 *：pp 是 char**，*pp 是 char*，**pp 才是 char。' },
+{"q": "int a[3][4]; 表达式 a + 1 移动了多少字节（int 为 4 字节）？", "o": ["4", "12", "16", "48"], "a": 2, "w": "a 是行指针，a+1 跳一整行 4 个 int = 16 字节。"},
+{"q": "char *s = \"abc\"; 执行 s[0] = 'x'; 会怎样？", "o": ["s 变成 \"xbc\"", "未定义行为", "编译错误", "s 指向新字符串"], "a": 1, "w": "字符串字面量存放在只读区，修改它是未定义行为。想改就用 char s[] = \"abc\"。"},
+{"q": "int *p = NULL; printf(\"%d\", *p); 会怎样？", "o": ["输出 0", "输出 NULL", "未定义行为，多半段错误", "编译错误"], "a": 2, "w": "NULL 表示不指向任何地方，解引用它必然出事。用前先判空。"},
+{"q": "函数 int f(int a[]) 里 sizeof(a) 的结果是？", "o": ["数组总字节数", "8（指针大小）", "4", "取决于元素个数"], "a": 1, "w": "数组作参数退化为指针，sizeof 得到指针大小。长度必须另外传。"},
+{"q": "struct S {int x;}; struct S s, *p = &s; 访问成员的正确写法是？", "o": ["*p.x", "p.x", "p->x", "&p.x"], "a": 2, "w": "p->x 等价于 (*p).x。*p.x 因 . 优先级高是错的。"},
+{"q": "int (*f)(int); f 是什么？", "o": ["返回 int* 的函数", "函数指针", "int 指针数组", "指向数组的指针"], "a": 1, "w": "括号让 * 先和 f 结合：f 是指针，指向\"收 int 返回 int\"的函数。"},
+{"q": "malloc(10 * sizeof(int)) 返回的指针，p + 1 移动多少字节？", "o": ["1", "4", "10", "40"], "a": 1, "w": "指针运算按元素大小缩放：int* 加 1 移动 4 字节。"},
+{"q": "int a = 1, b = 2; int *p = &a; p = &b; *p = 9; 之后 a 和 b 是？", "o": ["a=9, b=2", "a=1, b=9", "a=9, b=9", "a=1, b=2"], "a": 1, "w": "p 改指向 b 后，*p 就是 b 本人，改的是 b。"},
+{"q": "free(p); free(p); 第二次 free 会怎样？", "o": ["没事", "未定义行为", "p 自动变 NULL", "编译错误"], "a": 1, "w": "重复 free 是未定义行为。free 后立刻 p = NULL，再 free(NULL) 是安全的。"},
+{"q": "char *w[3]; sizeof(w) 在 64 位系统上是？", "o": ["3", "8", "24", "取决于字符串长度"], "a": 2, "w": "w 是装 3 个 char* 的数组，每个指针 8 字节，共 24。"}
 ];
-let qi = 0, qok = 0, qwrong = [];
+let qi = 0, qok = 0, qwrong = [], qOrder = [];
+const QUIZ_N = 10;
 function quizHome(){
   qi = 0; qok = 0; qwrong = [];
+  qOrder = QZ.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, QUIZ_N);
   $('quiz').innerHTML = '<button class="btn" id="qstart">开始测验</button>';
   $('qstart').onclick = quizQ;
 }
 function quizQ(){
-  const q = QZ[qi];
-  let h = '<p class="muted">第 '+(qi+1)+' / '+QZ.length+' 题　已对 '+qok+'</p>'
+  const q = QZ[qOrder[qi]];
+  let h = '<p class="muted">第 '+(qi+1)+' / '+QUIZ_N+' 题（题池 '+QZ.length+' 题随机抽）　已对 '+qok+'</p>'
     + '<div class="card"><p style="margin:0 0 8px"><code>'+esc(q.q)+'</code></p>';
   q.o.forEach((o,k) => { h += '<button class="opt" data-k="'+k+'">'+String.fromCharCode(65+k)+'. '+esc(o)+'</button>'; });
   h += '<div id="qwhy"></div></div>';
@@ -1709,10 +1826,10 @@ function quizQ(){
       else if (i === k) x.classList.add('wrong');
       else x.classList.add('dim');
     });
-    if (right) qok++; else qwrong.push(qi);
+    if (right) qok++; else qwrong.push(qOrder[qi]);
     $('qwhy').innerHTML = '<div class="why"><b>'+(right ? '答对了' : '答错了')+'。</b> '+q.w+'</div>'
       + '<button class="btn" id="qnext">'+(qi+1 < QZ.length ? '下一题' : '看成绩')+'</button>';
-    $('qnext').onclick = () => { qi++; qi < QZ.length ? quizQ() : quizEnd(); };
+    $('qnext').onclick = () => { qi++; qi < QUIZ_N ? quizQ() : quizEnd(); };
   });
 }
 function quizEnd(){
@@ -1736,7 +1853,46 @@ const APP = $('app');
 let solved = {}; try { solved = JSON.parse(store.get('ptroj_solved')||'{}'); } catch(e){}
 let subs = []; try { subs = JSON.parse(store.get('ptroj_subs')||'[]'); } catch(e){}
 let readSet = new Set(); try { readSet = new Set(JSON.parse(store.get('ptroj_read')||'[0]')); } catch(e){}
+let srs = {}; try { srs = JSON.parse(store.get('ptroj_srs')||'{}'); } catch(e){}
+const SRS_DAYS = [1, 3, 7, 21];
+function saveSrs(){ try{ store.set('ptroj_srs', JSON.stringify(srs)); }catch(e){} }
+function srsRecord(pid, ok){
+  const now = Date.now(), day = 86400000;
+  if (!ok){
+    const e = srs[pid] || { stage:0, due:0, wrongs:0 };
+    e.stage = 0; e.due = now + SRS_DAYS[0] * day; e.wrongs = (e.wrongs || 0) + 1;
+    srs[pid] = e;
+  } else if (srs[pid]){
+    const e = srs[pid];
+    e.stage = (e.stage || 0) + 1;
+    if (e.stage >= SRS_DAYS.length) delete srs[pid]; /* 过完 21 天轮，毕业 */
+    else e.due = now + SRS_DAYS[e.stage] * day;
+  }
+  saveSrs();
+}
+function srsDueList(){
+  const now = Date.now();
+  return Object.keys(srs).filter(id => byId[id] && srs[id].due <= now)
+    .sort((a, b) => srs[a].due - srs[b].due);
+}
+/* 旧数据迁移：从未建错题本时，把尝试过但未解决的题收进来，今天到期 */
+if (!store.get('ptroj_srs') && subs.length){
+  const tried = new Set(subs.map(x => x.pid));
+  tried.forEach(id => { if (!solved[id]) srs[id] = { stage:0, due:Date.now(), wrongs:subs.filter(x => x.pid === id && x.v !== 'AC').length || 1 }; });
+  if (Object.keys(srs).length) saveSrs();
+}
 const byId = {}; PROBLEMS.forEach(p => byId[p.id] = p);
+/* 章节扩容后迁移已读标记：旧 10/11（测验/速查）-> 新 12/13，只执行一次 */
+if (!store.get('ptroj_v2')){
+  if (readSet.has(10) || readSet.has(11)){
+    const nr = new Set([...readSet].filter(i => i < 10));
+    if (readSet.has(10)) nr.add(12);
+    if (readSet.has(11)) nr.add(13);
+    readSet = nr;
+    try { store.set('ptroj_read', JSON.stringify([...readSet])); } catch(e){}
+  }
+  try { store.set('ptroj_v2', '1'); } catch(e){}
+}
 function updateNav(){ $('navProg').textContent = '已解决 ' + Object.keys(solved).length + '/' + PROBLEMS.length; }
 function saveSolved(){ try{ store.set('ptroj_solved', JSON.stringify(solved)); }catch(e){} updateNav(); }
 function saveSubs(){ try{ store.set('ptroj_subs', JSON.stringify(subs.slice(0,50))); }catch(e){} }
@@ -2119,6 +2275,7 @@ async function submitJudge(p){
   subs.unshift({ ts: Date.now(), pid: p.id,
     v: ce ? 'CE' : (pass === n ? 'AC' : (hasTLE ? 'TLE' : 'WA')), score, pass, total: n });
   saveSubs();
+  srsRecord(p.id, pass === n && !ce);
   $('btnSubmit').disabled = false; $('btnRun').disabled = false;
 }
 async function doRun(){
@@ -2161,7 +2318,7 @@ function viewHome(){
   <div class="hero">
     <div class="wm">*</div>
     <h1>指针，从怕到懂。</h1>
-    <p>` + PROBLEMS.length + ` 道指针专项题、12 章交互式图解、真实 GCC 在线评测——像洛谷一样逐测试点判定，学习进度自动保存在本机浏览器。</p>
+    <p>` + PROBLEMS.length + ` 道指针专项题、14 章交互式图解、真实 GCC 在线评测——像洛谷一样逐测试点判定，学习进度自动保存在本机浏览器。</p>
     <a class="btn" href="#/problems">进入题库</a>
     <a class="btn btn-ghost" href="#/learn">从零学习</a>
   </div>
@@ -2173,17 +2330,31 @@ function viewHome(){
   <div class="cards3">
     <a class="card" href="#/learn" style="display:block">
       <h3 style="margin:0 0 6px">学习手册</h3>
-      <p class="muted" style="margin:0">12 章由浅入深：内存图解、单步 swap、*p++ 实验、malloc 的一生，每个演示都能动手点。</p>
+      <p class="muted" style="margin:0">14 章由浅入深：内存图解、单步 swap、*p++ 实验、malloc 的一生、内存实验室，每个演示都能动手点。</p>
     </a>
     <a class="card" href="#/problems" style="display:block">
       <h3 style="margin:0 0 6px">专项题库</h3>
       <p class="muted" style="margin:0">从 swap 到行指针、动态数组，每题 4-5 个测试点，带提示与完整题解。</p>
     </a>
-    <a class="card" href="#/learn/10" style="display:block">
+    <a class="card" href="#/learn/12" style="display:block">
       <h3 style="margin:0 0 6px">测验 + 速查</h3>
-      <p class="muted" style="margin:0">10 题随堂验收当场判分；速查表覆盖声明读法、常见坑与口诀。</p>
+      <p class="muted" style="margin:0">20 题池随机抽 10 题当场判分；速查表覆盖声明读法、常见坑与口诀。</p>
     </a>
-  </div>` + recent;
+  </div>` + reviewCard() + recent;
+}
+function reviewCard(){
+  const due = srsDueList();
+  const total = Object.keys(srs).length;
+  if (!total) return '';
+  let h = '<div class="card"><h3 style="margin-top:0">错题复习（间隔 1/3/7/21 天）</h3>';
+  if (due.length){
+    h += '<p style="margin:0 0 8px">今日到期 <b>' + due.length + '</b> 道，错题本共 ' + total + ' 道。做对推进一轮，做错明天再来。</p>'
+      + due.slice(0, 8).map(id => '<a class="chip" style="margin:0 6px 6px 0" href="#/problem/' + id + '">' + id + ' ' + esc(byId[id].title) + '</a>').join('');
+  } else {
+    const next = Math.min(...Object.values(srs).map(e => e.due));
+    h += '<p style="margin:0">今日无到期错题。错题本共 ' + total + ' 道，下一批 ' + fmtTime(next) + ' 到期。</p>';
+  }
+  return h + '</div>';
 }
 
 let pFilter = -1;
@@ -2196,17 +2367,20 @@ function viewProblems(){
   renderDChips(); renderPRows();
 }
 function renderDChips(){
-  const opts = [[-1,'全部'],[0,'入门'],[1,'普及−'],[2,'普及']];
+  const opts = [[-1,'全部'],[0,'入门'],[1,'普及−'],[2,'普及'],[3,'错题本']];
   $('dchips').innerHTML = opts.map(o =>
     '<button class="chip' + (pFilter === o[0] ? ' on' : '') + '" data-d="' + o[0] + '">' + o[1] + '</button>').join('');
   [...$('dchips').children].forEach(b => b.onclick = () => { pFilter = +b.dataset.d; renderDChips(); renderPRows(); });
 }
 function renderPRows(){
   $('ptbody').innerHTML = PROBLEMS
-    .filter(p => pFilter < 0 || p.diff === pFilter)
+    .filter(p => pFilter < 0 || (pFilter === 3 ? !!srs[p.id] : p.diff === pFilter))
     .map(p => {
       const nTry = subs.filter(s => s.pid === p.id).length;
-      const st = solved[p.id]
+      const dueNow = srs[p.id] && srs[p.id].due <= Date.now();
+      const st = dueNow
+        ? '<span class="tp-s st-WA" style="min-width:auto">待复习</span>'
+        : solved[p.id]
         ? '<span class="tp-s st-AC" style="min-width:auto">已解决</span>'
         : (nTry ? '<span class="tp-s st-WA" style="min-width:auto">已尝试</span>' : '<span class="dim">—</span>');
       return '<tr class="rrow" data-id="' + p.id + '">'
@@ -2358,6 +2532,17 @@ function viewStatus(){
       + '</tbody></table></div>'
       + '<div class="btns"><button class="btn btn-danger btn-sm" id="clrSubs">清空全部记录</button></div>';
   }
+  const srsIds = Object.keys(srs).filter(id => byId[id]).sort((a, b) => srs[a].due - srs[b].due);
+  if (srsIds.length){
+    h += '<h2>错题本（间隔复习 1/3/7/21 天）</h2>'
+      + '<div class="card table-card" style="padding:4px 12px;overflow-x:auto"><table class="tbl"><thead><tr>'
+      + '<th>题目</th><th>错过次数</th><th>当前轮次</th><th>下次复习</th></tr></thead><tbody>'
+      + srsIds.map(id => '<tr><td><a href="#/problem/' + id + '">' + id + ' ' + esc(byId[id].title) + '</a></td>'
+        + '<td class="mono">' + (srs[id].wrongs || 1) + '</td>'
+        + '<td class="mono">' + SRS_DAYS[Math.min(srs[id].stage || 0, 3)] + ' 天轮</td>'
+        + '<td class="mono dim">' + (srs[id].due <= Date.now() ? '今天到期' : fmtTime(srs[id].due)) + '</td></tr>').join('')
+      + '</tbody></table></div>';
+  }
   APP.innerHTML = h;
   APP.insertAdjacentHTML('beforeend', stateSection());
   bindState();
@@ -2366,14 +2551,14 @@ function viewStatus(){
     let armed = false;
     clr.onclick = () => {
       if (!armed){ armed = true; clr.textContent = '再点一次确认清空'; return; }
-      subs = []; solved = {}; saveSubs(); saveSolved(); viewStatus();
+      subs = []; solved = {}; srs = {}; saveSubs(); saveSolved(); saveSrs(); viewStatus();
     };
   }
 }
 
 /* ================= 路由 ================= */
 /* ================= 进度迁移（导出 / 导入 / 内嵌初始化） ================= */
-const STATE_KEYS = ['ptroj_solved','ptroj_subs','ptroj_read','ptroj_quiz','ptroj_theme'];
+const STATE_KEYS = ['ptroj_solved','ptroj_subs','ptroj_read','ptroj_quiz','ptroj_theme','ptroj_srs','ptroj_v2'];
 function collectState(){
   const st = {};
   STATE_KEYS.forEach(k => { const v = store.get(k); if (v != null) st[k] = v; });
@@ -2401,6 +2586,7 @@ function loadEmbedded(){
     applyStateText(el.textContent);
     solved = JSON.parse(store.get('ptroj_solved') || '{}');
     subs = JSON.parse(store.get('ptroj_subs') || '[]');
+    srs = JSON.parse(store.get('ptroj_srs') || '{}');
     readSet = new Set(JSON.parse(store.get('ptroj_read') || '[0]'));
   } catch(e){}
 }
