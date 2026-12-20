@@ -4391,7 +4391,8 @@ async function doRun(){
     if (box.isConnected){
       if (res.ce){ box.textContent = '编译失败（' + res.ch + '）\n\n' + res.msg; }
       else {
-        let s = '程序输出：\n' + (res.out || '(无输出)');
+        let s = '程序输出：\n' + (res.out && res.out.trim() ? res.out : '(无输出)');
+        if (!sin.trim()) s += '\n\n提示：本次运行的输入为空，程序读不到数据自然没输出。在「自定义输入」里填数据（默认已预填样例输入）再运行。';
         if (res.tle) s = '超出时限\n\n' + s;
         if (res.re) s += '\n\n运行时错误：' + (res.msg || '') + '\n（退出码 ' + res.exit + '）';
         s += '\n\n—— 耗时 ' + (res.ms != null ? res.ms + 'ms' : '-') + ' · 通道 ' + res.ch;
@@ -4825,12 +4826,12 @@ function viewProblem(pid){
         <button class="btn btn-ghost btn-sm" id="btnFontUp" title="增大编辑器字号" aria-label="增大编辑器字号">A+</button>
         <button class="btn btn-ghost btn-sm" id="btnFull" title="编辑器全屏/退出全屏" aria-label="编辑器全屏或退出全屏">⛶ 全屏</button>
         <button class="btn btn-ghost btn-sm" id="btnReset">重置</button>
-        <button class="btn btn-ghost btn-sm" id="btnRun" title="运行自定义输入（Ctrl+Shift+Enter）">运行 ▸</button>
+        <button class="btn btn-ghost btn-sm" id="btnRun" title="运行（默认喂样例输入，可在下方自定义输入里改，Ctrl+Shift+Enter）">运行 ▸</button>
         <button class="btn btn-sm" id="btnSubmit" title="提交评测（Ctrl+Enter）">提交评测</button>
       </div>
       <div class="ed-body"><pre class="gutter" id="gut">1</pre><div class="ed-stack"><pre class="hl-layer" id="hlLayer" aria-hidden="true"><code id="hlCode"></code></pre><textarea id="codeTa" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="C 代码编辑器（Ctrl+Enter 提交评测，Ctrl+Shift+Enter 运行，Tab 缩进，按 ? 看全部快捷键）"></textarea></div></div>
-      <details class="stdin"><summary>自定义输入（stdin，仅「运行」使用）</summary>
-        <textarea id="stdinTa" spellcheck="false" aria-label="自定义输入 stdin" placeholder="运行时喂给程序的输入"></textarea></details>
+      <details class="stdin"><summary>自定义输入（stdin，已预填样例输入，仅「运行」使用）</summary>
+        <textarea id="stdinTa" spellcheck="false" aria-label="自定义输入 stdin" placeholder="运行时喂给程序的输入">` + esc(p.samples && p.samples[0] ? p.samples[0].in : '') + `</textarea></details>
       <div id="runBox" class="console hidden" role="status" aria-live="polite" aria-label="运行结果"></div>
       <div id="judgeBox" class="judge hidden" role="status" aria-live="polite" aria-label="评测结果"></div>
     </section>
