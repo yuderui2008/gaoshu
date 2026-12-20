@@ -4,254 +4,754 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>蓝桥杯复习 · C/C++ 大学 A 组</title>
+<meta name="description" content="蓝桥杯 C/C++ 大学 A 组复习站：章节学习、100 道在线判题、模板闪卡、算法动画。">
 <style>
-:root{--bg:#f7f8fa;--card:#fff;--text:#1c2333;--muted:#667085;--line:#e4e7ec;--accent:#2563eb;--accent2:#0ea5a4;--code:#0f172a;--ok:#16a34a;--bad:#dc2626}
-body.dark{--bg:#0b1220;--card:#111a2e;--text:#e5eaf5;--muted:#93a1b8;--line:#22304d;--accent:#60a5fa;--code:#0a0f1e}
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.75}
-header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-header h1{font-size:18px;margin:0}.cd{color:var(--muted);font-size:13px}
-nav.tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:6px 14px}
-button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
-main{display:flex;max-width:1280px;margin:0 auto;min-height:calc(100vh - 57px)}
-aside{width:300px;flex:none;border-right:1px solid var(--line);padding:14px;overflow-y:auto;max-height:calc(100vh - 57px);position:sticky;top:57px}
-aside input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);margin-bottom:10px}
-.ch{font-weight:700;margin:14px 0 4px;font-size:14px}
-.sec{display:block;width:100%;text-align:left;border:none;background:none;padding:5px 8px;border-radius:6px;font-size:14px;color:var(--text)}
-.sec:hover{background:var(--line)}.sec.on{background:var(--accent);color:#fff}.sec .done{color:var(--ok)}
-section#view{flex:1;padding:22px 28px;min-width:0;max-width:900px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin-bottom:16px}
-.progress{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
-pre{background:var(--code);color:#dbeafe;padding:14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.6}
-code{font-family:ui-monospace,Consolas,monospace}
-p code,li code,td code{background:var(--line);padding:1px 5px;border-radius:4px;font-size:.92em}
-.codewrap{position:relative}.copybtn{position:absolute;top:8px;right:8px;font-size:12px;padding:2px 10px;opacity:.85}
-blockquote{border-left:4px solid var(--accent2);margin:12px 0;padding:6px 14px;background:var(--card);border-radius:0 8px 8px 0}
-.tblwrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
-details{border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0;background:var(--card)}summary{cursor:pointer;font-weight:600}
-textarea{width:100%;min-height:260px;background:var(--code);color:#dbeafe;border-radius:10px;padding:14px;font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.6;border:1px solid var(--line)}
-.prob{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--card);cursor:pointer;text-align:left;width:100%}
-.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:0 8px;white-space:nowrap}
-.ac{color:var(--ok);font-weight:700}.wa{color:var(--bad);font-weight:700}
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --surface2:#f1f5f9; --text:#1e293b; --text2:#64748b;
+  --border:#e2e8f0; --accent:#2f6fed; --accent2:#1d4ed8; --weak:#e9effd;
+  --ok:#16a34a; --okbg:#e8f7ee; --warn:#d97706; --bad:#dc2626; --badbg:#fdecec;
+  --purple:#7c3aed; --amber:#b45309; --teal:#0d9488;
+  --radius:12px; --mono:ui-monospace,'SF Mono','JetBrains Mono',Consolas,'Liberation Mono',monospace;
+}
+[data-theme="dark"]{
+  --bg:#0b1020; --surface:#131a2e; --surface2:#0f1628; --text:#e2e8f0; --text2:#8ea0bf;
+  --border:#253049; --accent:#5b8cff; --accent2:#7ea2ff; --weak:#1a2440;
+  --ok:#34d399; --okbg:#0d2a1e; --warn:#fbbf24; --bad:#f87171; --badbg:#31121b;
+  --purple:#c4b5fd; --amber:#fcd34d; --teal:#2dd4bf;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:15px/1.75 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif}
+a{color:var(--accent);text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+nav#topnav{position:sticky;top:0;z-index:50;background:var(--surface);
+  border-bottom:1px solid var(--border);box-shadow:0 1px 2px rgba(15,23,42,.05)}
+#topnav .wrap{display:flex;align-items:center;gap:2px;height:56px;overflow-x:auto;scrollbar-width:none}
+#topnav .wrap::-webkit-scrollbar{display:none}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;color:var(--text);margin-right:12px;white-space:nowrap}
+.brand .logo{width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;font:700 12px var(--mono)}
+#topnav a.nlink{padding:6px 12px;border-radius:8px;color:var(--text2);font-size:14.5px;white-space:nowrap}
+#topnav a.nlink:hover{color:var(--text);background:var(--surface2)}
+#topnav a.nlink.on{color:var(--accent);background:var(--weak);font-weight:600}
+.spacer{flex:1;min-width:8px}
+.pill{font-size:12.5px;color:var(--accent);background:var(--weak);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.ghost-btn{background:transparent;border:1px solid var(--border);color:var(--text2);flex:0 0 auto;
+  border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:15px;margin-left:8px}
+.ghost-btn:hover{color:var(--text)}
+main{min-height:calc(100vh - 140px);padding:20px 0 40px}
+footer{border-top:1px solid var(--border);color:var(--text2);font-size:12.5px;padding:16px 0 26px}
+.hidden{display:none}
+.mono{font-family:var(--mono)}
+.dim{color:var(--text2)}
+.muted{color:var(--text2);font-size:13px}
+.flex-sp{flex:1}
+h1.pg-t{font-size:24px;margin:4px 0 14px}
+h2{font-size:16.5px;margin:20px 0 8px}
+h3{font-size:15px;margin:14px 0 6px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin:12px 0}
+.btn{border:none;border-radius:9px;cursor:pointer;font:600 14px/1 inherit;display:inline-block;
+  padding:10px 16px;color:#fff;background:var(--accent);min-height:40px}
+.btn:hover{background:var(--accent2)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface2)}
+.btn-sm{padding:7px 12px;min-height:34px;font-size:13px;border-radius:8px}
+.btn-danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.bdg{display:inline-block;padding:1px 9px;border-radius:6px;font-size:12px;font-weight:600;color:#fff;vertical-align:2px}
+.tag{display:inline-block;border:1px solid var(--border);color:var(--text2);border-radius:6px;padding:0 8px;font-size:12px;margin-left:6px}
+code{font:12.5px var(--mono);background:var(--surface2);border:1px solid var(--border);
+  border-radius:6px;padding:1px 5px;word-break:break-all}
+pre.code,pre:not(.io):not(.gutter):not(.hl-layer){font:12.5px/1.65 var(--mono);background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:10px 12px;overflow-x:auto;margin:10px 0}
+pre .k{color:var(--accent);font-weight:600}
+pre .c{color:var(--text2)}
+pre .s{color:var(--warn)}
+pre .n{color:var(--ok)}
+pre .f{font-weight:600}
+.codewrap{position:relative}
+.copybtn{position:absolute;top:16px;right:8px;font-size:12px;padding:3px 10px;border-radius:7px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;opacity:.9}
+.copybtn:hover{color:var(--text)}
+blockquote{border-left:3px solid var(--teal);background:var(--surface2);border-radius:0 10px 10px 0;
+  padding:8px 14px;margin:12px 0;color:var(--text)}
+.tblwrap{overflow-x:auto}
+table.tbl,table{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th,table th{text-align:left;color:var(--text2);font-weight:600;font-size:12.5px;
+  padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td,table td{padding:10px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tr.rrow{cursor:pointer}
+.tbl tr.rrow:hover{background:var(--surface2)}
+.table-card{padding:6px 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none;align-items:center}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-height:38px;padding:5px 14px;border-radius:19px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text2);font-size:13px;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chip.seen:not(.on){border-color:var(--ok);color:var(--text)}
+select,input[type=search]{min-height:38px;padding:5px 10px;border-radius:10px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);font:13px inherit}
+.hero{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:34px 30px 30px;position:relative;overflow:hidden;margin-top:6px}
+.hero .wm{position:absolute;right:14px;top:-26px;font:800 130px/1 var(--mono);color:var(--weak);
+  user-select:none;pointer-events:none}
+.hero h1{font-size:27px;margin:0 0 8px;position:relative}
+.hero p{color:var(--text2);margin:0 0 18px;position:relative;max-width:600px}
+.hero .btn{margin-right:10px;margin-bottom:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.stat b{display:block;font-size:24px;font-family:var(--mono)}
+.stat span{color:var(--text2);font-size:13px}
+.progress{height:8px;background:var(--surface2);border-radius:6px;overflow:hidden;margin-top:8px}
+.progress i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+a.card{display:block;color:var(--text)}
+a.card:hover{border-color:var(--accent)}
+@media(max-width:760px){.cards3{grid-template-columns:1fr}.stats{gap:8px}
+  .stat b{font-size:19px}.hero{padding:24px 20px}.hero h1{font-size:22px}.pill{display:none}}
+.crumb{color:var(--text2);font-size:13px;margin:2px 0 8px}
+.p-head h1{font-size:21px;margin:0 0 8px;display:inline;margin-right:8px}
+.p-head{margin-bottom:12px}
+.pid{font-family:var(--mono);color:var(--accent)}
+.p-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media(min-width:980px){.p-grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+  .p-grid .ed{position:sticky;top:72px}}
+.stmt{margin:0}
+.stmt h2{font-size:15.5px;color:var(--text2);border-bottom:1px solid var(--border);padding-bottom:6px}
+.stmt h2:first-child{margin-top:2px}
+.smp{margin:10px 0}
+.smp-h{font-size:12.5px;color:var(--text2);font-weight:600;margin:8px 0 4px}
+pre.io{background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  font:13px/1.6 var(--mono);padding:8px 12px;margin:0;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+details.fold{border:1px solid var(--border);border-radius:10px;margin:12px 0;background:var(--surface)}
+details.fold summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size:14px;color:var(--accent);list-style:none}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold[open] summary{border-bottom:1px solid var(--border)}
+details.fold.sol summary{color:var(--purple)}
+.fold-body{padding:10px 14px;font-size:14px}
+.ed{padding:0;overflow:hidden;margin:0}
+.ed-bar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.ed-body{display:flex;height:340px;background:var(--surface)}
+@media(max-width:760px){.ed-body{height:300px}}
+pre.gutter{margin:0;padding:10px 8px 10px 0;width:42px;text-align:right;color:var(--text2);
+  font:12.5px/1.6 var(--mono);background:var(--surface2);border-right:1px solid var(--border);
+  overflow:hidden;user-select:none;flex:0 0 auto;border-radius:0}
+.ed-stack{position:relative;flex:1;min-width:0}
+.hl-layer,#codeTa{font:12.5px/1.6 var(--mono);tab-size:4}
+.hl-layer{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;padding:10px 12px;overflow:auto;background:var(--surface);
+  white-space:pre;pointer-events:none;scrollbar-width:none;border:none;border-radius:0}
+.hl-layer::-webkit-scrollbar{display:none}
+.hl-layer code{font:inherit;white-space:pre;background:none;border:none;padding:0;border-radius:0}
+#codeTa{position:absolute;top:0;left:0;width:100%;height:100%;border:none;outline:none;resize:none;
+  padding:10px 12px;background:transparent;color:transparent;-webkit-text-fill-color:transparent;
+  caret-color:var(--text);white-space:pre;overflow:auto}
+details.stdin summary{padding:8px 12px;cursor:pointer;color:var(--text2);font-size:13px;list-style:none}
+details.stdin summary::-webkit-details-marker{display:none}
+details.stdin[open] summary{border-bottom:1px solid var(--border)}
+#stdinTa{width:100%;min-height:88px;border:none;outline:none;resize:vertical;display:block;
+  padding:10px 12px;background:var(--surface);color:var(--text);font:12.5px/1.6 var(--mono)}
+.console{background:var(--surface2);border-top:1px solid var(--border);padding:10px 14px;
+  font:12.5px/1.7 var(--mono);white-space:pre-wrap;word-break:break-all;max-height:300px;overflow:auto}
+.judge{border-top:1px solid var(--border);padding:12px 14px}
+.jd-head{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-bottom:8px;flex-wrap:wrap}
+.verdict{display:inline-block;padding:6px 16px;border-radius:10px;font-weight:700;color:#fff;
+  font-family:var(--mono);font-size:15px;letter-spacing:.3px}
+.v-AC{background:var(--ok)}.v-WA{background:var(--bad)}.v-RE{background:var(--purple)}
+.v-CE{background:var(--warn)}.v-TLE{background:var(--amber)}
+.tp-list{margin-top:8px;border-top:1px dashed var(--border)}
+.tp{display:flex;gap:12px;padding:8px 6px;border-bottom:1px dashed var(--border);
+  cursor:pointer;align-items:baseline;font-size:13.5px;flex-wrap:wrap}
+.tp:hover{background:var(--surface2)}
+.tp-n{font-family:var(--mono);color:var(--text2);min-width:26px}
+.tp-s{font-weight:700;font-family:var(--mono);min-width:110px}
+.tp-ms{font-family:var(--mono);color:var(--text2);min-width:60px}
+.tp-note{color:var(--text2);font-size:12.5px}
+.st-AC{color:var(--ok)}.st-WA{color:var(--bad)}.st-RE{color:var(--purple)}
+.st-CE{color:var(--warn)}.st-TLE{color:var(--amber)}.st-PD{color:var(--text2)}
+.tp-d{display:none;width:100%;padding:8px 12px;background:var(--surface2);border-radius:8px;margin-top:4px}
+.tp.open .tp-d{display:block}
+.tp-d .smp-h{margin-top:6px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--border);
+  border-top-color:var(--accent);border-radius:50%;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:640px){.hide-m{display:none}}
+.learn-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media(min-width:980px){.learn-grid{grid-template-columns:250px minmax(0,1fr)}
+  .lnav{position:sticky;top:72px;max-height:calc(100vh - 92px);overflow-y:auto;padding-right:4px}}
+.lnav input{width:100%;margin-bottom:10px}
+.lnav .ch{font-weight:700;font-size:13px;color:var(--text2);margin:14px 0 6px}
+.lnav .chip{display:block;width:100%;text-align:left;margin-bottom:6px;height:auto;min-height:36px;
+  white-space:normal;line-height:1.45;padding:7px 12px;border-radius:10px}
+.learn-body{margin:0;min-width:0}
+.learn-body img{max-width:100%}
+.pager{display:flex;gap:8px;margin:16px 0 4px}
+.pager .btn{flex:1;text-align:center}
 .flash{perspective:800px;max-width:640px;margin:20px auto}
-.flashin{transition:transform .5s;transform-style:preserve-3d;position:relative;min-height:280px}
+.flashin{transition:transform .5s;transform-style:preserve-3d;position:relative;min-height:300px;cursor:pointer}
 .flash.flip .flashin{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;overflow-y:auto;white-space:pre-wrap}
-.face.back{transform:rotateY(180deg)}
-select{padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:26px;overflow-y:auto;white-space:pre-wrap}
+.face.back{transform:rotateY(180deg);font-family:var(--mono);font-size:13.5px;line-height:1.7}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
-canvas{width:100%;max-width:760px;background:var(--card);border:1px solid var(--line);border-radius:12px}
-@media(max-width:820px){aside{display:none}aside.open{display:block;position:fixed;z-index:30;background:var(--bg);left:0;top:57px;bottom:0}section#view{padding:16px}}
+canvas{width:100%;max-width:760px;background:var(--surface);border:1px solid var(--border);border-radius:12px}
 </style>
 </head>
 <body>
-<header>
-<button id="menuBtn">☰</button>
-<h1>🏆 蓝桥杯复习</h1><span class="cd" id="countdown"></span>
-<nav class="tabs">
-<button data-tab="learn" class="on">学习</button><button data-tab="practice">练习判题</button>
-<button data-tab="cards">模板闪卡</button><button data-tab="anim">动画</button>
-<button id="themeBtn">🌙</button>
-</nav>
-</header>
-<main>
-<aside id="side">
-<input id="search" placeholder="搜索小节 / 关键词…">
-<div id="nav"></div>
-</aside>
-<section id="view"></section>
-</main>
+<nav id="topnav"><div class="wrap">
+  <a class="brand" href="#/"><span class="logo">LQ</span>蓝桥杯复习 <span style="font-weight:400;font-size:13px;color:var(--text2)">C/C++ 大学 A 组</span></a>
+  <a class="nlink" data-nav="home" href="#/">首页</a>
+  <a class="nlink" data-nav="problems" href="#/problems">题库</a>
+  <a class="nlink" data-nav="learn" href="#/learn">学习</a>
+  <a class="nlink" data-nav="cards" href="#/cards">闪卡</a>
+  <a class="nlink" data-nav="anim" href="#/anim">动画</a>
+  <a class="nlink" data-nav="status" href="#/status">记录</a>
+  <span class="spacer"></span>
+  <span class="pill" id="navProg"></span>
+  <button class="ghost-btn" id="themeBtn" title="切换深浅色">☾</button>
+</div></nav>
+<main><div class="wrap" id="app"></div></main>
+<footer><div class="wrap">蓝桥杯复习 · C/C++ 大学 A 组 — 章节学习、在线判题、模板闪卡与算法动画 ·
+评测走 Judge0 公共沙箱（需联网）· 学习进度与提交记录保存在本机浏览器</div></footer>
+<noscript>本站需要启用 JavaScript。</noscript>
 <script src="data.js"></script>
 <script>
-const $=s=>document.querySelector(s), view=$('#view');
-const store={get(k,d){try{return JSON.parse(localStorage.getItem('lq_'+k))??d}catch(e){return d}},set(k,v){localStorage.setItem('lq_'+k,JSON.stringify(v))}};
-let done=store.get('done',{}), judge=store.get('judge',{}), wrong=store.get('wrong',{});
+'use strict';
+const $=id=>document.getElementById(id), APP=$('app');
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const store={get(k,d){try{const v=localStorage.getItem('lq_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('lq_'+k,JSON.stringify(v))}catch(e){}}};
+let done=store.get('done',{}), judge=store.get('judge',{}), wrong=store.get('wrong',{}), subs=store.get('subs',[]);
 const secs=[];CHAPTERS.forEach((c,ci)=>c.sections.forEach((s,si)=>secs.push({ci,si,id:ci+'-'+si,...s,ch:c.title})));
-$('#countdown').textContent='省赛 2027-04-10 · 还剩 '+Math.ceil((new Date('2027-04-10T09:00:00+08:00')-Date.now())/864e5)+' 天';
-if(store.get('dark',false))document.body.classList.add('dark');
-$('#themeBtn').onclick=()=>{document.body.classList.toggle('dark');store.set('dark',document.body.classList.contains('dark'))};
-$('#menuBtn').onclick=()=>$('#side').classList.toggle('open');
+const byId={};PROBLEMS.forEach((p,i)=>{p._no=i+1;byId[p.id]=p});
+const totalTests=PROBLEMS.reduce((a,p)=>a+p.tests.length,0);
+const daysLeft=Math.max(0,Math.ceil((new Date('2027-04-10T09:00:00+08:00')-Date.now())/864e5));
 
-function renderNav(filter=''){
-  const nav=$('#nav');nav.innerHTML='';
-  const total=secs.length,dn=secs.filter(s=>done[s.id]).length;
-  nav.innerHTML=`<div class="cd">学习进度 ${dn}/${total}（${Math.round(dn/total*100)}%）</div><div class="progress"><i style="width:${dn/total*100}%"></i></div>`;
-  CHAPTERS.forEach((c,ci)=>{
-    const items=c.sections.map((s,si)=>({s,si})).filter(({s})=>!filter||s.title.includes(filter)||s.text.includes(filter));
-    if(!items.length)return;
-    const h=document.createElement('div');h.className='ch';h.textContent=c.title;nav.appendChild(h);
-    items.forEach(({s,si})=>{
-      const b=document.createElement('button');b.className='sec';b.dataset.id=ci+'-'+si;
-      b.innerHTML=(done[ci+'-'+si]?'<span class="done">✔</span> ':'')+s.title.replace(/</g,'&lt;');
-      b.onclick=()=>{showSec(ci,si);$('#side').classList.remove('open')};
-      nav.appendChild(b);
-    });
+/* 主题 */
+function setTheme(dark){document.documentElement.dataset.theme=dark?'dark':'light';
+  $('themeBtn').textContent=dark?'☀':'☾';store.set('dark',dark)}
+setTheme(store.get('dark',window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches));
+$('themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme!=='dark');
+
+function acCount(){return PROBLEMS.filter(p=>judge[p.id]&&judge[p.id].ac).length}
+function updateNav(){$('navProg').textContent='省赛还剩 '+daysLeft+' 天 · AC '+acCount()+'/'+PROBLEMS.length}
+function setNav(name){document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===name));updateNav()}
+function fmtTime(ts){const d=new Date(ts),p=n=>String(n).padStart(2,'0');
+  return (d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
+function diffBadge(d){const c={'简单':'var(--ok)','中等':'var(--warn)','较难':'var(--bad)','困难':'var(--purple)'}[d]||'var(--text2)';
+  return '<span class="bdg" style="background:'+c+'">'+esc(d)+'</span>'}
+
+/* 代码高亮（轻量） */
+function hl(code){
+  const KW=/\b(int|long|short|char|void|bool|double|float|unsigned|signed|const|static|struct|class|public|private|return|if|else|for|while|do|break|continue|switch|case|default|using|namespace|template|typename|auto|new|delete|nullptr|true|false|sizeof|typedef|inline|virtual|friend|this)\b/g;
+  return esc(code)
+    .replace(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)/g,'\x01$1\x02')
+    .replace(/(&quot;|")([^"\n]*)(")/g,'\x03$1$2$3\x04')
+    .replace(/('(?:\\.|[^'\\\n])')/g,'\x03$1\x04')
+    .replace(/(#[^\n]*)/g,'\x05$1\x06')
+    .replace(KW,'<span class="k">$1</span>')
+    .replace(/\b(\d+(?:\.\d+)?(?:e[+-]?\d+)?[uUlLfF]*)\b/g,'<span class="n">$1</span>')
+    .replace(/\x01([\s\S]*?)\x02/g,'<span class="c">$1</span>')
+    .replace(/\x03([\s\S]*?)\x04/g,'<span class="s">$1</span>')
+    .replace(/\x05([\s\S]*?)\x06/g,'<span class="c">$1</span>');
+}
+function bindCopy(root){
+  root.querySelectorAll('pre').forEach(pre=>{
+    if(pre.classList.contains('io')||pre.classList.contains('gutter')||pre.classList.contains('hl-layer'))return;
+    if(pre.parentElement.classList.contains('codewrap'))return;
+    const wrap=document.createElement('div');wrap.className='codewrap';
+    pre.parentNode.insertBefore(wrap,pre);wrap.appendChild(pre);
+    const b=document.createElement('button');b.className='copybtn';b.textContent='复制';
+    b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(pre.innerText);
+      b.textContent='已复制';setTimeout(()=>b.textContent='复制',1200)};
+    wrap.appendChild(b);
   });
 }
-$('#search').oninput=e=>renderNav(e.target.value.trim());
-
-function bindCopy(root){root.querySelectorAll('.copybtn').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='已复制';setTimeout(()=>b.textContent='复制',1200)})}
-function showSec(ci,si){
-  setTab('learn');
-  document.querySelectorAll('.sec').forEach(b=>b.classList.toggle('on',b.dataset.id===ci+'-'+si));
-  const s=secs.find(x=>x.id===ci+'-'+si), idx=secs.indexOf(s);
-  view.innerHTML=`<div class="cd">${s.ch}</div><h2>${s.title.replace(/</g,'&lt;')}</h2>
-  <label class="row"><input type="checkbox" id="doneChk" ${done[s.id]?'checked':''}> 标记本节已学完</label>
-  <div>${s.html}</div>
-  <div class="row">${idx>0?'<button id="prev">← 上一节</button>':''}${idx<secs.length-1?'<button id="next">下一节 →</button>':''}</div>`;
-  bindCopy(view);window.scrollTo(0,0);
-  $('#doneChk').onchange=e=>{done[s.id]=e.target.checked;store.set('done',done);renderNav($('#search').value.trim())};
-  const p=$('#prev'),n=$('#next');
-  if(p)p.onclick=()=>showSec(secs[idx-1].ci,secs[idx-1].si);
-  if(n)n.onclick=()=>showSec(secs[idx+1].ci,secs[idx+1].si);
+/* ================= 首页 ================= */
+function viewHome(){
+  const dn=secs.filter(s=>done[s.id]).length;
+  const nextSec=secs.find(s=>!done[s.id])||secs[0];
+  let recent='';
+  if(subs.length){
+    recent='<div class="card"><h3 style="margin-top:0">最近提交</h3>'
+      +subs.slice(0,5).map(s=>'<div style="display:flex;gap:10px;font-size:13.5px;padding:4px 0;flex-wrap:wrap">'
+        +'<span class="mono dim">'+fmtTime(s.ts)+'</span>'
+        +'<a href="#/problem/'+s.pid+'">'+esc(byId[s.pid]?byId[s.pid].title:s.pid)+'</a>'
+        +'<span class="tp-s st-'+s.v+'" style="min-width:auto">'+s.v+'</span>'
+        +'<span class="mono dim">'+s.pass+'/'+s.total+' 测试点</span></div>').join('')+'</div>';
+  }
+  APP.innerHTML=`
+  <div class="hero">
+    <div class="wm">LQ</div>
+    <h1>蓝桥杯，从刷题到拿分。</h1>
+    <p>${CHAPTERS.length} 章 ${secs.length} 节复习手册、${PROBLEMS.length} 道练习题（${totalTests} 个测试点）在线判题、${CARDS.length} 张模板闪卡和算法动画——省赛 2027-04-10，还剩 ${daysLeft} 天，进度自动保存在本机浏览器。</p>
+    <a class="btn" href="#/problems">进入题库</a>
+    <a class="btn btn-ghost" href="#/learn/${secs.indexOf(nextSec)}">${dn?'继续学习':'开始学习'}</a>
+    <button class="btn btn-ghost" id="randProb">🎲 随机一题</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>${acCount()}<span style="font-size:14px;color:var(--text2)">/${PROBLEMS.length}</span></b><span>已 AC 题目</span>
+      <div class="progress"><i style="width:${acCount()/PROBLEMS.length*100}%"></i></div></div>
+    <div class="stat"><b>${dn}<span style="font-size:14px;color:var(--text2)">/${secs.length}</span></b><span>已学小节</span>
+      <div class="progress"><i style="width:${dn/secs.length*100}%"></i></div></div>
+    <div class="stat"><b>${subs.length}</b><span>累计提交 · 错题本 ${Object.keys(wrong).length} 题</span></div>
+  </div>
+  <div class="cards3">
+    <a class="card" href="#/learn"><h3 style="margin:0 0 6px">学习手册</h3>
+      <p class="muted" style="margin:0">${CHAPTERS.length} 章由浅入深：路线规划、C++ 语法、核心算法、数论与数据结构、真题应试，逐节打卡。</p></a>
+    <a class="card" href="#/problems"><h3 style="margin:0 0 6px">练习题库</h3>
+      <p class="muted" style="margin:0">${PROBLEMS.length} 题逐测试点判定，带提示与参考解法，错题自动进错题本。</p></a>
+    <a class="card" href="#/cards"><h3 style="margin:0 0 6px">闪卡 + 动画</h3>
+      <p class="muted" style="margin:0">${CARDS.length} 张算法模板翻卡默写，排序与二分动画可播放、单步、换数据。</p></a>
+  </div>`+recent;
+  $('randProb').onclick=()=>{location.hash='#/problem/'+PROBLEMS[Math.floor(Math.random()*PROBLEMS.length)].id};
 }
 
-/* ---------- 练习判题 ---------- */
-let curProb=null;
-function showPractice(){
+/* ================= 题库 ================= */
+let pFilter={diff:'',topic:'',mode:'all',q:''};
+function viewProblems(){
   const topics=[...new Set(PROBLEMS.map(p=>p.topic))];
-  const acN=PROBLEMS.filter(p=>judge[p.id]&&judge[p.id].ac).length;
-  view.innerHTML=`<h2>练习判题（${PROBLEMS.length} 题 · ${PROBLEMS.reduce((a,p)=>a+p.tests.length,0)} 个测试点）</h2>
-  <p class="cd">已 AC ${acN} 题 · 错题本 ${Object.keys(wrong).length} 题。判题走 Judge0 公共沙箱，需要联网。</p>
-  <div class="row"><select id="fTopic"><option value="">全部专题</option>${topics.map(t=>`<option>${t}</option>`).join('')}</select>
-  <select id="fDiff"><option value="">全部难度</option><option>简单</option><option>中等</option><option>较难</option></select>
-  <label><input type="checkbox" id="fWrong"> 只看错题本</label>
-  <button id="rand">🎲 随机一题</button></div><div id="plist"></div>`;
-  const draw=()=>{
-    const t=$('#fTopic').value,d=$('#fDiff').value,w=$('#fWrong').checked;
-    $('#plist').innerHTML='';
-    PROBLEMS.filter(p=>(!t||p.topic===t)&&(!d||p.difficulty===d)&&(!w||wrong[p.id])).forEach(p=>{
-      const b=document.createElement('button');b.className='prob';
-      const st=judge[p.id]?(judge[p.id].ac?'<span class="ac">AC</span>':`<span class="wa">${judge[p.id].passed}/${judge[p.id].total}</span>`):'';
-      b.innerHTML=`<span>${p.title.replace(/</g,'&lt;')} ${st}</span><span><span class="tag">${p.topic}</span> <span class="tag">${p.difficulty}</span></span>`;
-      b.onclick=()=>showProblem(p);$('#plist').appendChild(b);
+  APP.innerHTML='<h1 class="pg-t">题库</h1>'
+    +'<div class="chips" id="dchips"></div>'
+    +'<div class="chips"><select id="fTopic"><option value="">全部专题</option>'
+    +topics.map(t=>'<option'+(pFilter.topic===t?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'
+    +'<input type="search" id="fQ" placeholder="搜索题目…" value="'+esc(pFilter.q)+'" style="flex:1;min-width:140px">'
+    +'<button class="chip" id="rand2">🎲 随机一题</button></div>'
+    +'<div class="card table-card" style="padding:4px 12px;overflow-x:auto"><table class="tbl">'
+    +'<thead><tr><th>状态</th><th>题号</th><th>题目</th><th>难度</th><th class="hide-m">专题</th><th>通过/测试点</th></tr></thead>'
+    +'<tbody id="ptbody"></tbody></table></div>'
+    +'<p class="muted" id="pCount"></p>'
+    +'<p class="muted">点任意一行进入题目。判题走 Judge0 公共沙箱逐测试点判定，需要联网；判定忽略首尾空白。</p>';
+  const modes=[['all','全部'],['wrong','错题本'],['todo','未做'],['ac','已 AC']];
+  const diffs=['','简单','中等','较难','困难'];
+  $('dchips').innerHTML=diffs.map(d=>'<button class="chip'+(pFilter.diff===d?' on':'')+'" data-d="'+d+'">'+(d||'全部难度')+'</button>').join('')
+    +'<span style="width:10px"></span>'
+    +modes.map(m=>'<button class="chip'+(pFilter.mode===m[0]?' on':'')+'" data-m="'+m[0]+'">'+m[1]+'</button>').join('');
+  $('dchips').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{pFilter.diff=b.dataset.d;viewProblems()});
+  $('dchips').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{pFilter.mode=b.dataset.m;viewProblems()});
+  $('fTopic').onchange=e=>{pFilter.topic=e.target.value;drawRows()};
+  $('fQ').oninput=e=>{pFilter.q=e.target.value.trim();drawRows()};
+  $('rand2').onclick=()=>{location.hash='#/problem/'+PROBLEMS[Math.floor(Math.random()*PROBLEMS.length)].id};
+  drawRows();
+}
+function drawRows(){
+  const list=PROBLEMS.filter(p=>{
+    if(pFilter.diff&&p.difficulty!==pFilter.diff)return false;
+    if(pFilter.topic&&p.topic!==pFilter.topic)return false;
+    if(pFilter.q&&!p.title.includes(pFilter.q)&&!p.topic.includes(pFilter.q))return false;
+    const j=judge[p.id];
+    if(pFilter.mode==='wrong'&&!wrong[p.id])return false;
+    if(pFilter.mode==='todo'&&j)return false;
+    if(pFilter.mode==='ac'&&!(j&&j.ac))return false;
+    return true;
+  });
+  $('ptbody').innerHTML=list.map(p=>{
+    const j=judge[p.id];
+    const st=j?(j.ac?'<span class="st-AC" title="已 AC">✓</span>':'<span class="st-WA" title="未全过">◐</span>'):'<span class="dim">○</span>';
+    return '<tr class="rrow" data-id="'+p.id+'"><td>'+st+'</td>'
+      +'<td class="mono dim">LQ'+String(p._no).padStart(3,'0')+'</td>'
+      +'<td>'+esc(p.title)+(wrong[p.id]?' <span class="tag">错题本</span>':'')+'</td>'
+      +'<td>'+diffBadge(p.difficulty)+'</td>'
+      +'<td class="hide-m dim">'+esc(p.topic)+'</td>'
+      +'<td class="mono dim">'+(j?j.passed+'/'+j.total:'—/'+p.tests.length)+'</td></tr>';
+  }).join('')||'<tr><td colspan="6" class="dim">没有符合条件的题目。</td></tr>';
+  $('ptbody').querySelectorAll('.rrow').forEach(r=>r.onclick=()=>{location.hash='#/problem/'+r.dataset.id});
+  $('pCount').textContent='共 '+list.length+' 题 · 已 AC '+acCount()+'/'+PROBLEMS.length+' · 错题本 '+Object.keys(wrong).length+' 题';
+}
+
+/* ================= 学习 ================= */
+let learnQ='';
+function viewLearn(idx){
+  idx=Math.max(0,Math.min(secs.length-1,idx||0));
+  const s=secs[idx], dn=secs.filter(x=>done[x.id]).length;
+  APP.innerHTML='<h1 class="pg-t">学习手册</h1><div class="learn-grid">'
+    +'<nav class="lnav"><input type="search" id="lSearch" placeholder="搜索小节 / 关键词…" value="'+esc(learnQ)+'">'
+    +'<div class="muted">学习进度 '+dn+'/'+secs.length+'（'+Math.round(dn/secs.length*100)+'%）</div>'
+    +'<div class="progress" style="margin-bottom:6px"><i style="width:'+(dn/secs.length*100)+'%"></i></div>'
+    +'<div id="lchips"></div></nav>'
+    +'<div><section class="card learn-body"><div class="crumb">'+esc(s.ch)+'</div>'
+    +'<h1 style="font-size:21px;margin:0 0 8px">'+esc(s.title)+'</h1>'
+    +'<label class="row" style="margin:0 0 10px"><input type="checkbox" id="doneChk"'+(done[s.id]?' checked':'')+'> 标记本节已学完</label>'
+    +'<div id="lbody">'+(s.html||'<p class="muted">（本节为导读，内容见下一节。）</p>')+'</div></section>'
+    +'<div class="pager">'
+    +(idx>0?'<a class="btn btn-ghost" href="#/learn/'+(idx-1)+'">← 上一节</a>':'<button class="btn btn-ghost" disabled>← 上一节</button>')
+    +(idx<secs.length-1?'<a class="btn" href="#/learn/'+(idx+1)+'">下一节 →</a>':'<a class="btn" href="#/problems">去题库实战 →</a>')
+    +'</div></div></div>';
+  const drawChips=()=>{
+    let h='';
+    CHAPTERS.forEach((c,ci)=>{
+      const items=c.sections.map((sec,si)=>({sec,gi:secs.findIndex(x=>x.ci===ci&&x.si===si)}))
+        .filter(({sec})=>!learnQ||sec.title.includes(learnQ)||(sec.text||'').includes(learnQ));
+      if(!items.length)return;
+      h+='<div class="ch">'+esc(c.title)+'</div>'+items.map(({sec,gi})=>{
+        const id=secs[gi].id;
+        return '<button class="chip'+(gi===idx?' on':'')+(done[id]?' seen':'')+'" data-i="'+gi+'">'
+          +'<span class="mono" style="opacity:.65;margin-right:5px;font-size:11px">'+String(gi+1).padStart(2,'0')+'</span>'
+          +(done[id]?'✓ ':'')+esc(sec.title)+'</button>';
+      }).join('');
     });
+    $('lchips').innerHTML=h||'<p class="muted">没有匹配的小节。</p>';
+    $('lchips').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{location.hash='#/learn/'+b.dataset.i});
+    const on=$('lchips').querySelector('.chip.on');
+    if(on&&window.innerWidth>=980&&on.scrollIntoView)on.scrollIntoView({block:'nearest'});
   };
-  ['fTopic','fDiff','fWrong'].forEach(id=>$('#'+id).onchange=draw);draw();
-  $('#rand').onclick=()=>showProblem(PROBLEMS[Math.floor(Math.random()*PROBLEMS.length)]);
+  drawChips();bindCopy($('lbody'));
+  $('lSearch').oninput=e=>{learnQ=e.target.value.trim();drawChips()};
+  $('doneChk').onchange=e=>{done[s.id]=e.target.checked;store.set('done',done);drawChips();updateNav()};
 }
-function showProblem(p){
-  curProb=p;
-  const draft=store.get('draft_'+p.id,'#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    \n    return 0;\n}\n');
-  view.innerHTML=`<button id="back">← 题目列表</button><h2>${p.title.replace(/</g,'&lt;')}</h2>
-  <p><span class="tag">${p.topic}</span> <span class="tag">${p.difficulty}</span></p>
-  <div class="card"><p>${p.statement}</p><p><b>输入</b>：${p.input}</p><p><b>输出</b>：${p.output}</p>
-  <p><b>样例输入</b></p><pre>${p.sample_input}</pre><p><b>样例输出</b></p><pre>${p.sample_output}</pre>
-  <details><summary>提示</summary><p>${p.hint}</p></details>
-  <details><summary>参考解法（先自己写！）</summary><div class="codewrap"><button class="copybtn">复制</button><pre><code>${p.solution.replace(/</g,'&lt;')}</code></pre></div></details></div>
-  <textarea id="code" spellcheck="false"></textarea>
-  <div class="row"><button id="runSample">运行样例</button><button id="submit" class="primary">提交判题（${p.tests.length} 个测试点）</button><span id="jstat" class="cd"></span></div>
-  <div id="jout"></div>`;
-  $('#code').value=draft;bindCopy(view);window.scrollTo(0,0);
-  $('#back').onclick=showPractice;
-  $('#code').oninput=e=>store.set('draft_'+p.id,e.target.value);
-  $('#runSample').onclick=async()=>{
-    $('#jstat').textContent='运行中…';
-    const r=await runJudge($('#code').value,p.sample_input);
-    $('#jstat').textContent='';
-    $('#jout').innerHTML='<div class="card"><b>输出</b><pre>'+esc(r.stdout||'')+'</pre>'+(r.compile_output?'<b>编译错误</b><pre>'+esc(r.compile_output)+'</pre>':'')+(r.stderr?'<b>stderr</b><pre>'+esc(r.stderr)+'</pre>':'')+'</div>';
-  };
-  $('#submit').onclick=async()=>{
-    $('#submit').disabled=true;let passed=0,rows='';
-    for(let i=0;i<p.tests.length;i++){
-      $('#jstat').textContent=`判题中 ${i+1}/${p.tests.length}…`;
-      const r=await runJudge($('#code').value,p.tests[i].input);
-      if(r.compile_output){rows=`<p class="wa">编译错误</p><pre>${esc(r.compile_output)}</pre>`;passed=-1;break}
-      const ok=(r.stdout||'').trim()===p.tests[i].expected.trim();
-      if(ok)passed++;
-      rows+=`<p>测试点 ${i+1}：${ok?'<span class="ac">AC</span>':'<span class="wa">WA</span>'}</p>`+
-        (ok?'':`<p class="cd">输入</p><pre>${esc(p.tests[i].input)}</pre><p class="cd">期望</p><pre>${esc(p.tests[i].expected)}</pre><p class="cd">实际</p><pre>${esc(r.stdout||'(无输出)')}</pre>`);
-    }
-    $('#jstat').textContent='';$('#submit').disabled=false;
-    if(passed>=0){
-      const ac=passed===p.tests.length;
-      const prev=judge[p.id];
-      if(!prev||passed>prev.passed)judge[p.id]={passed,total:p.tests.length,ac};
-      if(ac)delete wrong[p.id];else wrong[p.id]=1;
-      store.set('judge',judge);store.set('wrong',wrong);
-      rows=`<h3>${ac?'<span class="ac">🎉 全部 AC！</span>':`通过 ${passed}/${p.tests.length}，已进错题本`}</h3>`+rows;
-    }
-    $('#jout').innerHTML='<div class="card">'+rows+'</div>';
-  };
+
+/* ================= 记录 ================= */
+function viewStatus(){
+  let h='<h1 class="pg-t">提交记录</h1>';
+  if(!subs.length){
+    h+='<div class="card"><p style="margin:0">还没有提交记录。去<a href="#/problems">题库</a>写第一题吧。</p></div>';
+  }else{
+    h+='<div class="card table-card" style="padding:4px 12px;overflow-x:auto"><table class="tbl"><thead><tr>'
+      +'<th>时间</th><th>题目</th><th>结果</th><th>测试点</th></tr></thead><tbody>'
+      +subs.map(s=>'<tr><td class="mono dim">'+fmtTime(s.ts)+'</td>'
+        +'<td><a href="#/problem/'+s.pid+'">'+esc(byId[s.pid]?byId[s.pid].title:s.pid)+'</a></td>'
+        +'<td><span class="tp-s st-'+s.v+'" style="min-width:auto">'+s.v+'</span></td>'
+        +'<td class="mono dim">'+s.pass+'/'+s.total+'</td></tr>').join('')
+      +'</tbody></table></div>'
+      +'<div class="row"><button class="btn btn-danger btn-sm" id="clrSubs">清空提交记录与判题成绩</button></div>'
+      +'<p class="muted">清空只删提交记录、AC 成绩和错题本，学习打卡与代码草稿保留。</p>';
+  }
+  APP.innerHTML=h;
+  const clr=$('clrSubs');
+  if(clr){let armed=false;clr.onclick=()=>{
+    if(!armed){armed=true;clr.textContent='再点一次确认清空';return}
+    subs=[];judge={};wrong={};store.set('subs',subs);store.set('judge',judge);store.set('wrong',wrong);
+    updateNav();viewStatus();
+  }}
 }
-const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+/* ================= 题目 + 编辑器 + 判题 ================= */
+const STARTER='#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    \n    return 0;\n}\n';
+function viewProblem(pid){
+  const p=byId[pid], idx=PROBLEMS.indexOf(p);
+  const prevP=PROBLEMS[idx-1], nextP=PROBLEMS[idx+1];
+  const nTry=subs.filter(s=>s.pid===pid).length;
+  const pStat=judge[pid]&&judge[pid].ac
+    ?' <span class="bdg" style="background:var(--ok)">已 AC</span>'
+    :(nTry?' <span class="muted">已尝试 '+nTry+' 次</span>':'');
+  APP.innerHTML=`
+  <div class="crumb" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <a href="#/problems">题库</a> / <span class="pid">LQ${String(p._no).padStart(3,'0')}</span>
+    <span class="flex-sp"></span>
+    ${prevP?'<a class="btn btn-ghost btn-sm" href="#/problem/'+prevP.id+'">← 上一题</a>':'<span class="muted">已是第一题</span>'}
+    ${nextP?'<a class="btn btn-sm" href="#/problem/'+nextP.id+'">下一题 →</a>':''}
+  </div>
+  <div class="p-head">
+    <h1><span class="pid">LQ${String(p._no).padStart(3,'0')}</span> ${esc(p.title)}</h1>${diffBadge(p.difficulty)}<span class="tag">${esc(p.topic)}</span>${pStat}
+    <div class="muted" style="font-size:13px;margin-top:2px">${p.tests.length} 个测试点 · C++17 · Judge0 在线评测（需联网）</div>
+  </div>
+  <div class="p-grid">
+    <section class="card stmt">
+      <h2>题目描述</h2><p>${esc(p.statement)}</p>
+      <h2>输入格式</h2><p>${esc(p.input)}</p>
+      <h2>输出格式</h2><p>${esc(p.output)}</p>
+      <h2>样例</h2>
+      <div class="smp"><div class="smp-h">输入 #1</div><pre class="io">${esc(p.sample_input)}</pre>
+      <div class="smp-h">输出 #1</div><pre class="io">${esc(p.sample_output)}</pre></div>
+      <details class="fold"><summary>查看提示</summary><div class="fold-body">${esc(p.hint)}</div></details>
+      <details class="fold sol"><summary>查看参考解法（建议先自己写）</summary><div class="fold-body">
+        <pre class="code">${hl(p.solution)}</pre>
+        <button class="btn btn-ghost btn-sm" id="loadSol">把参考代码载入编辑器</button>
+      </div></details>
+    </section>
+    <section class="card ed">
+      <div class="ed-bar">
+        <span class="mono dim" style="font-size:12.5px">C++17 · Judge0</span>
+        <span class="mono dim" id="curPos" style="font-size:12px">行 1，列 1</span>
+        <span class="flex-sp"></span>
+        <button class="btn btn-ghost btn-sm" id="btnReset">重置</button>
+        <button class="btn btn-ghost btn-sm" id="btnRun">运行 ▸</button>
+        <button class="btn btn-sm" id="btnSubmit">提交评测</button>
+      </div>
+      <div class="ed-body"><pre class="gutter" id="gut">1</pre><div class="ed-stack"><pre class="hl-layer" id="hlLayer" aria-hidden="true"><code id="hlCode"></code></pre><textarea id="codeTa" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></div>
+      <details class="stdin"><summary>自定义输入（stdin，仅「运行」使用；留空则用样例输入）</summary>
+        <textarea id="stdinTa" spellcheck="false" placeholder="运行时喂给程序的输入"></textarea></details>
+      <div id="runBox" class="console hidden"></div>
+      <div id="judgeBox" class="judge hidden"></div>
+    </section>
+  </div>
+  <p class="muted">编辑器快捷键：Tab 缩进 · Ctrl+/ 注释 · Ctrl+Enter 提交评测 · 草稿自动保存。</p>`;
+  bindCopy(APP);
+  const ta=$('codeTa');
+  ta.value=store.get('draft_'+pid,STARTER);
+  const sync=()=>{
+    const lines=ta.value.split('\n').length;
+    $('gut').textContent=Array.from({length:lines},(_,i)=>i+1).join('\n');
+    $('hlCode').innerHTML=hl(ta.value)+'\n';
+    $('hlLayer').scrollTop=ta.scrollTop;$('hlLayer').scrollLeft=ta.scrollLeft;
+    $('gut').scrollTop=ta.scrollTop;
+    const upto=ta.value.slice(0,ta.selectionStart);
+    $('curPos').textContent='行 '+upto.split('\n').length+'，列 '+(upto.length-upto.lastIndexOf('\n'));
+  };
+  ta.addEventListener('input',()=>{sync();store.set('draft_'+pid,ta.value)});
+  ta.addEventListener('scroll',sync);
+  ta.addEventListener('keyup',sync);ta.addEventListener('click',sync);
+  ta.addEventListener('keydown',e=>edKeydown(e,ta,()=>submitJudge(p),sync));
+  sync();
+  $('btnReset').onclick=()=>{ta.value=STARTER;store.set('draft_'+pid,ta.value);sync();ta.focus()};
+  $('loadSol').onclick=()=>{ta.value=p.solution;store.set('draft_'+pid,ta.value);sync();ta.focus()};
+  $('btnRun').onclick=()=>doRun(p);
+  $('btnSubmit').onclick=()=>submitJudge(p);
+}
+function edInsert(ta,text){
+  ta.setRangeText(text,ta.selectionStart,ta.selectionEnd,'end');
+  ta.dispatchEvent(new Event('input',{bubbles:true}));
+}
+function edKeydown(e,ta,onSubmit,sync){
+  if(e.isComposing||e.keyCode===229)return;
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();onSubmit();return}
+  if((e.ctrlKey||e.metaKey)&&e.key==='/'){
+    e.preventDefault();
+    const v=ta.value,st=ta.selectionStart;
+    const ls=v.lastIndexOf('\n',st-1)+1;
+    let le=v.indexOf('\n',st);if(le<0)le=v.length;
+    const line=v.slice(ls,le);
+    ta.setSelectionRange(ls,le);
+    edInsert(ta,line.trimStart().startsWith('//')?line.replace(/^(\s*)\/\/ ?/,'$1'):'// '+line);
+    sync();return;
+  }
+  if(e.key==='Tab'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    e.preventDefault();
+    if(e.shiftKey){
+      const v=ta.value,st=ta.selectionStart,ls=v.lastIndexOf('\n',st-1)+1;
+      const m=v.slice(ls).match(/^( {1,4}|\t)/);
+      if(m){ta.setSelectionRange(ls,ls+m[0].length);edInsert(ta,'')}
+    }else edInsert(ta,'    ');
+    sync();return;
+  }
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const v=ta.value,st=ta.selectionStart,en=ta.selectionEnd,sel=v.slice(st,en);
+  const PAIR={'(':')','[':']','{':'}'};
+  if(PAIR[e.key]){
+    e.preventDefault();
+    if(sel){edInsert(ta,e.key+sel+PAIR[e.key]);ta.setSelectionRange(st+1,st+1+sel.length)}
+    else{edInsert(ta,e.key+PAIR[e.key]);ta.setSelectionRange(st+1,st+1)}
+    sync();return;
+  }
+  if(e.key==='"'||e.key==="'"){
+    if(sel){e.preventDefault();edInsert(ta,e.key+sel+e.key);ta.setSelectionRange(st+1,st+1+sel.length);sync();return}
+    if(v[en]===e.key){e.preventDefault();ta.setSelectionRange(st+1,st+1);sync();return}
+    if(!/\w/.test(v[en]||'')){e.preventDefault();edInsert(ta,e.key+e.key);ta.setSelectionRange(st+1,st+1);sync()}
+    return;
+  }
+  if(')]}'.includes(e.key)&&st===en&&v[en]===e.key){e.preventDefault();ta.setSelectionRange(st+1,st+1);sync();return}
+  if(e.key==='Backspace'&&st===en&&st>0&&(PAIR[v[st-1]]===v[st]||(v[st-1]==='"'&&v[st]==='"'))){
+    e.preventDefault();ta.setSelectionRange(st-1,st+1);edInsert(ta,'');sync();return;
+  }
+  if(e.key==='Enter'){
+    e.preventDefault();
+    const ls=v.lastIndexOf('\n',st-1)+1,line=v.slice(ls,st);
+    const indent=(line.match(/^[ \t]*/)||[''])[0];
+    if(/\{\s*$/.test(line)&&/^\s*\}/.test(v.slice(en))){
+      edInsert(ta,'\n'+indent+'    \n'+indent);
+      const c=st+1+indent.length+4;ta.setSelectionRange(c,c);
+    }else edInsert(ta,'\n'+indent+(/\{\s*$/.test(line)?'    ':''));
+    sync();
+  }
+}
 async function runJudge(code,stdin){
+  const r=await fetch('https://ce.judge0.com/submissions?base64_encoded=false&wait=true',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({source_code:code,language_id:54,stdin})});
+  if(!r.ok)throw new Error('Judge0 返回 '+r.status);
+  return r.json();
+}
+async function doRun(p){
+  const box=$('runBox');box.classList.remove('hidden');
+  box.textContent='运行中…';
+  $('btnRun').disabled=true;
+  const stdin=$('stdinTa').value||p.sample_input;
   try{
-    const r=await fetch('https://ce.judge0.com/submissions?base64_encoded=false&wait=true',{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({source_code:code,language_id:54,stdin})});
-    return await r.json();
-  }catch(e){return{stdout:'',stderr:'网络错误：Judge0 连不上，检查网络后重试。'+e.message}}
+    const r=await runJudge($('codeTa').value,stdin);
+    let out='';
+    if(r.compile_output)out+='【编译错误】\n'+r.compile_output+'\n';
+    out+='【输出】\n'+(r.stdout||'(无输出)');
+    if(r.stderr)out+='\n【stderr】\n'+r.stderr;
+    if(r.time)out+='\n【耗时】'+r.time+' s';
+    box.textContent=out;
+  }catch(e){box.textContent='运行失败：Judge0 连不上，检查网络后重试。'+e.message}
+  $('btnRun').disabled=false;
+}
+const NORM=s=>String(s||'').replace(/\r\n/g,'\n').split('\n').map(x=>x.replace(/\s+$/,'')).join('\n').trim();
+async function submitJudge(p){
+  const src=$('codeTa').value,box=$('judgeBox');
+  box.classList.remove('hidden');
+  if(!src.trim()){box.innerHTML='<div class="jd-head">代码是空的，先写点东西吧</div>';return}
+  const n=p.tests.length;
+  $('btnSubmit').disabled=true;$('btnRun').disabled=true;
+  let cancelled=false,pass=0,verdict=null;
+  box.innerHTML='<div class="jd-head"><span class="spin"></span><span id="jdStat">评测中 0/'+n+'</span>'
+    +'<span class="flex-sp"></span><button class="btn btn-ghost btn-sm" id="btnCancel">取消</button></div>'
+    +'<div class="tp-list" id="tpList"></div><div id="jdTail"></div>';
+  $('btnCancel').onclick=()=>{cancelled=true;$('jdStat').textContent='正在取消…'};
+  const appendTp=(i,st,ms,detail)=>{
+    const d=document.createElement('div');d.className='tp';
+    d.innerHTML='<span class="tp-n">#'+(i+1)+'</span><span class="tp-s st-'+st+'">'+st+'</span>'
+      +'<span class="tp-ms">'+(ms!=null?ms+' ms':'')+'</span>'
+      +(detail?'<span class="tp-note">点开看输入 / 期望 / 实际</span>':'');
+    if(detail){
+      const dd=document.createElement('div');dd.className='tp-d';
+      dd.innerHTML='<div class="smp-h">输入</div><pre class="io">'+esc(detail.in)+'</pre>'
+        +'<div class="smp-h">期望输出</div><pre class="io">'+esc(detail.exp)+'</pre>'
+        +'<div class="smp-h">实际输出</div><pre class="io">'+esc(detail.got||'(无输出)')+'</pre>';
+      d.appendChild(dd);d.onclick=()=>d.classList.toggle('open');
+    }
+    $('tpList').appendChild(d);
+  };
+  for(let i=0;i<n;i++){
+    if(cancelled)break;
+    $('jdStat').textContent='评测中 '+(i+1)+'/'+n;
+    let r;
+    try{r=await runJudge(src,p.tests[i].input)}
+    catch(e){
+      box.innerHTML='<div class="jd-head">评测失败</div><div class="console" style="border:none;background:none;padding:0">'
+        +esc(e.message)+'</div><p class="muted">提示：在线评测需要能访问 Judge0 的网络，可稍后重试；学习章节不受影响。</p>';
+      $('btnSubmit').disabled=false;$('btnRun').disabled=false;return;
+    }
+    if(r.compile_output){
+      verdict='CE';
+      appendTp(i,'CE',null,{in:p.tests[i].input,exp:'编译通过',got:r.compile_output});
+      break;
+    }
+    const ms=r.time!=null?Math.round(parseFloat(r.time)*1000):null;
+    let st;
+    if(r.status&&r.status.id===5)st='TLE';
+    else if(r.stderr||(r.status&&r.status.id>6))st='RE';
+    else if(NORM(r.stdout)===NORM(p.tests[i].expected)){st='AC';pass++}
+    else st='WA';
+    if(!verdict&&st!=='AC')verdict=st;
+    appendTp(i,st,ms,st==='AC'?null:{in:p.tests[i].input,exp:p.tests[i].expected,got:(r.stdout||'')+(r.stderr?'\n[stderr] '+r.stderr:'')});
+  }
+  $('btnSubmit').disabled=false;$('btnRun').disabled=false;
+  if(cancelled){$('jdTail').innerHTML='<p class="muted">评测已取消。代码和草稿都还在，重新提交即可。</p>';return}
+  const allAc=pass===n;
+  const v=allAc?'AC':(verdict||'WA');
+  const vName={'AC':'Accepted','WA':'Wrong Answer','CE':'Compile Error','RE':'Runtime Error','TLE':'Time Limit Exceeded'}[v];
+  $('jdStat').outerHTML='<span class="verdict v-'+v+'">'+vName+'</span>';
+  const spin=box.querySelector('.spin');if(spin)spin.remove();
+  const cancel=$('btnCancel');if(cancel)cancel.remove();
+  $('jdTail').innerHTML='<p style="margin:10px 0 0">'+(allAc?'🎉 全部测试点通过！':'通过 '+pass+'/'+n+' 个测试点，已记入错题本，改完再交。')+'</p>';
+  const prev=judge[p.id];
+  if(!prev||pass>prev.passed||allAc)judge[p.id]={passed:Math.max(pass,prev?prev.passed:0),total:n,ac:allAc||(prev&&prev.ac)};
+  if(allAc)delete wrong[p.id];else wrong[p.id]=1;
+  subs.unshift({ts:Date.now(),pid:p.id,v,pass,total:n});subs=subs.slice(0,200);
+  store.set('judge',judge);store.set('wrong',wrong);store.set('subs',subs);
+  updateNav();
 }
 
-/* ---------- 闪卡 ---------- */
+/* ================= 闪卡 ================= */
 let cardIdx=0;
-function showCards(){
+function viewCards(){
   const c=CARDS[cardIdx%CARDS.length];
-  view.innerHTML=`<h2>模板闪卡（${CARDS.length} 张）</h2><p class="cd">先在心里默写模板，再点卡片翻面核对。第 ${cardIdx%CARDS.length+1} 张</p>
-  <div class="flash" id="flash"><div class="flashin">
-  <div class="face"><h3>${esc(c.q)}</h3><p class="cd">点击翻面看答案</p></div>
-  <div class="face back">${esc(c.a)}</div></div></div>
-  <div class="row" style="justify-content:center"><button id="cPrev">← 上一张</button><button id="cRand">🎲 随机</button><button id="cNext">下一张 →</button></div>`;
-  $('#flash').onclick=()=>$('#flash').classList.toggle('flip');
-  $('#cPrev').onclick=()=>{cardIdx=(cardIdx-1+CARDS.length)%CARDS.length;showCards()};
-  $('#cNext').onclick=()=>{cardIdx=(cardIdx+1)%CARDS.length;showCards()};
-  $('#cRand').onclick=()=>{cardIdx=Math.floor(Math.random()*CARDS.length);showCards()};
+  APP.innerHTML='<h1 class="pg-t">模板闪卡</h1>'
+    +'<p class="muted">先在心里默写模板，再点卡片翻面核对。第 '+(cardIdx%CARDS.length+1)+' / '+CARDS.length+' 张</p>'
+    +'<div class="flash" id="flash"><div class="flashin">'
+    +'<div class="face"><h3 style="margin-top:0">'+esc(c.q)+'</h3><p class="muted">点击翻面看答案</p></div>'
+    +'<div class="face back">'+esc(c.a)+'</div></div></div>'
+    +'<div class="row" style="justify-content:center">'
+    +'<button class="btn btn-ghost" id="cPrev">← 上一张</button>'
+    +'<button class="btn btn-ghost" id="cRand">🎲 随机</button>'
+    +'<button class="btn" id="cNext">下一张 →</button></div>';
+  $('flash').onclick=()=>$('flash').classList.toggle('flip');
+  $('cPrev').onclick=()=>{cardIdx=(cardIdx-1+CARDS.length)%CARDS.length;viewCards()};
+  $('cNext').onclick=()=>{cardIdx=(cardIdx+1)%CARDS.length;viewCards()};
+  $('cRand').onclick=()=>{cardIdx=Math.floor(Math.random()*CARDS.length);viewCards()};
 }
 
-/* ---------- 动画 ---------- */
+/* ================= 动画 ================= */
 let animTimer=null;
-function showAnim(){
-  view.innerHTML=`<h2>算法动画</h2>
-  <div class="row"><button data-a="bubble" class="primary">冒泡排序</button><button data-a="quick">快速排序</button><button data-a="binary">二分查找</button>
-  <button id="aPlay">▶ 播放</button><button id="aStep">单步</button><button id="aReset">换数据</button></div>
-  <canvas id="cv" width="760" height="360"></canvas><p id="aInfo" class="cd"></p>`;
-  let mode='bubble',frames=[],fi=0,data=[];
+function viewAnim(){
+  APP.innerHTML='<h1 class="pg-t">算法动画</h1>'
+    +'<div class="chips"><button class="chip on" data-a="bubble">冒泡排序</button>'
+    +'<button class="chip" data-a="quick">快速排序</button>'
+    +'<button class="chip" data-a="binary">二分查找</button></div>'
+    +'<div class="card"><canvas id="cv" width="760" height="360"></canvas>'
+    +'<p id="aInfo" class="muted"></p>'
+    +'<div class="row"><button class="btn" id="aPlay">▶ 播放</button>'
+    +'<button class="btn btn-ghost" id="aStep">单步</button>'
+    +'<button class="btn btn-ghost" id="aReset">换数据</button></div></div>';
+  let mode='bubble',frames=[],fi=0;
   const gen=()=>{
-    data=Array.from({length:mode==='binary'?16:24},()=>5+Math.floor(Math.random()*90));
+    let data=Array.from({length:mode==='binary'?16:24},()=>5+Math.floor(Math.random()*90));
     if(mode==='binary')data.sort((a,b)=>a-b);
     frames=[];const a=[...data];
-    if(mode==='bubble'){for(let i=0;i<a.length;i++)for(let j=0;j<a.length-1-i;j++){frames.push({a:[...a],hi:[j,j+1],msg:`比较 ${a[j]} 与 ${a[j+1]}`});if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];frames.push({a:[...a],hi:[j,j+1],msg:'交换'})}}}
-    else if(mode==='quick'){const qs=(l,r)=>{if(l>=r)return;const p=a[r];let i=l;for(let j=l;j<r;j++){frames.push({a:[...a],hi:[j,r],msg:`基准 ${p}，看 ${a[j]}`});if(a[j]<p){[a[i],a[j]]=[a[j],a[i]];i++}}[a[i],a[r]]=[a[r],a[i]];frames.push({a:[...a],hi:[i],msg:`基准 ${p} 归位`});qs(l,i-1);qs(i+1,r)};qs(0,a.length-1)}
-    else{const target=a[Math.floor(Math.random()*a.length)];let l=0,r=a.length-1;
-      while(l<=r){const m=(l+r)>>1;frames.push({a:[...a],hi:[m],range:[l,r],msg:`找 ${target}：mid=${m}，a[mid]=${a[m]}`});
-        if(a[m]===target){frames.push({a:[...a],hi:[m],msg:`找到 ${target}，下标 ${m}`});break}
-        if(a[m]<target)l=m+1;else r=m-1}}
+    if(mode==='bubble'){
+      for(let i=0;i<a.length;i++)for(let j=0;j<a.length-1-i;j++){
+        frames.push({a:[...a],hi:[j,j+1],msg:'比较 '+a[j]+' 与 '+a[j+1]});
+        if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];frames.push({a:[...a],hi:[j,j+1],msg:'交换'})}
+      }
+    }else if(mode==='quick'){
+      const qs=(l,r)=>{if(l>=r)return;const p=a[r];let i=l;
+        for(let j=l;j<r;j++){frames.push({a:[...a],hi:[j,r],msg:'基准 '+p+'，看 '+a[j]});
+          if(a[j]<p){[a[i],a[j]]=[a[j],a[i]];i++}}
+        [a[i],a[r]]=[a[r],a[i]];frames.push({a:[...a],hi:[i],msg:'基准 '+p+' 归位'});
+        qs(l,i-1);qs(i+1,r)};
+      qs(0,a.length-1);
+    }else{
+      const target=a[Math.floor(Math.random()*a.length)];let l=0,r=a.length-1;
+      while(l<=r){const m=(l+r)>>1;
+        frames.push({a:[...a],hi:[m],range:[l,r],msg:'找 '+target+'：mid='+m+'，a[mid]='+a[m]});
+        if(a[m]===target){frames.push({a:[...a],hi:[m],msg:'找到 '+target+'，下标 '+m});break}
+        if(a[m]<target)l=m+1;else r=m-1;
+      }
+    }
     frames.push({a:[...a],hi:[],msg:'完成'});fi=0;draw();
   };
   const draw=()=>{
-    const cv=$('#cv');if(!cv)return;const ctx=cv.getContext('2d');const f=frames[fi];if(!f)return;
+    const cv=$('cv');if(!cv)return;
+    const ctx=cv.getContext('2d'),f=frames[fi];if(!f||!ctx)return;
+    const cs=getComputedStyle(document.documentElement);
     ctx.clearRect(0,0,760,360);const w=760/f.a.length;
     f.a.forEach((v,i)=>{
-      ctx.fillStyle=f.hi.includes(i)?'#dc2626':(f.range&&i>=f.range[0]&&i<=f.range[1]?'#2563eb':'#94a3b8');
+      ctx.fillStyle=f.hi.includes(i)?'#dc2626':(f.range&&i>=f.range[0]&&i<=f.range[1]?'#2f6fed':'#94a3b8');
       ctx.fillRect(i*w+2,340-v*3.2,w-4,v*3.2);
-      ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--text');ctx.font='11px sans-serif';ctx.textAlign='center';
+      ctx.fillStyle=cs.getPropertyValue('--text');ctx.font='11px sans-serif';ctx.textAlign='center';
       ctx.fillText(v,i*w+w/2,356);
     });
-    $('#aInfo').textContent=`第 ${fi+1}/${frames.length} 步 · ${f.msg}`;
+    $('aInfo').textContent='第 '+(fi+1)+'/'+frames.length+' 步 · '+f.msg;
   };
-  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{mode=b.dataset.a;document.querySelectorAll('[data-a]').forEach(x=>x.classList.toggle('primary',x===b));gen()});
-  $('#aStep').onclick=()=>{fi=Math.min(fi+1,frames.length-1);draw()};
-  $('#aReset').onclick=gen;
-  $('#aPlay').onclick=e=>{
-    if(animTimer){clearInterval(animTimer);animTimer=null;e.target.textContent='▶ 播放';return}
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+    mode=b.dataset.a;
+    document.querySelectorAll('[data-a]').forEach(x=>x.classList.toggle('on',x===b));
+    stopAnim();gen();
+  });
+  const stopAnim=()=>{if(animTimer){clearInterval(animTimer);animTimer=null;const b=$('aPlay');if(b)b.textContent='▶ 播放'}};
+  $('aStep').onclick=()=>{fi=Math.min(fi+1,frames.length-1);draw()};
+  $('aReset').onclick=()=>{stopAnim();gen()};
+  $('aPlay').onclick=e=>{
+    if(animTimer){stopAnim();return}
+    if(fi>=frames.length-1)fi=0;
     e.target.textContent='⏸ 暂停';
-    animTimer=setInterval(()=>{if(fi>=frames.length-1){clearInterval(animTimer);animTimer=null;$('#aPlay').textContent='▶ 播放';return}fi++;draw()},mode==='binary'?700:90);
+    animTimer=setInterval(()=>{
+      if(fi>=frames.length-1){stopAnim();return}
+      fi++;draw();
+    },mode==='binary'?700:90);
   };
   gen();
 }
 
-function setTab(t){
-  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
-  $('#side').style.display=t==='learn'?'':'none';
+/* ================= 路由 ================= */
+function route(){
   if(animTimer){clearInterval(animTimer);animTimer=null}
+  const h=(location.hash||'#/').replace(/^#/,'');
+  const parts=h.split('/').filter(Boolean);
+  window.scrollTo(0,0);
+  if(!parts.length){setNav('home');return viewHome()}
+  if(parts[0]==='problems'){setNav('problems');return viewProblems()}
+  if(parts[0]==='problem'&&byId[parts[1]]){setNav('problems');return viewProblem(parts[1])}
+  if(parts[0]==='learn'){setNav('learn');return viewLearn(+(parts[1]||0))}
+  if(parts[0]==='cards'){setNav('cards');return viewCards()}
+  if(parts[0]==='anim'){setNav('anim');return viewAnim()}
+  if(parts[0]==='status'){setNav('status');return viewStatus()}
+  setNav('home');return viewHome();
 }
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
-  const t=b.dataset.tab;setTab(t);
-  if(t==='learn')showSec(0,0);else if(t==='practice')showPractice();else if(t==='cards')showCards();else showAnim();
-});
-renderNav();showSec(0,0);
+window.addEventListener('hashchange',route);
+route();
 </script>
 </body>
 </html>
