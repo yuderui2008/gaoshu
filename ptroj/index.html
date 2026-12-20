@@ -417,17 +417,37 @@ pre.code::-webkit-scrollbar-thumb,pre.io::-webkit-scrollbar-thumb,.console::-web
   --c1b:#2dd4bf; --c2b:#60a5fa; --c3b:#f472b6; --c4b:#a78bfa;
   --c5b:#e879f9; --c6b:#fb923c; --c7b:#34d399; --c8b:#fbbf24;
 }
-/* —— 页面背景：地址格子网格 + 三处渐变光晕，向下淡出 —— */
+/* —— 整体页面背景（重点）：全页多色渐变光晕 + 地址格子网格/波点/斜纹 ——
+   两层 fixed 伪元素铺满视口、随滚动保持氛围；卡片/代码区均为不透明底，
+   正文直接落在背景上的只有标题与说明文字，光晕浓度已按对比度封顶。 */
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
   background:
-    radial-gradient(520px 320px at 6% -70px,color-mix(in srgb,var(--c1b) 15%,transparent),transparent 65%),
-    radial-gradient(560px 340px at 97% -50px,color-mix(in srgb,var(--c4b) 14%,transparent),transparent 65%),
-    radial-gradient(460px 300px at 55% -120px,color-mix(in srgb,var(--c3b) 8%,transparent),transparent 65%),
-    linear-gradient(color-mix(in srgb,var(--accent) 5%,transparent) 1px,transparent 1px),
-    linear-gradient(90deg,color-mix(in srgb,var(--accent) 5%,transparent) 1px,transparent 1px);
-  background-size:auto,auto,auto,28px 28px,28px 28px;
-  -webkit-mask-image:linear-gradient(180deg,#000 0,transparent 580px);
-  mask-image:linear-gradient(180deg,#000 0,transparent 580px)}
+    radial-gradient(640px 420px at 0% 0%,color-mix(in srgb,var(--c1b) 20%,transparent),transparent 66%),
+    radial-gradient(720px 460px at 100% 6%,color-mix(in srgb,var(--c4b) 20%,transparent),transparent 66%),
+    radial-gradient(560px 420px at 92% 92%,color-mix(in srgb,var(--c3b) 16%,transparent),transparent 66%),
+    radial-gradient(520px 400px at 2% 96%,color-mix(in srgb,var(--c8b) 15%,transparent),transparent 66%),
+    radial-gradient(620px 460px at 50% 46%,color-mix(in srgb,var(--c2b) 11%,transparent),transparent 68%),
+    linear-gradient(155deg,color-mix(in srgb,var(--c1b) 9%,var(--bg)),var(--bg) 34%,
+      color-mix(in srgb,var(--c4b) 8%,var(--bg)) 68%,color-mix(in srgb,var(--c3b) 7%,var(--bg)))}
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.85;
+  background:
+    radial-gradient(circle at 1.5px 1.5px,color-mix(in srgb,var(--accent) 16%,transparent) 1.5px,transparent 1.8px),
+    linear-gradient(color-mix(in srgb,var(--accent) 6%,transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb,var(--accent) 6%,transparent) 1px,transparent 1px),
+    repeating-linear-gradient(135deg,transparent 0 54px,color-mix(in srgb,var(--c3b) 5%,transparent) 54px 55px);
+  background-size:28px 28px,28px 28px,28px 28px,auto}
+[data-theme="dark"] body::after{opacity:.6}
+/* 浅色次级文字加深一档，保证压在光晕上对比度仍 >4.5（最差 4.64） */
+:root:not([data-theme="dark"]){--text2:#4b5c73}
+@media(max-width:640px){
+  body::before{background:
+    radial-gradient(420px 300px at 0% 0%,color-mix(in srgb,var(--c1b) 20%,transparent),transparent 66%),
+    radial-gradient(460px 320px at 100% 4%,color-mix(in srgb,var(--c4b) 20%,transparent),transparent 66%),
+    radial-gradient(420px 320px at 94% 94%,color-mix(in srgb,var(--c3b) 16%,transparent),transparent 66%),
+    radial-gradient(380px 300px at 0% 98%,color-mix(in srgb,var(--c8b) 15%,transparent),transparent 66%),
+    linear-gradient(155deg,color-mix(in srgb,var(--c1b) 9%,var(--bg)),var(--bg) 34%,
+      color-mix(in srgb,var(--c4b) 8%,var(--bg)) 68%,color-mix(in srgb,var(--c3b) 7%,var(--bg)))}
+  body::after{background-size:24px 24px,24px 24px,24px 24px,auto}}
 main,footer{position:relative;z-index:1}
 main{max-width:1120px;margin:0 auto;padding-left:20px;padding-right:20px}
 @media(max-width:640px){main{padding-left:13px;padding-right:13px}}
