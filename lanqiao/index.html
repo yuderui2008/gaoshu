@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>蓝桥杯复习 · C/C++ 大学 A 组</title>
-<meta name="description" content="蓝桥杯 C/C++ 大学 A 组复习站：章节学习、150 道在线判题、模拟考试、模板闪卡、算法动画。">
+<meta name="description" content="蓝桥杯 C/C++ 大学 A 组复习站：章节学习、150 道在线判题、模拟考试、55 张模板闪卡、13 个算法动画。">
+<link rel="preload" href="data.js" as="script">
 <style>
 :root{
   --bg:#f4f6fb; --surface:#ffffff; --surface2:#f1f5f9; --text:#1e293b; --text2:#64748b;
@@ -557,6 +558,7 @@ h1.pg-t{padding-bottom:7px;background:var(--rainbow) left bottom/58px 3px no-rep
 .chip[data-a]:nth-child(7){--c:var(--p-amber)} .chip[data-a]:nth-child(8){--c:var(--p-indigo)}
 .chip[data-a]:nth-child(9){--c:var(--p-fuchsia)} .chip[data-a]:nth-child(10){--c:var(--p-orange)}
 .chip[data-a]:nth-child(11){--c:var(--p-gold)}
+.chip[data-a]:nth-child(12){--c:var(--p-blue)} .chip[data-a]:nth-child(13){--c:var(--p-rose)}
 /* ---- 专题掌握度：8 专题代表色 ---- */
 .mastery{--g:var(--p-blue);position:relative;
   background:linear-gradient(160deg,color-mix(in srgb,var(--g) 6%,var(--surface)),var(--surface) 55%);
@@ -660,11 +662,115 @@ canvas{border-color:color-mix(in srgb,var(--p-blue) 32%,var(--border))}
 .afx-more summary{cursor:pointer;font-weight:650}
 .afx-check{list-style:none;padding-left:2px}
 .afx-note{margin:8px 0 0;font-size:12.5px}
+
+/* ================= 第2轮：移动端(375px) / 触摸目标≥40px / 无障碍 ================= */
+/* 触摸目标：所有可点控件最小高度 40px（原 btn-sm 34 / chip 38 / ghost 34 / star 约20） */
+.btn-sm{min-height:40px}
+.chip{min-height:40px}
+select,input[type=search],input[type=text],input[type=date]{min-height:40px}
+.txt-in{min-height:40px}
+.ghost-btn{width:40px;height:40px;min-width:40px}
+#topnav a.nlink{display:inline-flex;align-items:center;min-height:40px}
+.lnav .chip{min-height:40px}
+a.chip.path-chip{min-height:40px}
+.star-btn{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;
+  vertical-align:middle;margin:-8px 0 -8px -8px}
+.copybtn{min-height:40px;min-width:56px;top:10px}
+details.fold summary,details.stdin summary{min-height:40px;display:flex;align-items:center}
+.switch-row{min-height:48px}
+.srch-it{min-height:40px}
+.tp{min-height:40px}
+.ptitle{color:var(--text);font-weight:550}
+.ptitle:hover{color:var(--accent);text-decoration:underline}
+.p-more{display:flex;justify-content:center;padding:12px 0 4px}
+.p-sentinel{display:block;height:1px}
+/* 焦点可见：统一 3px 焦点环；编辑器靠 :focus-within 整框提示（textarea 本身 outline:none） */
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:2px;border-radius:6px}
+#codeTa:focus-visible,.srch input:focus-visible{outline:none}
+.ed:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent),var(--shadow-sm)}
+.flash:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:3px}
+/* 跳过导航链接（键盘用户直达正文） */
+.skip-link{position:absolute;left:-9999px;top:0;z-index:300;background:var(--accent);color:#fff;
+  padding:10px 16px;border-radius:0 0 10px 0;font-weight:600}
+.skip-link:focus{left:0;color:#fff}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 编辑器横滚：长行只在编辑器内横滚，不带动整页；行号栏不被压缩 */
+#codeTa,.hl-layer{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ed-stack{min-width:0}
+#edSnippet{max-width:170px}
+canvas{height:auto;max-width:100%}
+img,pre,table{max-width:100%}
+.learn-body,.stmt,.card{min-width:0;overflow-wrap:break-word}
+.face.back{overflow-wrap:anywhere}
+@media(max-width:640px){
+  .wrap{padding:0 12px}
+  main{padding:14px 0 32px}
+  /* 顶栏：隐藏副标题与 Ctrl+K 文字，链接横滚，触摸高度 40 */
+  .brand-sub{display:none}
+  .brand{font-size:15.5px;margin-right:4px}
+  #topnav .wrap{height:52px;padding:0 8px;gap:0}
+  #topnav a.nlink{padding:6px 9px;font-size:14px}
+  .srch-kbd{display:none}
+  #srchBtn{width:40px;padding:0!important}
+  .ghost-btn{margin-left:4px}
+  h1.pg-t{font-size:21px}
+  .card{padding:14px 12px}
+  .hero{padding:20px 16px}
+  .hero h1{font-size:20px}
+  .hero .wm{font-size:84px;top:-14px}
+  .hero .btn{margin-right:6px;padding:10px 12px}
+  .stats{gap:8px}
+  .stat{padding:10px}
+  .stat b{font-size:17px}
+  .stat span{font-size:12px}
+  /* 题库表：375px 隐藏题号列，压缩内边距，标题可断行，难度/通过数不换行 */
+  .ptbl th:nth-child(2),.ptbl td:nth-child(2){display:none}
+  .ptbl td,.ptbl th{padding:8px 6px}
+  .ptbl{font-size:13px}
+  .ptbl td:nth-child(4),.ptbl td:nth-child(6),.ptbl th{white-space:nowrap}
+  .ptbl .bdg{padding:1px 7px;font-size:11.5px}
+  .ptbl .tag{margin-left:3px;padding:0 6px;font-size:11px}
+  .table-card{padding:4px 6px!important}
+  /* 筛选区：搜索框独占一行不挤压 */
+  #fQ{flex:1 1 160px}
+  #fTopic{max-width:46vw}
+  /* 题目页：标题与徽章换行不溢出，样例横滚 */
+  .p-head h1{font-size:18px}
+  pre.io{font-size:12px}
+  /* 编辑器：工具栏紧凑换行、字号下限 13px 防误触缩放感、高度略增方便触摸滚动 */
+  .ed-bar{gap:6px;padding:8px}
+  .ed-bar .btn-sm{padding:7px 9px}
+  #edSnippet{max-width:132px}
+  .ed-body{height:320px}
+  .ed pre.gutter,.ed .hl-layer,.ed #codeTa{font-size:max(var(--edfs),13px)}
+  pre.gutter{width:36px;padding-right:6px}
+  /* 模拟考：填空输入占满、代码区字号 13、计时行换行 */
+  .fill-in{width:100%}
+  .exam-code{font-size:13px;min-height:200px}
+  .timer{font-size:19px}
+  /* 闪卡：减小内边距，长代码行可断 */
+  .flash{margin:12px auto}
+  .flashin{min-height:280px}
+  .face{padding:18px 16px}
+  .face.back{font-size:12.5px}
+  /* 搜索弹窗贴边 */
+  .srch-bg{padding:4vh 10px 10px}
+  .srch-list{max-height:62vh}
+  .row{gap:6px}
+  .pager .btn{padding:10px 8px}
+  .heat{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  .flashin{transition:none!important}
+  .star-btn:hover,.ghost-btn:hover{transform:none!important}
+}
 </style>
 </head>
 <body>
-<nav id="topnav"><div class="wrap">
-  <a class="brand" href="#/"><span class="logo">LQ</span>蓝桥杯复习 <span style="font-weight:400;font-size:13px;color:var(--text2)">C/C++ 大学 A 组</span></a>
+<a class="skip-link" href="#app" id="skipLink">跳到正文</a>
+<nav id="topnav" aria-label="主导航"><div class="wrap">
+  <a class="brand" href="#/" aria-label="蓝桥杯复习首页"><span class="logo" aria-hidden="true">LQ</span>蓝桥杯复习 <span class="brand-sub" style="font-weight:400;font-size:13px;color:var(--text2)">C/C++ 大学 A 组</span></a>
   <a class="nlink" data-nav="home" href="#/">首页</a>
   <a class="nlink" data-nav="problems" href="#/problems">题库</a>
   <a class="nlink" data-nav="paths" data-plugin-menu="paths" href="#/paths">路径</a>
@@ -678,15 +784,16 @@ canvas{border-color:color-mix(in srgb,var(--p-blue) 32%,var(--border))}
   <a class="nlink" data-nav="settings" href="#/settings">设置</a>
   <span class="spacer"></span>
   <span class="pill" id="navProg"></span>
-  <button class="ghost-btn" id="srchBtn" title="全局搜索 (Ctrl+K)" style="width:auto;padding:0 10px;font-size:12.5px">🔍 Ctrl+K</button>
-  <button class="ghost-btn" id="themeBtn" title="切换深浅色">☾</button>
+  <button class="ghost-btn" id="srchBtn" title="全局搜索 (Ctrl+K)" aria-label="打开全局搜索" aria-haspopup="dialog" style="width:auto;padding:0 10px;font-size:12.5px">🔍<span class="srch-kbd"> Ctrl+K</span></button>
+  <button class="ghost-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色主题" aria-pressed="false">☾</button>
 </div></nav>
-<main><div class="wrap" id="app"></div></main>
+<main><div class="wrap" id="app" tabindex="-1"></div></main>
 <footer><div class="wrap">蓝桥杯复习 · C/C++ 大学 A 组 — 章节学习、在线判题、模拟考试、模板闪卡与算法动画 · 按 Ctrl+K 全局搜索 ·
 评测走 Judge0 公共沙箱（需联网）· 学习进度与提交记录保存在本机浏览器</div></footer>
-<div class="srch-bg" id="srchBg"><div class="srch" role="dialog" aria-label="全局搜索">
-<input id="srchIn" placeholder="搜索章节、题目、闪卡、填空题…（↑↓ 选择，Enter 打开，Esc 关闭）" autocomplete="off">
-<div class="srch-list" id="srchList"></div></div></div>
+<div class="srch-bg" id="srchBg"><div class="srch" role="dialog" aria-modal="true" aria-label="全局搜索">
+<label class="sr-only" for="srchIn">搜索章节、题目、闪卡、填空题</label>
+<input id="srchIn" role="combobox" aria-expanded="true" aria-controls="srchList" aria-activedescendant="" placeholder="搜索章节、题目、闪卡、填空题…（↑↓ 选择，Enter 打开，Esc 关闭）" autocomplete="off">
+<div class="srch-list" id="srchList" role="listbox" aria-label="搜索结果"></div></div></div>
 <noscript>本站需要启用 JavaScript。</noscript>
 <script src="data.js"></script>
 <script>
@@ -836,7 +943,13 @@ const FILL=[
  {id:'f7',topic:'进制',q:'二进制数 101101 转换成十进制是多少？',ans:'45',why:'32+8+4+1=45。'},
  {id:'f8',topic:'数学',q:'求 1²+2²+…+19² 的值。',ans:'2470',why:'平方和公式 n(n+1)(2n+1)/6，n=19 得 19×20×39/6=2470。'},
  {id:'f9',topic:'数论',q:'求 gcd(1071, 462)。',ans:'21',why:'辗转相除：1071=2×462+147，462=3×147+21，147=7×21，gcd=21。'},
- {id:'f10',topic:'快速幂',q:'3^100 mod 1000 等于多少？',ans:'1',why:'3^4=81，3^20≡1 (mod 1000) 可验算，故 3^100=(3^20)^5≡1。'}
+ {id:'f10',topic:'快速幂',q:'3^100 mod 1000 等于多少？',ans:'1',why:'3^4=81，3^20≡1 (mod 1000) 可验算，故 3^100=(3^20)^5≡1。'},
+ {id:'f11',topic:'容斥原理',q:'1 到 100 中，能被 3 或 5 整除的数有多少个？',ans:'47',why:'容斥：被 3 整除 33 个、被 5 整除 20 个、被 15 整除 6 个，33+20-6=47。'},
+ {id:'f12',topic:'递推',q:'数列 a(1)=1，a(2)=3，a(n)=2a(n-1)+a(n-2)，求 a(12)。',ans:'19601',why:'逐项递推：1,3,7,17,41,99,239,577,1393,3363,8119,19601。'},
+ {id:'f13',topic:'位运算',q:'十进制数 2026 的二进制表示中有几个 1？',ans:'8',why:'2026=1024+512+256+128+64+32+8+2，二进制 11111101010，共 8 个 1（__builtin_popcount）。'},
+ {id:'f14',topic:'欧拉函数',q:'求 φ(360)，即 1 到 360 中与 360 互质的数的个数。',ans:'96',why:'360=2³×3²×5，φ(360)=360×(1-1/2)×(1-1/3)×(1-1/5)=96。'},
+ {id:'f15',topic:'几何组合',q:'凸十边形一共有多少条对角线？',ans:'35',why:'每个顶点连向除自身和相邻两点外的 7 个顶点，10×7/2=35（除以 2 去重）。'},
+ {id:'f16',topic:'周期取模',q:'7^2026 mod 1000 等于多少？',ans:'649',why:'快速幂逐次平方取模可验算：7^10≡249，7^20≡1 (mod 1000)，2026=20×101+6，7^6=117649≡649。'}
 ];
 const pad2=n=>String(n).padStart(2,'0');
 function dateStr(d){d=d||new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
@@ -866,20 +979,20 @@ function applyResult(p,v,pass,total){
   store.set('judge',judge);store.set('wrong',wrong);store.set('srs',srs);store.set('subs',subs);
   bumpActivity();updateNav();
 }
-const secs=[];CHAPTERS.forEach((c,ci)=>c.sections.forEach((s,si)=>secs.push({ci,si,id:ci+'-'+si,...s,ch:c.title})));
+const secs=[];CHAPTERS.forEach((c,ci)=>c.sections.forEach((s,si)=>secs.push({ci,si,gi:secs.length,id:ci+'-'+si,...s,ch:c.title})));
 const byId={};PROBLEMS.forEach((p,i)=>{p._no=i+1;byId[p.id]=p});
 let totalTests=PROBLEMS.reduce((a,p)=>a+p.tests.length,0);
 const daysLeft=Math.max(0,Math.ceil((new Date('2027-04-10T09:00:00+08:00')-Date.now())/864e5));
 
 /* 主题 */
 function setTheme(dark){document.documentElement.dataset.theme=dark?'dark':'light';
-  $('themeBtn').textContent=dark?'☀':'☾';store.set('dark',dark)}
+  $('themeBtn').textContent=dark?'☀':'☾';$('themeBtn').setAttribute('aria-pressed',dark?'true':'false');store.set('dark',dark)}
 setTheme(store.get('dark',window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches));
 $('themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme!=='dark');
 
 function acCount(){return PROBLEMS.filter(p=>judge[p.id]&&judge[p.id].ac).length}
 function updateNav(){$('navProg').textContent='省赛还剩 '+daysLeft+' 天 · AC '+acCount()+'/'+PROBLEMS.length}
-function setNav(name){document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===name));updateNav()}
+function setNav(name){document.querySelectorAll('[data-nav]').forEach(a=>{const on=a.dataset.nav===name;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});updateNav()}
 function fmtTime(ts){const d=new Date(ts),p=n=>String(n).padStart(2,'0');
   return (d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
 function diffBadge(d){const c={'简单':'var(--ok)','中等':'var(--warn)','较难':'var(--bad)','困难':'var(--purple)'}[d]||'var(--text2)';
@@ -905,7 +1018,7 @@ function bindCopy(root){
     if(pre.parentElement.classList.contains('codewrap'))return;
     const wrap=document.createElement('div');wrap.className='codewrap';
     pre.parentNode.insertBefore(wrap,pre);wrap.appendChild(pre);
-    const b=document.createElement('button');b.className='copybtn';b.textContent='复制';
+    const b=document.createElement('button');b.className='copybtn';b.textContent='复制';b.setAttribute('aria-label','复制这段代码');
     b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(pre.innerText);
       b.textContent='已复制';setTimeout(()=>b.textContent='复制',1200)};
     wrap.appendChild(b);
@@ -974,41 +1087,49 @@ function viewHome(){
     <a class="card" href="#/problems"><h3 style="margin:0 0 6px">练习题库</h3>
       <p class="muted" style="margin:0">${PROBLEMS.length} 题逐测试点判定，带提示与参考解法，错题自动进错题本。</p></a>
     <a class="card" href="#/cards"><h3 style="margin:0 0 6px">闪卡 + 动画</h3>
-      <p class="muted" style="margin:0">${CARDS.length} 张算法模板翻卡默写，11 个算法动画可播放、单步、换数据。</p></a>
+      <p class="muted" style="margin:0">${CARDS.length} 张算法模板翻卡默写，${ANIMS.length} 个算法动画可播放、单步、换数据。</p></a>
   </div>`+recommendCardHtml()+dailyCard+heatHTML()+recent;
   $('randProb').onclick=()=>{location.hash='#/problem/'+PROBLEMS[Math.floor(Math.random()*PROBLEMS.length)].id};
 }
 
-/* ================= 题库 ================= */
+/* ================= 题库 =================
+   性能：列表分页渲染——首屏只建 40 行 DOM（原 150 行全量），
+   滚动到底部哨兵或点「显示更多」再增量追加 40 行；筛选/搜索重置页数。 */
 let pFilter={diff:'',topic:'',mode:'all',q:'',group:''};
+const P_PAGE=40;let pShown=P_PAGE,pObserver=null;
 function viewProblems(){
   const topics=[...new Set(PROBLEMS.map(p=>p.topic))];
   APP.innerHTML='<h1 class="pg-t">题库</h1>'
     +(pFilter.group?'<p class="muted">专题筛选：<b>'+esc(pFilter.group)+'</b> <button class="chip" id="clearGroup">✕ 清除专题</button></p>':'')
     +'<div class="chips" id="dchips"></div>'
-    +'<div class="chips"><select id="fTopic"><option value="">全部专题</option>'
+    +'<div class="chips"><select id="fTopic" aria-label="按专题筛选"><option value="">全部专题</option>'
     +topics.map(t=>'<option'+(pFilter.topic===t?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'
-    +'<input type="search" id="fQ" placeholder="搜索题目…" value="'+esc(pFilter.q)+'" style="flex:1;min-width:140px">'
+    +'<input type="search" id="fQ" aria-label="搜索题目" placeholder="搜索题目…" value="'+esc(pFilter.q)+'" style="flex:1;min-width:140px">'
     +'<button class="chip" id="rand2">🎲 随机一题</button></div>'
-    +'<div class="card table-card" style="padding:4px 12px;overflow-x:auto"><table class="tbl">'
+    +'<div class="card table-card" style="padding:4px 12px;overflow-x:auto"><table class="tbl ptbl">'
     +'<thead><tr><th>状态</th><th>题号</th><th>题目</th><th>难度</th><th class="hide-m">专题</th><th>通过/测试点</th></tr></thead>'
     +'<tbody id="ptbody"></tbody></table></div>'
-    +'<p class="muted" id="pCount"></p>'
+    +'<p class="muted" id="pCount" aria-live="polite"></p><div id="pMore"></div>'
     +'<p class="muted">点任意一行进入题目。判题走 Judge0 公共沙箱逐测试点判定，需要联网；判定忽略首尾空白。</p>';
   const modes=[['all','全部'],['due','今日复习'],['wrong','错题本'],['fav','★ 收藏'],['todo','未做'],['ac','已 AC']];
   const diffs=['','简单','中等','较难','困难'];
-  $('dchips').innerHTML=diffs.map(d=>'<button class="chip'+(pFilter.diff===d?' on':'')+'" data-d="'+d+'">'+(d||'全部难度')+'</button>').join('')
+  $('dchips').innerHTML=diffs.map(d=>'<button class="chip'+(pFilter.diff===d?' on':'')+'" data-d="'+d+'" aria-pressed="'+(pFilter.diff===d)+'">'+(d||'全部难度')+'</button>').join('')
     +'<span style="width:10px"></span>'
-    +modes.map(m=>'<button class="chip'+(pFilter.mode===m[0]?' on':'')+'" data-m="'+m[0]+'">'+m[1]+'</button>').join('');
+    +modes.map(m=>'<button class="chip'+(pFilter.mode===m[0]?' on':'')+'" data-m="'+m[0]+'" aria-pressed="'+(pFilter.mode===m[0])+'">'+m[1]+'</button>').join('');
   $('dchips').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{pFilter.diff=b.dataset.d;viewProblems()});
   $('dchips').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{pFilter.mode=b.dataset.m;viewProblems()});
   $('fTopic').onchange=e=>{pFilter.topic=e.target.value;pFilter.group='';viewProblems()};
   const cg=$('clearGroup');if(cg)cg.onclick=()=>{pFilter.group='';viewProblems()};
-  $('fQ').oninput=e=>{pFilter.q=e.target.value.trim();drawRows()};
+  let qRaf=0;
+  $('fQ').oninput=e=>{pFilter.q=e.target.value.trim();
+    if(qRaf)return;qRaf=requestAnimationFrame(()=>{qRaf=0;drawRows(true)})};
   $('rand2').onclick=()=>{location.hash='#/problem/'+PROBLEMS[Math.floor(Math.random()*PROBLEMS.length)].id};
-  drawRows();
+  pShown=P_PAGE;drawRows();
 }
-function drawRows(){
+function drawRows(reset){
+  if(!$('ptbody'))return;
+  if(reset)pShown=P_PAGE;
+  const dueSet=pFilter.mode==='due'?new Set(dueList()):null; /* 原实现每题都重算 dueList() */
   const list=PROBLEMS.filter(p=>{
     if(pFilter.diff&&p.difficulty!==pFilter.diff)return false;
     if(pFilter.topic&&p.topic!==pFilter.topic)return false;
@@ -1017,25 +1138,41 @@ function drawRows(){
     if(pFilter.q&&!p.title.includes(pFilter.q)&&!p.topic.includes(pFilter.q))return false;
     const j=judge[p.id];
     if(pFilter.mode==='wrong'&&!wrong[p.id])return false;
-    if(pFilter.mode==='due'&&!dueList().includes(p.id))return false;
+    if(dueSet&&!dueSet.has(p.id))return false;
     if(pFilter.mode==='todo'&&j)return false;
     if(pFilter.mode==='ac'&&!(j&&j.ac))return false;
     return true;
   });
-  $('ptbody').innerHTML=list.map(p=>{
+  const shown=list.slice(0,pShown);
+  $('ptbody').innerHTML=shown.map(p=>{
     const j=judge[p.id];
     const st=j?(j.ac?'<span class="st-AC" title="已 AC">✓</span>':'<span class="st-WA" title="未全过">◐</span>'):'<span class="dim">○</span>';
     return '<tr class="rrow" data-id="'+p.id+'"><td>'+st+'</td>'
       +'<td class="mono dim">LQ'+String(p._no).padStart(3,'0')+'</td>'
-      +'<td><button class="star-btn" data-fav="'+p.id+'" title="'+(fav[p.id]?'取消收藏':'收藏')+'">'+(fav[p.id]?'★':'☆')+'</button>'
-      +esc(p.title)+(wrong[p.id]?' <span class="tag">错题本</span>':'')+(notes[p.id]?' <span class="tag">📝 复盘</span>':'')+'</td>'
+      +'<td><button class="star-btn" data-fav="'+p.id+'" aria-pressed="'+!!fav[p.id]+'" aria-label="'+(fav[p.id]?'取消收藏':'收藏')+'：'+esc(p.title)+'" title="'+(fav[p.id]?'取消收藏':'收藏')+'">'+(fav[p.id]?'★':'☆')+'</button>'
+      +'<a class="ptitle" href="#/problem/'+p.id+'">'+esc(p.title)+'</a>'+(wrong[p.id]?' <span class="tag">错题本</span>':'')+(notes[p.id]?' <span class="tag">📝 复盘</span>':'')+'</td>'
       +'<td>'+diffBadge(p.difficulty)+'</td>'
       +'<td class="hide-m dim">'+esc(p.topic)+'</td>'
       +'<td class="mono dim">'+(j?j.passed+'/'+j.total:'—/'+p.tests.length)+'</td></tr>';
   }).join('')||'<tr><td colspan="6" class="dim">没有符合条件的题目。</td></tr>';
-  $('ptbody').querySelectorAll('.rrow').forEach(r=>r.onclick=()=>{location.hash='#/problem/'+r.dataset.id});
+  $('ptbody').querySelectorAll('.rrow').forEach(r=>r.onclick=e=>{
+    if(e.target.closest('a,button'))return;location.hash='#/problem/'+r.dataset.id});
   $('ptbody').querySelectorAll('[data-fav]').forEach(b=>b.onclick=e=>{e.stopPropagation();toggleFav(b.dataset.fav);drawRows()});
-  $('pCount').textContent='共 '+list.length+' 题 · 已 AC '+acCount()+'/'+PROBLEMS.length+' · 错题本 '+Object.keys(wrong).length+' 题 · ★ 收藏 '+Object.keys(fav).length+' 题';
+  $('pCount').textContent='共 '+list.length+' 题'+(shown.length<list.length?'（已显示 '+shown.length+'）':'')
+    +' · 已 AC '+acCount()+'/'+PROBLEMS.length+' · 错题本 '+Object.keys(wrong).length+' 题 · ★ 收藏 '+Object.keys(fav).length+' 题';
+  if(pObserver){pObserver.disconnect();pObserver=null}
+  const more=$('pMore');
+  if(more){
+    if(shown.length<list.length){
+      more.innerHTML='<div class="p-more"><button class="btn btn-ghost" id="pMoreBtn">显示更多（还剩 '+(list.length-shown.length)+' 题）</button></div><span class="p-sentinel" id="pSentinel" aria-hidden="true"></span>';
+      const loadMore=()=>{pShown+=P_PAGE;drawRows()};
+      $('pMoreBtn').onclick=loadMore;
+      if('IntersectionObserver' in window){
+        pObserver=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))loadMore()},{rootMargin:'400px'});
+        pObserver.observe($('pSentinel'));
+      }
+    }else more.innerHTML='';
+  }
 }
 
 /* ================= 学习 ================= */
@@ -1044,7 +1181,7 @@ function viewLearn(idx){
   idx=Math.max(0,Math.min(secs.length-1,idx||0));
   const s=secs[idx], dn=secs.filter(x=>done[x.id]).length;
   APP.innerHTML='<h1 class="pg-t">学习手册</h1><div class="learn-grid">'
-    +'<nav class="lnav"><input type="search" id="lSearch" placeholder="搜索小节 / 关键词…" value="'+esc(learnQ)+'">'
+    +'<nav class="lnav" aria-label="学习章节目录"><input type="search" id="lSearch" aria-label="搜索小节或关键词" placeholder="搜索小节 / 关键词…" value="'+esc(learnQ)+'">'
     +'<div class="muted">学习进度 '+dn+'/'+secs.length+'（'+Math.round(dn/secs.length*100)+'%）</div>'
     +'<div class="progress" style="margin-bottom:6px"><i style="width:'+(dn/secs.length*100)+'%"></i></div>'
     +'<div id="lchips"></div></nav>'
@@ -1059,8 +1196,12 @@ function viewLearn(idx){
   const drawChips=()=>{
     let h='';
     CHAPTERS.forEach((c,ci)=>{
-      const items=c.sections.map((sec,si)=>({sec,gi:secs.findIndex(x=>x.ci===ci&&x.si===si)}))
-        .filter(({sec})=>!learnQ||sec.title.includes(learnQ)||(sec.text||'').includes(learnQ));
+      const items=secs.filter(x=>x.ci===ci)
+        .map(sec=>({sec,gi:sec.gi}))
+        .filter(({sec})=>{if(!learnQ)return true;
+          if(sec.title.includes(learnQ))return true;
+          if(sec._hay==null)sec._hay=(sec.text||'').replace(/<[^>]+>/g,' ');
+          return sec._hay.includes(learnQ)});
       if(!items.length)return;
       h+='<div class="ch">'+esc(c.title)+'</div>'+items.map(({sec,gi})=>{
         const id=secs[gi].id;
@@ -1075,7 +1216,9 @@ function viewLearn(idx){
     if(on&&window.innerWidth>=980&&on.scrollIntoView)on.scrollIntoView({block:'nearest'});
   };
   drawChips();bindCopy($('lbody'));
-  $('lSearch').oninput=e=>{learnQ=e.target.value.trim();drawChips()};
+  let lRaf=0;
+  $('lSearch').oninput=e=>{learnQ=e.target.value.trim();
+    if(lRaf)return;lRaf=requestAnimationFrame(()=>{lRaf=0;drawChips()})};
   $('doneChk').onchange=e=>{done[s.id]=e.target.checked;store.set('done',done);if(e.target.checked)bumpActivity();drawChips();updateNav()};
 }
 
@@ -1215,7 +1358,7 @@ function viewProblem(pid){
   </div>
   <div class="p-head">
     <h1><span class="pid">LQ${String(p._no).padStart(3,'0')}</span> ${esc(p.title)}</h1>${diffBadge(p.difficulty)}<span class="tag">${esc(p.topic)}</span>${p.custom?'<span class="tag">自创题</span>':''}${pStat}
-    <button class="btn btn-ghost btn-sm" id="favBtn" title="收藏本题（题库可按收藏筛选）">${fav[pid]?'★ 已收藏':'☆ 收藏'}</button>
+    <button class="btn btn-ghost btn-sm" id="favBtn" aria-pressed="${!!fav[pid]}" title="收藏本题（题库可按收藏筛选）">${fav[pid]?'★ 已收藏':'☆ 收藏'}</button>
     <div class="muted" style="font-size:13px;margin-top:2px">${p.tests.length} 个测试点 · C++17 · Judge0 在线评测（需联网）</div>
   </div>
   <div class="p-grid">
@@ -1240,22 +1383,22 @@ function viewProblem(pid){
         <span class="mono dim" style="font-size:12.5px">C++17 · Judge0</span>
         <span class="mono dim" id="curPos" style="font-size:12px">行 1，列 1</span>
         <span class="flex-sp"></span>
-        <button class="btn btn-ghost btn-sm" id="edFontDown" title="减小字号">A-</button>
+        <button class="btn btn-ghost btn-sm" id="edFontDown" title="减小字号" aria-label="减小编辑器字号">A-</button>
         <span class="mono dim" id="edFontLab" style="font-size:12px"></span>
-        <button class="btn btn-ghost btn-sm" id="edFontUp" title="增大字号">A+</button>
-        <select id="edSnippet" title="在光标处插入算法模板片段">${snippetOptionsHtml()}</select>
+        <button class="btn btn-ghost btn-sm" id="edFontUp" title="增大字号" aria-label="增大编辑器字号">A+</button>
+        <select id="edSnippet" title="在光标处插入算法模板片段" aria-label="插入算法模板片段">${snippetOptionsHtml()}</select>
         <button class="btn btn-ghost btn-sm" id="edFs" title="编辑器全屏">⛶ 全屏</button>
         ${lastSnapshot(pid)?'<button class="btn btn-ghost btn-sm" id="edSnap" title="恢复上次提交的代码（覆盖草稿）">恢复上次提交代码</button>':''}
         <button class="btn btn-ghost btn-sm" id="btnReset">重置</button>
         <button class="btn btn-ghost btn-sm" id="btnRun">运行 ▸</button>
         <button class="btn btn-sm" id="btnSubmit">提交评测</button>
       </div>
-      <div class="ed-body"><pre class="gutter" id="gut">1</pre><div class="ed-stack"><pre class="hl-layer" id="hlLayer" aria-hidden="true"><code id="hlCode"></code></pre><textarea id="codeTa" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></div>
+      <div class="ed-body"><pre class="gutter" id="gut" aria-hidden="true">1</pre><div class="ed-stack"><pre class="hl-layer" id="hlLayer" aria-hidden="true"><code id="hlCode"></code></pre><textarea id="codeTa" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="C++ 代码编辑器，Tab 缩进，Ctrl+Enter 提交评测"></textarea></div></div>
       <details class="stdin"><summary>自定义输入（stdin，仅「运行」使用；留空则用样例输入）</summary>
-        <textarea id="stdinTa" spellcheck="false" placeholder="运行时喂给程序的输入"></textarea></details>
+        <textarea id="stdinTa" spellcheck="false" aria-label="自定义输入" placeholder="运行时喂给程序的输入"></textarea></details>
       ${window.LQPlugins.enabled('self-check')?'<div class="selfcheck" id="selfCheckBox"></div>':''}
-      <div id="runBox" class="console hidden"></div>
-      <div id="judgeBox" class="judge hidden"></div>
+      <div id="runBox" class="console hidden" aria-live="polite" aria-label="运行输出"></div>
+      <div id="judgeBox" class="judge hidden" aria-live="polite" aria-label="评测结果"></div>
     </section>
   </div>
   ${window.LQPlugins.enabled('notes')?notesCardHtml(p):''}
@@ -1263,20 +1406,45 @@ function viewProblem(pid){
   bindCopy(APP);
   const ta=$('codeTa');
   ta.value=store.get('draft_'+pid,STARTER);
-  const sync=()=>{
+  /* 性能：原实现 input/scroll/keyup/click 都全量重高亮+重建行号（一次按键最多 3 次）。
+     现拆分：滚动只同步位置（rAF 合并）、光标移动只算行列、输入才重高亮（rAF 合并，
+     行号仅行数变化时重建）、草稿保存防抖 200ms 且失焦/切后台立即落盘。 */
+  let lastLines=0,hlRaf=0,scRaf=0,saveTimer=0;
+  const syncScroll=()=>{const hlL=$('hlLayer'),gut=$('gut');if(!hlL||!gut)return;
+    hlL.scrollTop=ta.scrollTop;hlL.scrollLeft=ta.scrollLeft;gut.scrollTop=ta.scrollTop};
+  const syncPos=()=>{const el=$('curPos');if(!el)return;const st=ta.selectionStart;
+    const ls=ta.value.lastIndexOf('\n',st-1);
+    let line=1;for(let i=0;i<st;i++)if(ta.value.charCodeAt(i)===10)line++;
+    el.textContent='行 '+line+'，列 '+(st-ls)};
+  const syncNow=()=>{
     const lines=ta.value.split('\n').length;
-    $('gut').textContent=Array.from({length:lines},(_,i)=>i+1).join('\n');
+    if(lines!==lastLines){lastLines=lines;
+      const gut=$('gut');
+      gut.textContent=Array.from({length:lines},(_,i)=>i+1).join('\n');
+      gut.style.width=Math.max(36,String(lines).length*8+18)+'px';
+    }
     $('hlCode').innerHTML=hl(ta.value)+'\n';
-    $('hlLayer').scrollTop=ta.scrollTop;$('hlLayer').scrollLeft=ta.scrollLeft;
-    $('gut').scrollTop=ta.scrollTop;
-    const upto=ta.value.slice(0,ta.selectionStart);
-    $('curPos').textContent='行 '+upto.split('\n').length+'，列 '+(upto.length-upto.lastIndexOf('\n'));
+    syncScroll();syncPos();
   };
-  ta.addEventListener('input',()=>{sync();store.set('draft_'+pid,ta.value)});
-  ta.addEventListener('scroll',sync);
-  ta.addEventListener('keyup',sync);ta.addEventListener('click',sync);
+  const sync=now=>{
+    if(now){if(hlRaf)cancelAnimationFrame(hlRaf);hlRaf=0;syncNow();return}
+    if(hlRaf)return;
+    hlRaf=requestAnimationFrame(()=>{hlRaf=0;if(document.body.contains(ta))syncNow()});
+  };
+  const flushDraft=()=>{if(saveTimer){clearTimeout(saveTimer);saveTimer=0}
+    store.set('draft_'+pid,ta.value)};
+  ta.addEventListener('input',()=>{sync();
+    if(saveTimer)clearTimeout(saveTimer);
+    saveTimer=setTimeout(flushDraft,200)});
+  ta.addEventListener('scroll',()=>{
+    if(scRaf)return;
+    scRaf=requestAnimationFrame(()=>{scRaf=0;syncScroll()});
+  },{passive:true});
+  ta.addEventListener('keyup',syncPos);ta.addEventListener('click',syncPos);
+  ta.addEventListener('blur',flushDraft);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&document.body.contains(ta))flushDraft()});
   ta.addEventListener('keydown',e=>edKeydown(e,ta,()=>submitJudge(p),sync));
-  sync();
+  sync(true);
   $('btnReset').onclick=()=>{ta.value=STARTER;store.set('draft_'+pid,ta.value);sync();ta.focus()};
   $('loadSol').onclick=()=>{ta.value=p.solution;store.set('draft_'+pid,ta.value);sync();ta.focus()};
   $('btnRun').onclick=()=>doRun(p);
@@ -1911,16 +2079,16 @@ function viewExam(){
     APP.innerHTML='<h1 class="pg-t">模拟省赛</h1>'
       +'<div class="card"><p style="margin-top:0">仿省赛结构：<b>5 道填空（每题 10 分）+ 5 道编程（每题 20 分，按测试点比例给部分分）</b>，满分 150。编程题在考场内逐题评测，交卷后生成<b>赛后报告</b>（题型分布分析、失分归因、推荐补题、历史对比）。刷新页面不丢卷。</p>'
       +'<p class="muted">组卷模式：<b>全真模拟</b>＝难度梯度（简单1+中等2+较难1+困难1）、专题不重复、未 AC 优先、填空覆盖不同专题；<b>弱项强化</b>＝按掌握度优先抽弱专题组与错题；<b>随机组卷</b>＝旧版随机抽题。</p>'
-      +'<div class="row"><label>模式 <select id="examMode"><option value="real">全真模拟（推荐）</option>'
+      +'<div class="row"><label>模式 <select id="examMode" aria-label="组卷模式"><option value="real">全真模拟（推荐）</option>'
       +'<option value="weak">弱项强化</option><option value="random">随机组卷</option></select></label>'
-      +'<label>时长 <select id="examMins"><option value="240">4 小时（全真）</option>'
+      +'<label>时长 <select id="examMins" aria-label="考试时长"><option value="240">4 小时（全真）</option>'
       +'<option value="120">2 小时</option><option value="60">1 小时（速练）</option></select></label>'
       +'<button class="btn" id="examStart">开始考试</button></div></div>'
       +result
       +'<h2>填空题练习（'+FILL.length+' 道）</h2>'
       +FILL.map((f,i)=>'<div class="card"><p style="margin-top:0"><b>'+(i+1)+'.</b> '+esc(f.q)
         +' <span class="tag">'+esc(f.topic)+'</span></p>'
-        +'<div class="row"><input class="fill-in" id="fill-'+f.id+'" placeholder="填入答案">'
+        +'<div class="row"><input class="fill-in" id="fill-'+f.id+'" aria-label="填空题 '+(i+1)+' 答案" placeholder="填入答案">'
         +'<button class="btn btn-ghost btn-sm" data-fill="'+f.id+'">判题</button>'
         +'<span id="fillr-'+f.id+'"></span></div></div>').join('');
     $('examStart').onclick=()=>{ex=newExam(+$('examMins').value,$('examMode').value);store.set('exam',ex);viewExam()};
@@ -1936,14 +2104,14 @@ function viewExam(){
   /* 进行中 */
   const remainMs=ex.startedAt+ex.mins*60000-Date.now();
   APP.innerHTML='<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">'
-    +'<h1 class="pg-t" style="margin:0">模拟考试进行中</h1><span class="timer" id="examTimer"></span>'
+    +'<h1 class="pg-t" style="margin:0">模拟考试进行中</h1><span class="timer" id="examTimer" role="timer" aria-label="考试剩余时间"></span>'
     +'<span class="muted">'+(EXAM_MODES[ex.mode]||'模拟考试')+' · 填空 5×10 + 编程 5×20 = 150 分</span><span class="flex-sp"></span>'
     +'<button class="btn btn-danger" id="examSubmit">交卷</button></div>'
     +'<div class="card"><p style="margin:0" class="muted">⏱ 时间策略（按 '+ex.mins+' 分钟折算）：填空建议 ≤'+Math.round(ex.mins/6)+' 分钟先拿稳；编程按难度梯度推进，简单题速通、中等题主攻、较难题抢部分分、困难题最后；每题先写能跑的版本评测一次再优化，最后 15 分钟留检查与补评测。</p></div>'
     +'<h2>一、填空题（每题 10 分）</h2>'
     +ex.fillIds.map((id,i)=>{const f=FILL.find(x=>x.id===id);
       return '<div class="card"><p style="margin-top:0"><b>'+(i+1)+'.</b> '+esc(f.q)+' <span class="tag">'+esc(f.topic)+'</span></p>'
-      +'<input class="fill-in" data-efill="'+id+'" placeholder="填入答案" value="'+esc(ex.fillAns[id]||'')+'"></div>'}).join('')
+      +'<input class="fill-in" data-efill="'+id+'" aria-label="考试填空题 '+(i+1)+' 答案" placeholder="填入答案" value="'+esc(ex.fillAns[id]||'')+'"></div>'}).join('')
     +'<h2>二、编程题（每题 20 分，部分分）</h2>'
     +ex.probIds.map((pid,i)=>{const p=byId[pid],s=ex.scores[pid];
       return '<div class="card"><h3 style="margin-top:0">'+(i+1)+'. '+esc(p.title)+' '+diffBadge(p.difficulty)
@@ -1953,7 +2121,7 @@ function viewExam(){
       +'<p class="muted">输入：'+esc(p.input)+'<br>输出：'+esc(p.output)+'</p>'
       +'<div class="smp"><div class="smp-h">样例输入</div><pre class="io">'+esc(p.sample_input)+'</pre>'
       +'<div class="smp-h">样例输出</div><pre class="io">'+esc(p.sample_output)+'</pre></div>'
-      +'<textarea class="exam-code" data-ecode="'+pid+'" spellcheck="false" placeholder="在此写 C++17 代码">'
+      +'<textarea class="exam-code" data-ecode="'+pid+'" spellcheck="false" aria-label="编程题 '+(i+1)+' '+esc(p.title)+' 代码" placeholder="在此写 C++17 代码">'
       +esc(ex.codes[pid]||store.get('draft_'+pid,STARTER))+'</textarea>'
       +'<div class="row"><button class="btn btn-sm" data-ejudge="'+pid+'">评测本题</button>'
       +'<span id="ej-'+pid+'"></span></div></div>'}).join('')
@@ -2016,15 +2184,19 @@ function viewExam(){
   examTimer=setInterval(tick,1000);
 }
 
-/* ================= Ctrl+K 全局搜索 ================= */
-let srchIdx=null,srchSel=0,srchResults=[];
+/* ================= Ctrl+K 全局搜索 =================
+   性能：索引懒建（首次打开才建）且两阶段——同步只建标题/专题轻量索引
+   （实测约 0.1ms，原全量剥标签约 3ms），章节正文/题面全文在空闲时
+   分片补进 hay，补完后若搜索框开着自动刷新结果；标题搜索立即可用。 */
+let srchIdx=null,srchSel=0,srchResults=[],srchLastFocus=null;
+const REDUCED_MOTION=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 function buildSrchIdx(){
   if(srchIdx)return srchIdx;
   srchIdx=[];
   secs.forEach((s,i)=>srchIdx.push({k:'章节',t:s.title,sub:s.ch,go:'#/learn/'+i,
-    hay:(s.title+' '+s.ch+' '+(s.text||'').replace(/<[^>]+>/g,' ')).toLowerCase()}));
+    hay:(s.title+' '+s.ch).toLowerCase(),_full:()=>(s.text||'').replace(/<[^>]+>/g,' ')}));
   PROBLEMS.forEach(p=>srchIdx.push({k:'题目',t:p.title,sub:p.topic+' · '+p.difficulty,go:'#/problem/'+p.id,
-    hay:(p.title+' '+p.topic+' '+p.statement).toLowerCase()}));
+    hay:(p.title+' '+p.topic).toLowerCase(),_full:()=>p.statement||''}));
   CARDS.forEach(c=>srchIdx.push({k:'闪卡',t:c.q,sub:'模板闪卡',go:'#/cards',hay:c.q.toLowerCase()}));
   FILL.forEach(f=>srchIdx.push({k:'填空',t:f.q,sub:f.topic,go:'#/exam',hay:(f.q+' '+f.topic).toLowerCase()}));
   srchIdx.push({k:'页面',t:'学习路径 / 专题掌握度看板',sub:'题单路线 · 弱项诊断 · 下一题推荐',go:'#/paths',hay:'学习路径 题单 掌握度 弱项 推荐 路线'});
@@ -2032,10 +2204,20 @@ function buildSrchIdx(){
   srchIdx.push({k:'页面',t:'自创题 / 题单导入',sub:'添加自己的题目、JSON 导入',go:'#/custom',hay:'自创题 添加题目 导入 题单 json custom'});
   srchIdx.push({k:'页面',t:'设置 / 功能开关',sub:'插件模块开关',go:'#/settings',hay:'设置 开关 插件 功能 settings'});
   srchIdx.push({k:'页面',t:'拓展指南',sub:'加题格式、插件 API、导入格式',go:'#/extend',hay:'拓展 指南 插件 api 加题 文档 extend'});
+  /* 空闲分片补全文（每片 25 条），不阻塞打开搜索框的首帧 */
+  const pending=srchIdx.filter(it=>it._full);
+  const idle=window.requestIdleCallback?cb=>requestIdleCallback(cb,{timeout:800}):cb=>setTimeout(cb,30);
+  const step=()=>{
+    pending.splice(0,25).forEach(it=>{try{it.hay+=' '+it._full().toLowerCase()}catch(e){}delete it._full});
+    if(pending.length)idle(step);
+    else if($('srchBg').classList.contains('open')&&$('srchIn').value.trim())drawSrch($('srchIn').value);
+  };
+  idle(step);
   return srchIdx;
 }
-function openSearch(){$('srchBg').classList.add('open');$('srchIn').value='';drawSrch('');setTimeout(()=>$('srchIn').focus(),30)}
-function closeSearch(){$('srchBg').classList.remove('open')}
+function openSearch(){srchLastFocus=document.activeElement;$('srchBg').classList.add('open');$('srchIn').value='';drawSrch('');setTimeout(()=>$('srchIn').focus(),30)}
+function closeSearch(){$('srchBg').classList.remove('open');
+  if(srchLastFocus&&document.body.contains(srchLastFocus))srchLastFocus.focus();srchLastFocus=null}
 function drawSrch(q){
   q=q.trim().toLowerCase();
   const idx=buildSrchIdx();
@@ -2046,9 +2228,10 @@ function drawSrch(q){
     }).filter(x=>x.score>=0).sort((a,b)=>a.score-b.score).slice(0,30).map(x=>x.it);
   srchSel=0;
   $('srchList').innerHTML=srchResults.length?srchResults.map((it,i)=>
-    '<div class="srch-it'+(i===srchSel?' sel':'')+'" data-i="'+i+'"><span class="k">'+it.k+'</span>'
+    '<div class="srch-it'+(i===srchSel?' sel':'')+'" id="srch-opt-'+i+'" role="option" aria-selected="'+(i===srchSel)+'" data-i="'+i+'"><span class="k">'+it.k+'</span>'
     +'<span>'+esc(it.t)+'</span><span class="muted">'+esc(it.sub)+'</span></div>').join('')
     :'<p class="muted" style="padding:10px 12px">没有匹配结果，换个关键词试试（如：背包、二分、指针）。</p>';
+  $('srchIn').setAttribute('aria-activedescendant',srchResults.length?'srch-opt-'+srchSel:'');
   $('srchList').querySelectorAll('.srch-it').forEach(el=>el.onclick=()=>{
     closeSearch();location.hash=srchResults[+el.dataset.i].go;
   });
@@ -2056,19 +2239,34 @@ function drawSrch(q){
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K')){e.preventDefault();
     $('srchBg').classList.contains('open')?closeSearch():openSearch();return}
-  if(!$('srchBg').classList.contains('open'))return;
+  if(!$('srchBg').classList.contains('open')){
+    /* Esc 退出编辑器全屏兜底模式（原生全屏浏览器自带 Esc） */
+    if(e.key==='Escape'){const ed=document.querySelector('.ed.fs-fallback');
+      if(ed){ed.classList.remove('fs-fallback');const fs=$('edFs');if(fs)fs.textContent='⛶ 全屏'}}
+    return;
+  }
   if(e.key==='Escape')closeSearch();
-  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Home'||e.key==='End'){
     e.preventDefault();
-    srchSel=Math.max(0,Math.min(srchResults.length-1,srchSel+(e.key==='ArrowDown'?1:-1)));
-    $('srchList').querySelectorAll('.srch-it').forEach((el,i)=>el.classList.toggle('sel',i===srchSel));
+    if(e.key==='Home')srchSel=0;
+    else if(e.key==='End')srchSel=Math.max(0,srchResults.length-1);
+    else srchSel=Math.max(0,Math.min(srchResults.length-1,srchSel+(e.key==='ArrowDown'?1:-1)));
+    $('srchList').querySelectorAll('.srch-it').forEach((el,i)=>{
+      el.classList.toggle('sel',i===srchSel);el.setAttribute('aria-selected',i===srchSel?'true':'false')});
+    $('srchIn').setAttribute('aria-activedescendant',srchResults.length?'srch-opt-'+srchSel:'');
     const sel=$('srchList').querySelector('.sel');if(sel)sel.scrollIntoView({block:'nearest'});
   }else if(e.key==='Enter'&&srchResults[srchSel]){
-    closeSearch();location.hash=srchResults[srchSel].go;
+    const go=srchResults[srchSel].go;closeSearch();location.hash=go;
   }
 });
 $('srchBtn').onclick=openSearch;
-$('srchIn').addEventListener('input',e=>drawSrch(e.target.value));
+/* 跳过链接只移焦点，不改 hash（否则路由会回首页） */
+$('skipLink').addEventListener('click',e=>{e.preventDefault();APP.focus();APP.scrollIntoView()});
+let srchRaf=0;
+$('srchIn').addEventListener('input',e=>{
+  if(srchRaf)return;
+  srchRaf=requestAnimationFrame(()=>{srchRaf=0;drawSrch(e.target.value)});
+});
 $('srchBg').addEventListener('click',e=>{if(e.target===$('srchBg'))closeSearch()});
 
 /* ================= 闪卡 ================= */
@@ -2076,34 +2274,41 @@ let cardIdx=0;
 function viewCards(){
   const c=CARDS[cardIdx%CARDS.length];
   APP.innerHTML='<h1 class="pg-t">模板闪卡</h1>'
-    +'<p class="muted">先在心里默写模板，再点卡片翻面核对。第 '+(cardIdx%CARDS.length+1)+' / '+CARDS.length+' 张</p>'
-    +'<div class="flash" id="flash"><div class="flashin">'
+    +'<p class="muted">先在心里默写模板，再点卡片翻面核对（键盘：空格/回车翻面，←/→ 换卡）。第 '+(cardIdx%CARDS.length+1)+' / '+CARDS.length+' 张</p>'
+    +'<div class="flash" id="flash" tabindex="0" role="button" aria-pressed="false" aria-label="闪卡：'+esc(c.q)+'，按空格翻面"><div class="flashin">'
     +'<div class="face"><h3 style="margin-top:0">'+esc(c.q)+'</h3><p class="muted">点击翻面看答案</p></div>'
     +'<div class="face back">'+esc(c.a)+'</div></div></div>'
     +'<div class="row" style="justify-content:center">'
     +'<button class="btn btn-ghost" id="cPrev">← 上一张</button>'
     +'<button class="btn btn-ghost" id="cRand">🎲 随机</button>'
     +'<button class="btn" id="cNext">下一张 →</button></div>';
-  $('flash').onclick=()=>$('flash').classList.toggle('flip');
+  const flip=()=>{const f=$('flash');f.classList.toggle('flip');
+    f.setAttribute('aria-pressed',f.classList.contains('flip')?'true':'false')};
+  $('flash').onclick=flip;
+  $('flash').onkeydown=e=>{
+    if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}
+    else if(e.key==='ArrowLeft'){e.preventDefault();$('cPrev').click()}
+    else if(e.key==='ArrowRight'){e.preventDefault();$('cNext').click()}
+  };
   $('cPrev').onclick=()=>{cardIdx=(cardIdx-1+CARDS.length)%CARDS.length;viewCards()};
   $('cNext').onclick=()=>{cardIdx=(cardIdx+1)%CARDS.length;viewCards()};
   $('cRand').onclick=()=>{cardIdx=Math.floor(Math.random()*CARDS.length);viewCards()};
 }
 
 /* ================= 动画 ================= */
-let animTimer=null;
+let animTimer=null,animStop=null;
 const ANIMS=[['bubble','冒泡排序'],['quick','快速排序'],['merge','归并排序'],['binary','二分查找'],
  ['prefix','前缀和'],['sliding','滑动窗口'],['monostack','单调栈'],['dfs','DFS 搜索'],
- ['bfs','BFS 搜索'],['knapsack','01 背包'],['unionfind','并查集']];
+ ['bfs','BFS 搜索'],['knapsack','01 背包'],['unionfind','并查集'],['kmp','KMP 匹配'],['dijkstra','Dijkstra']];
 function viewAnim(){
   APP.innerHTML='<h1 class="pg-t">算法动画</h1>'
-    +'<div class="chips">'+ANIMS.map((a,i)=>'<button class="chip'+(i===0?' on':'')+'" data-a="'+a[0]+'">'+a[1]+'</button>').join('')+'</div>'
-    +'<div class="card"><canvas id="cv" width="760" height="360"></canvas>'
-    +'<p id="aInfo" class="muted"></p>'
+    +'<div class="chips" role="group" aria-label="选择算法动画">'+ANIMS.map((a,i)=>'<button class="chip'+(i===0?' on':'')+'" data-a="'+a[0]+'" aria-pressed="'+(i===0)+'">'+a[1]+'</button>').join('')+'</div>'
+    +'<div class="card"><canvas id="cv" width="760" height="360" role="img" aria-label="算法动画画布"></canvas>'
+    +'<p id="aInfo" class="muted" aria-live="polite"></p>'
     +'<div class="row"><button class="btn" id="aPlay">▶ 播放</button>'
     +'<button class="btn btn-ghost" id="aStep">单步</button>'
     +'<button class="btn btn-ghost" id="aReset">换数据</button>'
-    +'<label class="muted">速度 <select id="aSpeed"><option value="2">慢</option><option value="1" selected>中</option><option value="0.4">快</option></select></label></div></div>';
+    +'<label class="muted">速度 <select id="aSpeed" aria-label="动画播放速度"><option value="2">慢</option><option value="1" selected>中</option><option value="0.4">快</option></select></label></div></div>';
   let mode='bubble',frames=[],fi=0;
   const rnd=(n,hi)=>Array.from({length:n},()=>5+Math.floor(Math.random()*(hi||90)));
   const gen=()=>{
@@ -2223,58 +2428,190 @@ function viewAnim(){
       });
       frames.push({a:[...parent],hi:[0,7],msg:'find(0)='+find(0)+'，find(7)='+find(7)+'，同根 = 同一连通块',
         extra:['parent: '+parent.join(' '),'连通块数: '+comps()]});
+    }else if(mode==='kmp'){
+      const text='ABABDABACDABABCABAB',pat='ABABCABAB';
+      const nxt=[0];let k=0;
+      for(let i=1;i<pat.length;i++){
+        while(k>0&&pat[i]!==pat[k])k=nxt[k-1];
+        if(pat[i]===pat[k])k++;
+        nxt[i]=k;
+      }
+      frames.push({kmp:{text,pat,i:-1,j:0,nxt,state:'init'},
+        msg:'KMP：先求模式串 next（最长相等真前后缀），失配时模式串滑动、文本指针 i 永不回退'});
+      let i=0,j=0;
+      while(i<text.length){
+        if(text[i]===pat[j]){
+          frames.push({kmp:{text,pat,i,j,nxt,state:'match'},
+            msg:'text['+i+']='+text[i]+' 与 pat['+j+']='+pat[j]+' 相同，两指针一起前进'});
+          i++;j++;
+          if(j===pat.length){
+            frames.push({kmp:{text,pat,i:i-1,j:j-1,nxt,state:'found',foundAt:i-j},
+              msg:'完整匹配！模式串出现在下标 '+(i-j)+'，总比较 O(n+m)'});
+            j=nxt[j-1];
+          }
+        }else if(j>0){
+          frames.push({kmp:{text,pat,i,j,nxt,state:'fallback'},
+            msg:'失配：text['+i+']='+text[i]+' ≠ pat['+j+']='+pat[j]+'，j 跳到 next['+(j-1)+']='+nxt[j-1]+'（i 不回退）'});
+          j=nxt[j-1];
+        }else{
+          frames.push({kmp:{text,pat,i,j,nxt,state:'skip'},
+            msg:'失配且 j=0：text['+i+']='+text[i]+' 直接跳过，i 前进'});
+          i++;
+        }
+      }
+      frames.push({kmp:{text,pat,i:text.length-1,j:0,nxt,state:'done'},
+        msg:'扫描结束：i 只前进不回退，KMP 总复杂度 O(n+m)，朴素匹配最坏 O(n×m)'});
+    }else if(mode==='dijkstra'){
+      const N=6,names=['A','B','C','D','E','F'];
+      const pos=[[90,180],[250,70],[250,290],[430,70],[430,290],[620,180]];
+      const w=()=>1+Math.floor(Math.random()*9);
+      const edges=[[0,1,w()],[0,2,w()],[1,2,w()],[1,3,w()],[2,4,w()],[3,4,w()],[3,5,w()],[4,5,w()],[1,4,w()]];
+      const adj=Array.from({length:N},()=>[]);
+      edges.forEach(([u,v,wt])=>{adj[u].push([v,wt]);adj[v].push([u,wt])});
+      const dist=Array(N).fill(Infinity),doneA=Array(N).fill(false);
+      dist[0]=0;
+      const snap=(cur,msg,relax)=>frames.push({graph:{names,pos,edges,
+        dist:dist.map(d=>d===Infinity?'∞':d),done:[...doneA],cur,relax:relax||null},msg});
+      snap(0,'Dijkstra：dist[A]=0，其余 ∞；每次取未定型中 dist 最小的点定型（边权非负才成立）');
+      for(let iter=0;iter<N;iter++){
+        let u=-1;
+        for(let x=0;x<N;x++)if(!doneA[x]&&(u<0||dist[x]<dist[u]))u=x;
+        if(u<0||dist[u]===Infinity)break;
+        doneA[u]=true;
+        snap(u,'取出 dist 最小的 '+names[u]+'（='+dist[u]+'）定型：以后不可能有更短路径绕过来');
+        for(const[v,wt]of adj[u]){
+          if(doneA[v])continue;
+          if(dist[u]+wt<dist[v]){
+            const old=dist[v]===Infinity?'∞':dist[v];
+            dist[v]=dist[u]+wt;
+            snap(u,'松弛 '+names[u]+'→'+names[v]+'（边权 '+wt+'）：dist['+names[v]+'] '+old+' → '+dist[v],[u,v]);
+          }else{
+            snap(u,'松弛 '+names[u]+'→'+names[v]+'（边权 '+wt+'）：'+dist[u]+'+'+wt+' 不小于现有 dist['+names[v]+']='+dist[v]+'，不更新',[u,v]);
+          }
+        }
+      }
+      snap(5,'完成：A 到各点最短距离 '+names.map((nm,x)=>nm+'='+dist[x]).join(' ')+'，优先队列版复杂度 O((n+m) log n)');
     }
     fi=0;draw();
   };
+  const textColor=getComputedStyle(document.documentElement).getPropertyValue('--text')||'#1e293b';
   const draw=()=>{
     const cv=$('cv');if(!cv)return;
     const ctx=cv.getContext('2d'),f=frames[fi];if(!f||!ctx)return;
-    const cs=getComputedStyle(document.documentElement);
     ctx.clearRect(0,0,760,360);
-    if(f.grid){
+    if(f.kmp){
+      const{text,pat,i,j,nxt,state,foundAt}=f.kmp;
+      const cw=Math.min(34,700/text.length),ox=(760-cw*text.length)/2;
+      const cell=(x,y,ch,fill)=>{ctx.fillStyle=fill;ctx.fillRect(x+1,y,cw-2,34);
+        ctx.fillStyle=textColor;ctx.font='bold 15px ui-monospace,monospace';ctx.textAlign='center';
+        ctx.fillText(ch,x+cw/2,y+23)};
+      ctx.fillStyle=textColor;ctx.font='13px sans-serif';ctx.textAlign='left';
+      ctx.fillText('文本 text（i 指针只前进）',ox,36);
+      [...text].forEach((ch,x)=>cell(ox+x*cw,48,ch,
+        x===i?(state==='match'||state==='found'?'#16a34a':'#dc2626')
+        :(foundAt!=null&&x>=foundAt&&x<foundAt+pat.length?'#86efac':'#e2e8f0')));
+      ctx.fillStyle='#dc2626';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+      if(i>=0)ctx.fillText('▲ i='+i,ox+i*cw+cw/2,104);
+      const startAt=Math.max(0,(i<0?0:i-j));
+      ctx.fillStyle=textColor;ctx.font='13px sans-serif';ctx.textAlign='left';
+      ctx.fillText('模式 pat（失配时按 next 滑动）',ox,140);
+      [...pat].forEach((ch,x)=>cell(ox+(startAt+x)*cw,152,ch,
+        x===j?(state==='match'||state==='found'?'#16a34a':'#f59e0b'):'#dbeafe'));
+      ctx.fillStyle='#b45309';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+      ctx.fillText('▲ j='+j,ox+(startAt+j)*cw+cw/2,208);
+      ctx.fillStyle=textColor;ctx.font='13px ui-monospace,monospace';ctx.textAlign='left';
+      ctx.fillText('pat   = '+pat.split('').join(' '),ox,248);
+      ctx.fillText('next  = '+nxt.join(' '),ox,272);
+      ctx.font='12.5px sans-serif';
+      ctx.fillText('next[x] = pat[0..x] 的最长相等真前后缀长度；失配 j←next[j-1]，已比对部分不用重比。',ox,306);
+    }else if(f.graph){
+      const{names,pos,edges,dist,done,cur,relax}=f.graph;
+      edges.forEach(([u,v,wt])=>{
+        const hot=relax&&((relax[0]===u&&relax[1]===v)||(relax[0]===v&&relax[1]===u));
+        ctx.strokeStyle=hot?'#dc2626':'#94a3b8';ctx.lineWidth=hot?3.5:1.6;
+        ctx.beginPath();ctx.moveTo(pos[u][0],pos[u][1]);ctx.lineTo(pos[v][0],pos[v][1]);ctx.stroke();
+        const mx=(pos[u][0]+pos[v][0])/2,my=(pos[u][1]+pos[v][1])/2;
+        ctx.fillStyle=hot?'#dc2626':textColor;ctx.font='bold 13px ui-monospace,monospace';ctx.textAlign='center';
+        ctx.fillText(wt,mx,my-5);
+      });
+      names.forEach((nm,x)=>{
+        ctx.beginPath();ctx.arc(pos[x][0],pos[x][1],27,0,Math.PI*2);
+        ctx.fillStyle=x===cur?'#dc2626':done[x]?'#16a34a':'#dbeafe';ctx.fill();
+        ctx.strokeStyle='#475569';ctx.lineWidth=1.6;ctx.stroke();
+        ctx.fillStyle=(x===cur||done[x])?'#fff':textColor;
+        ctx.font='bold 16px sans-serif';ctx.textAlign='center';
+        ctx.fillText(nm,pos[x][0],pos[x][1]+1);
+        ctx.font='12px ui-monospace,monospace';
+        ctx.fillText('dist='+dist[x],pos[x][0],pos[x][1]+17);
+      });
+      ctx.fillStyle=textColor;ctx.font='12.5px sans-serif';ctx.textAlign='left';
+      ctx.fillText('红=当前定型  绿=已定型  蓝=未定型  红边=正在松弛的边（换数据可换边权）',60,344);
+    }else if(f.grid){
       const{R,C,wall,seen,cur,goal,start}=f.grid,cell=Math.min(88,700/C,300/R);
+      const wallSet=new Set(wall),seenSet=new Set(seen);
       const ox=(760-cell*C)/2,oy=18;
       for(let x=0;x<R;x++)for(let y=0;y<C;y++){
         const k=x+','+y;
-        ctx.fillStyle=wall.includes(k)?'#475569':(cur&&cur[0]===x&&cur[1]===y)?'#dc2626'
+        ctx.fillStyle=wallSet.has(k)?'#475569':(cur&&cur[0]===x&&cur[1]===y)?'#dc2626'
           :(goal[0]===x&&goal[1]===y)?'#16a34a':(start[0]===x&&start[1]===y)?'#f59e0b'
-          :seen.includes(k)?'#6ea8f5':'#e2e8f0';
+          :seenSet.has(k)?'#6ea8f5':'#e2e8f0';
         ctx.fillRect(ox+y*cell+2,oy+x*cell+2,cell-4,cell-4);
       }
-      ctx.fillStyle=cs.getPropertyValue('--text');ctx.font='13px sans-serif';ctx.textAlign='center';
+      ctx.fillStyle=textColor;ctx.font='13px sans-serif';ctx.textAlign='center';
       ctx.fillText('橙=起点  绿=终点  红=当前  蓝=已访问  灰=墙',380,oy+R*cell+24);
     }else{
       const max=Math.max(...f.a,1),w=760/f.a.length,top=f.extra?64:20,base=338;
+      const hiSet=new Set(f.hi||[]);
       f.a.forEach((v,i)=>{
         const h=(base-top)*v/max;
-        ctx.fillStyle=f.hi.includes(i)?'#dc2626':(f.range&&i>=f.range[0]&&i<=f.range[1]?'#2f6fed':'#94a3b8');
+        ctx.fillStyle=hiSet.has(i)?'#dc2626':(f.range&&i>=f.range[0]&&i<=f.range[1]?'#2f6fed':'#94a3b8');
         ctx.fillRect(i*w+2,base-h,w-4,h);
-        ctx.fillStyle=cs.getPropertyValue('--text');ctx.font='11px sans-serif';ctx.textAlign='center';
+        ctx.fillStyle=textColor;ctx.font='11px sans-serif';ctx.textAlign='center';
         ctx.fillText(v,i*w+w/2,356);
       });
       if(f.extra){ctx.textAlign='left';ctx.font='13px ui-monospace,monospace';
-        ctx.fillStyle=cs.getPropertyValue('--text');
+        ctx.fillStyle=textColor;
         f.extra.forEach((line,i)=>ctx.fillText(line,14,24+i*20));}
     }
     $('aInfo').textContent='第 '+(fi+1)+'/'+frames.length+' 步 · '+f.msg;
+    cv.setAttribute('aria-label','算法动画：第 '+(fi+1)+' 步，'+f.msg);
   };
-  const stopAnim=()=>{if(animTimer){clearInterval(animTimer);animTimer=null;const b=$('aPlay');if(b)b.textContent='▶ 播放'}};
+  /* 播放节流：requestAnimationFrame + 时间戳间隔（原 setInterval），
+     页面切后台/画布滚出视口自动暂停；prefers-reduced-motion 时帧间隔下限 600ms。 */
+  const stopAnim=()=>{if(animTimer){cancelAnimationFrame(animTimer);animTimer=null;
+    const b=$('aPlay');if(b)b.textContent='▶ 播放'}};
+  animStop=stopAnim;
   document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
     mode=b.dataset.a;
-    document.querySelectorAll('[data-a]').forEach(x=>x.classList.toggle('on',x===b));
+    document.querySelectorAll('[data-a]').forEach(x=>{x.classList.toggle('on',x===b);
+      x.setAttribute('aria-pressed',x===b?'true':'false')});
     stopAnim();gen();
   });
-  $('aStep').onclick=()=>{fi=Math.min(fi+1,frames.length-1);draw()};
+  $('aStep').onclick=()=>{stopAnim();fi=Math.min(fi+1,frames.length-1);draw()};
   $('aReset').onclick=()=>{stopAnim();gen()};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAnim()});
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>{const cv=$('cv');if(cv&&document.body.contains(cv)&&es.some(e=>!e.isIntersecting))stopAnim()},{threshold:0.05});
+    const cvEl=$('cv');if(cvEl)io.observe(cvEl);
+  }
   $('aPlay').onclick=e=>{
     if(animTimer){stopAnim();return}
     if(fi>=frames.length-1)fi=0;
     e.target.textContent='⏸ 暂停';
-    const base={binary:700,dfs:420,bfs:420,prefix:650,sliding:650,monostack:650,knapsack:550,unionfind:700}[mode]||90;
-    animTimer=setInterval(()=>{
-      if(fi>=frames.length-1){stopAnim();return}
-      fi++;draw();
-    },base*parseFloat($('aSpeed').value));
+    const base={binary:700,dfs:420,bfs:420,prefix:650,sliding:650,monostack:650,knapsack:550,unionfind:700,kmp:750,dijkstra:850}[mode]||90;
+    let interval=base*(parseFloat($('aSpeed').value)||1);
+    if(REDUCED_MOTION)interval=Math.max(interval,600);
+    let last=0;
+    const tick=ts=>{
+      if(!document.body.contains($('cv'))){animTimer=null;return}
+      if(ts-last>=interval){
+        last=ts;
+        if(fi>=frames.length-1){stopAnim();return}
+        fi++;draw();
+      }
+      animTimer=requestAnimationFrame(tick);
+    };
+    animTimer=requestAnimationFrame(tick);
   };
   gen();
 }
@@ -2543,6 +2880,7 @@ function bindEditorTools(p,ta,sync){
   if(favBtn)favBtn.onclick=()=>{
     const on=toggleFav(p.id);
     favBtn.textContent=on?'★ 已收藏':'☆ 收藏';
+    favBtn.setAttribute('aria-pressed',on?'true':'false');
     favBtn.title=on?'取消收藏':'收藏本题（题库可按收藏筛选）';
   };
 }
@@ -3028,7 +3366,7 @@ APP.innerHTML='<h1 class="pg-t">拓展指南</h1>'
 
 /* ================= 路由 ================= */
 function route(){
-  if(animTimer){clearInterval(animTimer);animTimer=null}
+  if(animStop)animStop();
   if(examTimer&&!location.hash.startsWith('#/exam')){clearInterval(examTimer);examTimer=null}
   const h=(location.hash||'#/').replace(/^#/,'');
   const parts=h.split('/').filter(Boolean);

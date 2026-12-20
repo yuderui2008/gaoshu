@@ -75,3 +75,28 @@ var EXPLAIN_UPGRADES_20261220={
 };
 (window.PROBLEMS||[]).forEach(function(p){var ex=EXPLAIN_UPGRADES_20261220[p.id];if(ex)p.explain=ex;});
 })();
+
+/* ===== 2026-12-20 第2轮扩容：模板闪卡 40→55（追加式，不改上方任何已有内容；按题面去重） ===== */
+(function(){
+var NEW_CARDS_20261220_R2=[
+{"q":"线段树：单点加、区间和查询，节点存什么？pushup 怎么写？","a":"struct Seg{int n;vector<long long> t;\n void build(int p,int l,int r,vector<long long>&a){...}\n void pushup(int p){t[p]=t[p*2]+t[p*2+1];}\n void add(int p,int l,int r,int pos,long long v){\n  if(l==r){t[p]+=v;return;}\n  int m=(l+r)/2;\n  if(pos<=m)add(p*2,l,m,pos,v);else add(p*2+1,m+1,r,pos,v);\n  pushup(p);}\n long long query(int p,int l,int r,int L,int R){\n  if(L<=l&&r<=R)return t[p];\n  int m=(l+r)/2;long long s=0;\n  if(L<=m)s+=query(p*2,l,m,L,R);\n  if(R>m)s+=query(p*2+1,m+1,r,L,R);\n  return s;}};\n// 数组开 4n；单点改区间查 O(log n)，区间改要加懒标记"},
+{"q":"Floyd 全源最短路：三重循环顺序为什么 k 在最外层？","a":"for(int k=1;k<=n;k++)          // 中转点必须最外层\n for(int i=1;i<=n;i++)\n  for(int j=1;j<=n;j++)\n   d[i][j]=min(d[i][j],d[i][k]+d[k][j]);\n// 含义：只许经过前 k 个点中转时 i→j 的最短路\n// d[i][i]=0，无边 INF；有负环看 d[i][i]<0\n// O(n^3)，n≤400 左右可用；判可达性同理用或运算"},
+{"q":"Bellman-Ford / SPFA：有负边求最短路怎么做？怎么判负环？","a":"// Bellman-Ford：松弛全部边 n-1 轮\nfor(int i=0;i<n-1;i++)\n for(auto [u,v,w]:edges)\n  if(dist[u]+w<dist[v])dist[v]=dist[u]+w;\n// 第 n 轮还能松弛 => 存在负环\n// SPFA：队列优化，只松弛 dist 变小的点\nqueue<int> q;vector<int> inq(n),cnt(n);\n// cnt[v]>=n 说明负环；最坏仍 O(nm)，别当万能"},
+{"q":"扩展欧几里得求逆元：a 在 mod p 下的逆元什么时候存在？","a":"long long exgcd(long long a,long long b,long long &x,long long &y){\n if(b==0){x=1;y=0;return a;}\n long long g=exgcd(b,a%b,y,x);y-=a/b*x;return g;}\n// 解 ax+py=gcd(a,p)，gcd=1 时 x 即逆元（调整为正）\n// p 为质数且 a 不是 p 倍数时也可用快速幂 a^(p-2)%p\n// 求解 ax≡c (mod p)：先看 gcd(a,p) 是否整除 c"},
+{"q":"状态压缩 DP：n 个城市旅行商（TSP）状态怎么定义？复杂度？","a":"// dp[mask][i]：已走集合 mask、当前在 i 的最小花费\nint N=1<<n;\nvector<vector<int>> dp(N,vector<int>(n,INF));\ndp[1<<0][0]=0;\nfor(int mask=0;mask<N;mask++)\n for(int i=0;i<n;i++)if(mask>>i&1)\n  for(int j=0;j<n;j++)if(!(mask>>j&1))\n   dp[mask|1<<j][j]=min(dp[mask|1<<j][j],dp[mask][i]+w[i][j]);\n// 复杂度 O(n^2 2^n)，n≤16~18；枚举子集 for(sub=mask;sub;sub=(sub-1)&mask)"},
+{"q":"活动选择 / 区间调度：最多选多少个不重叠区间？贪心策略？","a":"sort(v.begin(),v.end(),[](auto &a,auto &b){return a.r<b.r;});\n// 按右端点升序！不是左端点\nint ans=0,last=-INF;\nfor(auto [l,r]:v)if(l>=last){ans++;last=r;}\n// 原理：结束越早，给后面留的空间越大（交换论证）\n// 变式：最少删几个区间 = 总数-最多保留；带权重要 DP+二分"},
+{"q":"二分图染色判定：BFS 怎么染？什么时候不是二分图？","a":"vector<int> col(n,-1);\nfor(int s=0;s<n;s++)if(col[s]<0){\n queue<int> q;q.push(s);col[s]=0;\n while(!q.empty()){int u=q.front();q.pop();\n  for(int v:g[u]){\n   if(col[v]<0){col[v]=col[u]^1;q.push(v);}\n   else if(col[v]==col[u])return false; // 同色相邻\n }}}\n// 等价：无奇环；每个连通块都要单独起染"},
+{"q":"线性筛（欧拉筛）：和埃氏筛区别？怎么顺便求素数个数？","a":"vector<int> primes;vector<bool> comp(N+1);\nfor(int i=2;i<=N;i++){\n if(!comp[i])primes.push_back(i);\n for(int p:primes){\n  if(1LL*i*p>N)break;\n  comp[i*p]=true;\n  if(i%p==0)break;   // 关键：保证每个合数只被最小质因子筛一次\n }}\n// O(n)；埃氏筛 O(n log log n) 但常数小、代码短"},
+{"q":"第 k 大数：nth_element 怎么用？手写快速选择注意什么？","a":"nth_element(a.begin(),a.begin()+k-1,a.end(),greater<int>());\nint ans=a[k-1]; // 平均 O(n)，它左边都>=它、右边都<=它\n// 升序第 k 小：nth_element(a.begin(),a.begin()+k-1,a.end())\n// 手写快选：partition 后只递归含 k 的一侧；\n// 基准随机选防退化 O(n^2)（有序输入取首元素最惨）"},
+{"q":"坐标离散化：值域大但个数少时怎么做？下标怎么映射？","a":"vector<long long> all=a;\nsort(all.begin(),all.end());\nall.erase(unique(all.begin(),all.end()),all.end());\n// 映射到 1..m（树状数组/线段树常用 1 起）\nauto get=[&](long long x){\n return int(lower_bound(all.begin(),all.end(),x)-all.begin())+1;};\n// 注意：区间加/查询的端点也要一起离散化，\n// 相邻坐标差>1 时可能要插入 x+1 防区间断裂"},
+{"q":"二维前缀和：子矩阵和公式？下标怎么定义防越界？","a":"// pre[i][j] = 左上角 (1,1)..(i,j) 的和，数组开 (n+1)x(m+1)\nfor(int i=1;i<=n;i++)for(int j=1;j<=m;j++)\n pre[i][j]=a[i][j]+pre[i-1][j]+pre[i][j-1]-pre[i-1][j-1];\n// 子矩阵 (x1,y1)..(x2,y2) 和：\nlong long s=pre[x2][y2]-pre[x1-1][y2]\n           -pre[x2][y1-1]+pre[x1-1][y1-1];\n// 容斥：减上、减左、补回左上；全程 long long"},
+{"q":"LCA 倍增：预处理什么？查询两点最近公共祖先步骤？","a":"// up[k][v] = v 向上跳 2^k 步的祖先，dep[v] 深度\nfor(int k=1;k<LOG;k++)for(int v=1;v<=n;v++)\n up[k][v]=up[k-1][up[k-1][v]];\n// 查询：先把深的点跳到同深度，再从大到小一起跳\n// 若 a==b 直接返回；最后答案是 up[0][a]\n// LOG 取 18~20（n≤2e5 取 18，1e6 取 20）；先 BFS/DFS 求 dep 和 up[0]"},
+{"q":"高精度乘小整数 / 加法：大数用数组怎么存？进位怎么处理？","a":"// 逆序存：a[0] 是个位，方便进位向高位走\nvector<int> mul(vector<int> a,int b){\n long long carry=0;\n for(int i=0;i<(int)a.size();i++){\n  long long cur=a[i]*1LL*b+carry;\n  a[i]=cur%10;carry=cur/10;}\n while(carry){a.push_back(carry%10);carry/=10;}\n return a;}\n// 输出从高位逆序打印；结果为 0 时只输出一个 0\n// 加法同理逐位相加；减法先比大小再借位"},
+{"q":"日期模拟：两日期相差天数怎么做？闰年和月天数易错点？","a":"auto leap=[](int y){return y%4==0&&y%100!=0||y%400==0;};\nint md[13]={0,31,28,31,30,31,30,31,31,30,31,30,31};\n// 转成绝对天数再相减：days(y,m,d)\nlong long days=0;\nfor(int y=1;y<Y;y++)days+=leap(y)?366:365;\nfor(int m=1;m<M;m++)days+=md[m]+(m==2&&leap(Y));\ndays+=D;\n// 年份大时整段用 400 年周期优化；注意 && 优先级高于 ||"},
+{"q":"位运算技巧：lowbit、枚举子集、判断 2 的幂、交换两数？","a":"int lowbit=x&-x;              // 取最低位的 1\n__builtin_popcount(x);        // 二进制中 1 的个数\n__builtin_ctz(x);             // 末尾 0 的个数（x≠0）\nbool isPow2=x>0&&(x&(x-1))==0;\nfor(int sub=mask;sub;sub=(sub-1)&mask){} // 枚举非空子集\n// 异或：a^a=0，a^0=a；找只出现一次的数全异或\n// 移位 1<<k 在 k≥31 溢出，要写 1LL<<k"}
+];
+window.CARDS=window.CARDS||[];
+var seenQ={};
+window.CARDS.forEach(function(c){if(c&&c.q)seenQ[c.q]=1;});
+NEW_CARDS_20261220_R2.forEach(function(c){if(!seenQ[c.q]){seenQ[c.q]=1;window.CARDS.push(c);}});
+})();
