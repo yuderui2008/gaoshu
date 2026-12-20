@@ -376,7 +376,7 @@ select:focus,input:focus,textarea.txt-in:focus{
   --p-green:#15803d; --p-orange:#c2410c; --p-gold:#854d0e; --p-slate:#52637a;
   --on-p:#ffffff;
   /* 语义色加深，保证小字/白字对比度 */
-  --accent:#2563eb; --accent2:#1d4ed8; --text2:#54677f;
+  --accent:#2563eb; --accent2:#1d4ed8; --text2:#43536b;
   --ok:#15803d; --warn:#b45309; --bad:#b91c1c; --purple:#6d28d9;
   --amber:#92400e; --teal:#0f766e;
   --rainbow:linear-gradient(90deg,var(--p-blue),var(--p-teal),var(--p-green),var(--p-gold),
@@ -388,15 +388,34 @@ select:focus,input:focus,textarea.txt-in:focus{
   --p-green:#34d399; --p-orange:#fb923c; --p-gold:#facc15; --p-slate:#94a3b8;
   --on-p:#0a0f1e;
 }
-/* ---- 背景花纹：细波点 + 三色光晕 ---- */
+/* ---- 整体页面背景（重点）：多色渐变铺底 + 波点 + 网格 + 同心圆几何纹 + 光晕 ----
+   全部 CSS 生成、固定不随滚动；卡片/正文/代码区均为不透明底色，可读性不受影响。
+   底纹最深处次级文字对比度仍 >4.5（浅色 text2 已同步加深，深色底纹为深色调）。 */
 body{
   background:
-    radial-gradient(circle,color-mix(in srgb,var(--text2) 15%,transparent) 1px,transparent 1.4px),
-    radial-gradient(900px 420px at 85% -120px,color-mix(in srgb,var(--accent) 15%,transparent),transparent 65%),
-    radial-gradient(700px 380px at -10% 0,color-mix(in srgb,var(--teal) 11%,transparent),transparent 60%),
-    radial-gradient(640px 360px at 55% 115%,color-mix(in srgb,var(--p-violet) 9%,transparent),transparent 62%),
-    var(--bg);
-  background-size:22px 22px,auto,auto,auto,auto;
+    /* 波点（与网格错位） */
+    radial-gradient(circle,color-mix(in srgb,var(--text2) 20%,transparent) 1.1px,transparent 1.6px),
+    /* 网格线 */
+    linear-gradient(90deg,color-mix(in srgb,var(--p-blue) 10%,transparent) 1px,transparent 1px),
+    linear-gradient(0deg,color-mix(in srgb,var(--p-blue) 10%,transparent) 1px,transparent 1px),
+    /* 右上 / 左下同心圆几何纹 */
+    repeating-radial-gradient(circle at 108% -14%,transparent 0 36px,
+      color-mix(in srgb,var(--p-violet) 16%,transparent) 36px 37.5px,transparent 37.5px 74px),
+    repeating-radial-gradient(circle at -10% 114%,transparent 0 36px,
+      color-mix(in srgb,var(--p-teal) 16%,transparent) 36px 37.5px,transparent 37.5px 74px),
+    /* 三色光晕 */
+    radial-gradient(920px 440px at 88% -130px,color-mix(in srgb,var(--accent) 17%,transparent),transparent 65%),
+    radial-gradient(740px 400px at -12% -20px,color-mix(in srgb,var(--p-teal) 15%,transparent),transparent 62%),
+    radial-gradient(780px 420px at 58% 118%,color-mix(in srgb,var(--p-rose) 12%,transparent),transparent 64%),
+    /* 多色渐变铺底：蓝→青→金→玫红→紫斜向过渡 */
+    linear-gradient(155deg,
+      color-mix(in srgb,var(--p-blue) 13%,var(--bg)) 0%,
+      color-mix(in srgb,var(--p-teal) 11%,var(--bg)) 28%,
+      color-mix(in srgb,var(--p-gold) 9%,var(--bg)) 52%,
+      color-mix(in srgb,var(--p-rose) 9%,var(--bg)) 76%,
+      color-mix(in srgb,var(--p-violet) 13%,var(--bg)) 100%);
+  background-size:22px 22px,28px 28px,28px 28px,auto,auto,auto,auto,auto,auto;
+  background-position:11px 11px,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0;
   background-attachment:fixed;
 }
 footer{
