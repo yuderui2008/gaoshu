@@ -467,6 +467,29 @@ nav#topnav::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2p
   border-color:color-mix(in srgb,var(--ok) 38%,transparent)}
 footer::before{content:"";position:absolute;top:-1px;left:0;right:0;height:2px;
   background:linear-gradient(90deg,transparent,var(--c1b),var(--c2b),var(--c4b),var(--c3b),transparent);opacity:.55}
+/* —— 给作者点 Star：顶栏入口 + 页脚一栏（琥珀语义色，与多色装饰层一致） —— */
+#topnav a.star-link{color:var(--warn);font-weight:650}
+#topnav a.star-link:hover{color:var(--warn);background:var(--warnbg)}
+.star-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);
+  border:1px solid color-mix(in srgb,var(--warn) 34%,var(--border));
+  border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  padding:14px 18px;margin:2px 0 16px}
+.star-bar .star-ico{font-size:22px;line-height:1;flex:0 0 auto}
+.star-bar .star-txt{flex:1 1 260px;min-width:0}
+.star-bar .star-txt b{display:block;color:var(--text);font-size:14.5px;line-height:1.45}
+.star-bar .star-txt span{color:var(--text2);font-size:12.5px;line-height:1.6}
+.star-bar a.star-btn{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;
+  font:650 13.5px/1 inherit;color:#7c2d12;text-decoration:none;
+  background:linear-gradient(135deg,#fde68a,#f59e0b);
+  border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);border-radius:10px;
+  padding:11px 16px;box-shadow:0 2px 8px color-mix(in srgb,var(--warn) 30%,transparent);
+  transition:transform .15s var(--ease),box-shadow .15s var(--ease)}
+.star-bar a.star-btn:hover{color:#7c2d12;transform:translateY(-1px);
+  box-shadow:0 5px 14px color-mix(in srgb,var(--warn) 38%,transparent)}
+.star-bar a.star-btn:active{transform:scale(.98)}
+@media(max-width:640px){#topnav a.star-link .star-word{display:none}
+  .star-bar{gap:10px;padding:13px 15px}.star-bar a.star-btn{width:100%;justify-content:center}}
 /* —— 页标题下多色短线 —— */
 h1.pg-t{position:relative;padding-bottom:9px}
 h1.pg-t::after{content:"";position:absolute;left:0;bottom:0;width:56px;height:3px;border-radius:99px;
@@ -694,12 +717,20 @@ pre.code::-webkit-scrollbar-thumb,pre.io::-webkit-scrollbar-thumb,
   <a class="nlink" data-nav="learn" href="#/learn">学习</a>
   <a class="nlink" data-nav="status" href="#/status">记录</a>
   <a class="nlink" data-nav="extend" href="#/extend">拓展</a>
+  <a class="nlink star-link" href="https://github.com/yuderui2008/gaoshu" target="_blank" rel="noopener noreferrer" title="去 GitHub 给作者点个 Star">⭐<span class="star-word"> Star</span></a>
   <span class="spacer"></span>
   <span class="pill" id="navProg"></span>
   <button class="ghost-btn" id="themeBtn" title="切换深浅色">☾</button>
 </div></nav>
 <main id="app"></main>
-<footer><div class="wrap">PtrOJ · 指针特训营 — 纯前端单文件网页，手机 / 电脑浏览器直接打开 ·
+<footer><div class="wrap">
+  <div class="star-bar">
+    <span class="star-ico" aria-hidden="true">⭐</span>
+    <div class="star-txt"><b>觉得这个特训营有帮助？</b>
+    <span>去 GitHub 给作者点个 Star，支持一下，也方便以后找回这个站。</span></div>
+    <a class="star-btn" href="https://github.com/yuderui2008/gaoshu" target="_blank" rel="noopener noreferrer">⭐ 给作者点个 Star</a>
+  </div>
+  PtrOJ · 指针特训营 — 纯前端单文件网页，手机 / 电脑浏览器直接打开 ·
 评测通道：Godbolt（主）/ Piston / Wandbox · 学习进度与提交记录保存在本机浏览器</div></footer>
 <noscript>本站需要启用 JavaScript。</noscript>
 <script>
