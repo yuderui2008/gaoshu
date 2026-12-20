@@ -397,6 +397,260 @@ pre.code::-webkit-scrollbar-thumb,pre.io::-webkit-scrollbar-thumb,.console::-web
   .btn{padding:11px 14px}
 }
 #codeTa:focus,#stdinTa:focus{border:none!important;box-shadow:none}
+
+/* ============================================================
+   多色 + 花纹装饰层（2026-12-20，用户要求「增加别的颜色和花纹」）
+   纯 CSS 追加层：不改结构/逻辑/localStorage/导出码。
+   配色逻辑：8 个专题各一代表色（技能树顺序 基础→链表），
+   难度/状态沿用语义色但加深到白字对比度 >4.5；
+   花纹全部 CSS 生成：地址格子网格、波点、渐变光晕、斜纹进度条。
+   ============================================================ */
+:root{
+  --c1:#115e59; --c2:#1d4ed8; --c3:#be185d; --c4:#6d28d9;
+  --c5:#a21caf; --c6:#9a3412; --c7:#065f46; --c8:#92400e;
+  --c1b:#14b8a6; --c2b:#3b82f6; --c3b:#ec4899; --c4b:#8b5cf6;
+  --c5b:#d946ef; --c6b:#f97316; --c7b:#10b981; --c8b:#f59e0b;
+}
+[data-theme="dark"]{
+  --c1:#2dd4bf; --c2:#60a5fa; --c3:#f472b6; --c4:#a78bfa;
+  --c5:#e879f9; --c6:#fb923c; --c7:#34d399; --c8:#fbbf24;
+  --c1b:#2dd4bf; --c2b:#60a5fa; --c3b:#f472b6; --c4b:#a78bfa;
+  --c5b:#e879f9; --c6b:#fb923c; --c7b:#34d399; --c8b:#fbbf24;
+}
+/* —— 页面背景：地址格子网格 + 三处渐变光晕，向下淡出 —— */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(520px 320px at 6% -70px,color-mix(in srgb,var(--c1b) 15%,transparent),transparent 65%),
+    radial-gradient(560px 340px at 97% -50px,color-mix(in srgb,var(--c4b) 14%,transparent),transparent 65%),
+    radial-gradient(460px 300px at 55% -120px,color-mix(in srgb,var(--c3b) 8%,transparent),transparent 65%),
+    linear-gradient(color-mix(in srgb,var(--accent) 5%,transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb,var(--accent) 5%,transparent) 1px,transparent 1px);
+  background-size:auto,auto,auto,28px 28px,28px 28px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,transparent 580px);
+  mask-image:linear-gradient(180deg,#000 0,transparent 580px)}
+main,footer{position:relative;z-index:1}
+main{max-width:1120px;margin:0 auto;padding-left:20px;padding-right:20px}
+@media(max-width:640px){main{padding-left:13px;padding-right:13px}}
+::selection{background:var(--c4b);color:#fff}
+/* —— 顶栏：底部多色渐变线、各页代表色、logo 三色渐变、已解决 pill 转绿 —— */
+nav#topnav{border-bottom:none}
+nav#topnav::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg,var(--c1b),var(--c2b) 22%,var(--c4b) 45%,var(--c3b) 65%,var(--c6b) 85%,var(--c8b));
+  opacity:.8}
+.brand .logo{background:linear-gradient(135deg,var(--c1b),var(--c2b) 55%,var(--c4b))}
+#topnav a.nlink[data-nav="home"].on{color:var(--c1);background:color-mix(in srgb,var(--c1b) 13%,transparent)}
+#topnav a.nlink[data-nav="problems"].on{color:var(--c2);background:color-mix(in srgb,var(--c2b) 13%,transparent)}
+#topnav a.nlink[data-nav="learn"].on{color:var(--c4);background:color-mix(in srgb,var(--c4b) 13%,transparent)}
+#topnav a.nlink[data-nav="status"].on{color:var(--c8);background:color-mix(in srgb,var(--c8b) 15%,transparent)}
+#topnav a.nlink[data-nav="extend"].on{color:var(--c3);background:color-mix(in srgb,var(--c3b) 13%,transparent)}
+.pill{color:var(--ok);background:var(--okbg);
+  border-color:color-mix(in srgb,var(--ok) 38%,transparent)}
+footer::before{content:"";position:absolute;top:-1px;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--c1b),var(--c2b),var(--c4b),var(--c3b),transparent);opacity:.55}
+/* —— 页标题下多色短线 —— */
+h1.pg-t{position:relative;padding-bottom:9px}
+h1.pg-t::after{content:"";position:absolute;left:0;bottom:0;width:56px;height:3px;border-radius:99px;
+  background:linear-gradient(90deg,var(--c1b),var(--c2b),var(--c4b))}
+/* —— 主按钮蓝紫渐变；深色下改深字保对比度 —— */
+.btn{background:linear-gradient(135deg,var(--accent),var(--c4))}
+.btn:hover{background:linear-gradient(135deg,var(--accent2),var(--c4))}
+.btn-ghost{background:var(--surface)}
+.btn-ghost:hover{background:var(--surface2)}
+.btn-danger{background:transparent}
+.btn-danger:hover{background:var(--badbg)}
+[data-theme="dark"] .btn{color:#0b1220}
+[data-theme="dark"] .btn-ghost{color:var(--text)}
+[data-theme="dark"] .btn-danger{color:var(--bad)}
+[data-theme="dark"] .chip.on,[data-theme="dark"] .seg button.sel{color:#0b1220}
+/* —— Hero：顶部多色条 + 右侧波点/地址格 + 标题渐变字 —— */
+.hero::before{content:"";position:absolute;top:0;right:0;width:48%;height:100%;pointer-events:none;
+  background:
+    radial-gradient(circle at 1.5px 1.5px,color-mix(in srgb,var(--c4b) 30%,transparent) 1.5px,transparent 1.7px),
+    linear-gradient(color-mix(in srgb,var(--c2b) 10%,transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb,var(--c2b) 10%,transparent) 1px,transparent 1px);
+  background-size:18px 18px,36px 36px,36px 36px;background-position:right top;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 55%);
+  mask-image:linear-gradient(90deg,transparent,#000 55%)}
+.hero::after{content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--c1b),var(--c2b),var(--c4b),var(--c3b),var(--c8b))}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+.hero h1{background:linear-gradient(92deg,var(--text) 30%,var(--c2) 68%,var(--c4));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}}
+.hero .wm{color:color-mix(in srgb,var(--c4b) 16%,transparent)}
+@media(max-width:640px){.hero::before{width:70%;opacity:.6}}
+/* —— 首页三项统计：已解决绿 / 累计提交蓝 / 测验成绩琥珀，角落波点 —— */
+.stat{position:relative;overflow:hidden;border-top:3px solid var(--topicb,var(--border2))}
+.stat::after{content:"";position:absolute;top:0;right:0;width:64px;height:44px;pointer-events:none;
+  background:radial-gradient(circle at 1.5px 1.5px,color-mix(in srgb,var(--topicb) 42%,transparent) 1.5px,transparent 1.7px);
+  background-size:11px 11px;
+  -webkit-mask-image:linear-gradient(215deg,#000,transparent 75%);
+  mask-image:linear-gradient(215deg,#000,transparent 75%)}
+.stats .stat:nth-child(1){--topic:var(--c7);--topicb:var(--c7b)}
+.stats .stat:nth-child(2){--topic:var(--c2);--topicb:var(--c2b)}
+.stats .stat:nth-child(3){--topic:var(--c8);--topicb:var(--c8b)}
+.stat b{color:var(--topic,var(--text))}
+/* —— 首页三入口卡：手册紫 / 题库蓝 / 测验玫红，顶部渐变条 + 角落波点 —— */
+.cards3 .card{position:relative;overflow:hidden}
+.cards3 .card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--topicb),color-mix(in srgb,var(--topicb) 35%,transparent))}
+.cards3 .card::after{content:"";position:absolute;bottom:0;right:0;width:76px;height:52px;pointer-events:none;
+  background:radial-gradient(circle at 1.5px 1.5px,color-mix(in srgb,var(--topicb) 38%,transparent) 1.5px,transparent 1.7px);
+  background-size:11px 11px;
+  -webkit-mask-image:linear-gradient(325deg,#000,transparent 75%);
+  mask-image:linear-gradient(325deg,#000,transparent 75%)}
+.cards3 .card:nth-child(1){--topic:var(--c4);--topicb:var(--c4b)}
+.cards3 .card:nth-child(2){--topic:var(--c2);--topicb:var(--c2b)}
+.cards3 .card:nth-child(3){--topic:var(--c3);--topicb:var(--c3b)}
+.cards3 .card h3{color:var(--topic)}
+@media(hover:hover){.cards3 .card:hover{border-color:color-mix(in srgb,var(--topicb) 55%,transparent)}}
+/* —— 通用卡片（带标题的）：顶部淡多色发丝线 + 标题菱形标记 —— */
+.card:has(>h3){position:relative;overflow:hidden}
+.card:has(>h3)::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;opacity:.6;
+  background:linear-gradient(90deg,var(--c1b),var(--c2b) 35%,var(--c4b) 65%,var(--c3b))}
+.card>h3::before{content:"";display:inline-block;width:8px;height:8px;margin-right:9px;border-radius:2px;
+  transform:rotate(45deg) translateY(-1px);
+  background:linear-gradient(135deg,var(--c2b),var(--c4b))}
+.cards3 .card>h3::before{display:none}
+/* —— 技能树：8 专题各一色（顶条/标题/进度条/当前节点光圈） —— */
+.skill-flow .skill-node:nth-of-type(1){--topic:var(--c1);--topicb:var(--c1b)}
+.skill-flow .skill-node:nth-of-type(2){--topic:var(--c2);--topicb:var(--c2b)}
+.skill-flow .skill-node:nth-of-type(3){--topic:var(--c3);--topicb:var(--c3b)}
+.skill-flow .skill-node:nth-of-type(4){--topic:var(--c4);--topicb:var(--c4b)}
+.skill-flow .skill-node:nth-of-type(5){--topic:var(--c5);--topicb:var(--c5b)}
+.skill-flow .skill-node:nth-of-type(6){--topic:var(--c6);--topicb:var(--c6b)}
+.skill-flow .skill-node:nth-of-type(7){--topic:var(--c7);--topicb:var(--c7b)}
+.skill-flow .skill-node:nth-of-type(8){--topic:var(--c8);--topicb:var(--c8b)}
+.skill-node{border-top:3px solid var(--topicb,var(--border2));
+  background:linear-gradient(180deg,color-mix(in srgb,var(--topicb) 8%,var(--surface)),var(--surface2) 58%)}
+.skill-node h4{color:var(--topic,var(--text))}
+.skill-flow .skill-node .bar i{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 6px,transparent 6px 12px),
+  linear-gradient(90deg,var(--topicb),color-mix(in srgb,var(--topicb) 62%,var(--c4b)))}
+.skill-node.cur{border-color:var(--topicb);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--topicb) 14%,var(--surface)),var(--surface) 62%);
+  box-shadow:0 0 0 1px var(--topicb),0 6px 18px color-mix(in srgb,var(--topicb) 26%,transparent)}
+.skill-node.done{background:linear-gradient(180deg,color-mix(in srgb,var(--topicb) 8%,var(--okbg)),var(--okbg) 60%)}
+.skill-arrow{color:var(--c4b)}
+/* —— 掌握度/概念类别看板：行首色点 + 专题名同色，悬停淡染 —— */
+.card:not(.table-card) .tbl:has(tbody .bar) tbody tr:nth-child(8n+1){--topic:var(--c1);--topicb:var(--c1b)}
+.card:not(.table-card) .tbl:has(tbody .bar) tbody tr:nth-child(8n+2){--topic:var(--c2);--topicb:var(--c2b)}
+.card:not(.table-card) .tbl:has(tbody .bar) tbody tr:nth-child(8n+3){--topic:var(--c3);--topicb:var(--c3b)}
+.card:not(.table-card) .tbl:has(tbody .bar) tbody tr:nth-child(8n+4){--topic:var(--c4);--topicb:var(--c4b)}
+.card:not(.table-card) .tbl:has(tbody .bar) tbody tr:nth-child(8n+5){--topic:var(--c5);--topicb:var(--c5b)}
+.card:not(.table-card) .tbl:has(tbody .bar) tbody tr:nth-child(8n+6){--topic:var(--c6);--topicb:var(--c6b)}
+.card:not(.table-card) .tbl:has(tbody .bar) tbody tr:nth-child(8n+7){--topic:var(--c7);--topicb:var(--c7b)}
+.card:not(.table-card) .tbl:has(tbody .bar) tbody tr:nth-child(8n+8){--topic:var(--c8);--topicb:var(--c8b)}
+.card:not(.table-card) .tbl:has(tbody .bar) tbody tr{transition:background-color .13s var(--ease)}
+.card:not(.table-card) .tbl:has(tbody .bar) tbody tr:hover{background:color-mix(in srgb,var(--topicb) 7%,transparent)}
+.card:not(.table-card) .tbl:has(tbody .bar) td:first-child b{color:var(--topic,var(--text))}
+.card:not(.table-card) .tbl:has(tbody .bar) td:first-child::before{content:"";display:inline-block;
+  width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px;
+  background:var(--topicb,var(--border2));box-shadow:0 0 0 3px color-mix(in srgb,var(--topicb) 20%,transparent)}
+.tbl:has(.bar) .bar i:not(.ok):not(.warn):not(.bad){
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 6px,transparent 6px 12px),
+  linear-gradient(90deg,var(--topicb,var(--accent)),color-mix(in srgb,var(--topicb,var(--accent)) 62%,var(--c4b)))}
+/* —— 进度条：地址格刻度底 + 斜纹填充（状态色保留语义） —— */
+.bar{background:repeating-linear-gradient(90deg,var(--surface3) 0 10px,
+  color-mix(in srgb,var(--surface3) 55%,var(--border2)) 10px 11px)}
+.bar i{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 6px,transparent 6px 12px),
+  linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--purple)))}
+.bar i.ok{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 6px,transparent 6px 12px),
+  linear-gradient(90deg,var(--ok),color-mix(in srgb,var(--ok) 60%,#2dd4bf))}
+.bar i.warn{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 6px,transparent 6px 12px),
+  linear-gradient(90deg,var(--warn),var(--c8b))}
+.bar i.bad{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 6px,transparent 6px 12px),
+  linear-gradient(90deg,var(--bad),var(--c3b))}
+/* —— 难度徽章：入门绿 / 普及−蓝 / 普及琥珀（按内联色区分，白字对比度 >4.5） —— */
+.bdg[style*="#22c55e"]{background:linear-gradient(135deg,#15803d,#166534)!important}
+.bdg[style*="#3b82f6"]{background:linear-gradient(135deg,#1d4ed8,#1e40af)!important}
+.bdg[style*="#f59e0b"]{background:linear-gradient(135deg,#b45309,#92400e)!important}
+.bdg[style*="var(--ok)"]{background:linear-gradient(135deg,#15803d,#0f766e)!important;
+  box-shadow:0 2px 8px color-mix(in srgb,var(--ok) 38%,transparent)}
+/* —— 标签/错因标签四色轮换 —— */
+.tag:nth-of-type(4n+1){color:var(--c1);border-color:color-mix(in srgb,var(--c1b) 45%,transparent);background:color-mix(in srgb,var(--c1b) 9%,transparent)}
+.tag:nth-of-type(4n+2){color:var(--c3);border-color:color-mix(in srgb,var(--c3b) 45%,transparent);background:color-mix(in srgb,var(--c3b) 9%,transparent)}
+.tag:nth-of-type(4n+3){color:var(--c4);border-color:color-mix(in srgb,var(--c4b) 45%,transparent);background:color-mix(in srgb,var(--c4b) 9%,transparent)}
+.tag:nth-of-type(4n+4){color:var(--c6);border-color:color-mix(in srgb,var(--c6b) 45%,transparent);background:color-mix(in srgb,var(--c6b) 9%,transparent)}
+/* —— 状态 pill 化：AC 绿 / WA·待复习 红 / RE 紫 / CE·TLE 琥珀橙 —— */
+.tp-s{padding:1px 9px;border-radius:999px;background:color-mix(in srgb,currentColor 11%,transparent)}
+.verdict{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 7px,transparent 7px 14px)}
+.v-AC{background-color:var(--ok)} .v-WA{background-color:var(--bad)}
+.v-RE{background-color:var(--purple)} .v-CE{background-color:var(--warn)}
+.v-TLE{background-color:var(--amber)} .v-PART{background-color:var(--c3b)}
+[data-theme="dark"] .verdict{color:#0a0e16}
+.fav-btn.on{background:linear-gradient(135deg,var(--warnbg),color-mix(in srgb,var(--c8b) 26%,transparent));
+  box-shadow:0 2px 8px color-mix(in srgb,var(--c8b) 34%,transparent)}
+/* —— 题库筛选 chips 选中色随类别：全部蓝/入门绿/普及−蓝/普及琥珀/错题本红/收藏金 —— */
+#dchips .chip:nth-child(1).on{background:var(--accent);border-color:var(--accent)}
+#dchips .chip:nth-child(2).on{background:#15803d;border-color:#15803d;color:#fff}
+#dchips .chip:nth-child(3).on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+#dchips .chip:nth-child(4).on{background:#b45309;border-color:#b45309;color:#fff}
+#dchips .chip:nth-child(5).on{background:#dc2626;border-color:#dc2626;color:#fff}
+#dchips .chip:nth-child(6).on{background:#b45309;border-color:#b45309;color:#fff}
+[data-theme="dark"] #dchips .chip:nth-child(n+2).on{color:#fff}
+/* —— 学习手册章节导航：左侧色条轮换 —— */
+.lnav .chip{box-shadow:inset 3px 0 0 var(--topicb,var(--border2)),var(--shadow-sm)}
+.lnav .chip:nth-child(8n+1){--topicb:var(--c1b)} .lnav .chip:nth-child(8n+2){--topicb:var(--c2b)}
+.lnav .chip:nth-child(8n+3){--topicb:var(--c3b)} .lnav .chip:nth-child(8n+4){--topicb:var(--c4b)}
+.lnav .chip:nth-child(8n+5){--topicb:var(--c5b)} .lnav .chip:nth-child(8n+6){--topicb:var(--c6b)}
+.lnav .chip:nth-child(8n+7){--topicb:var(--c7b)} .lnav .chip:nth-child(8n+8){--topicb:var(--c8b)}
+.lnav .chip.on{background:linear-gradient(90deg,color-mix(in srgb,var(--topicb) 20%,var(--surface)),var(--surface));
+  color:var(--text);border-color:color-mix(in srgb,var(--topicb) 55%,transparent)}
+/* —— 错因标签选择器选中四色轮换 —— */
+.tagchip:nth-child(4n+1).on{background:var(--c1);border-color:var(--c1)}
+.tagchip:nth-child(4n+2).on{background:var(--c3);border-color:var(--c3)}
+.tagchip:nth-child(4n+3).on{background:var(--c4);border-color:var(--c4)}
+.tagchip:nth-child(4n+4).on{background:var(--c6);border-color:var(--c6)}
+[data-theme="dark"] .tagchip.on{color:#0b1220}
+/* —— 推荐横幅：三色渐变洗 + 右侧波点 —— */
+.rec-banner{position:relative;overflow:hidden;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--c1b) 12%,var(--surface)),
+    color-mix(in srgb,var(--c2b) 10%,var(--surface)) 52%,color-mix(in srgb,var(--c4b) 12%,var(--surface)));
+  border-color:color-mix(in srgb,var(--c2b) 32%,transparent)}
+.rec-banner::after{content:"";position:absolute;top:0;right:0;width:110px;height:100%;pointer-events:none;
+  background:radial-gradient(circle at 1.5px 1.5px,color-mix(in srgb,var(--c4b) 34%,transparent) 1.5px,transparent 1.7px);
+  background-size:12px 12px;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000);
+  mask-image:linear-gradient(90deg,transparent,#000)}
+/* —— 提示框分色：tip 青 / why 紫 / notice 蓝 / warnbox 琥珀 —— */
+.tip{border-left-color:var(--c1b);background:color-mix(in srgb,var(--c1b) 9%,var(--surface))}
+.why{border-left-color:var(--c4b);background:color-mix(in srgb,var(--c4b) 9%,var(--surface))}
+.notice{border-left-color:var(--c2b);background:color-mix(in srgb,var(--c2b) 8%,var(--surface))}
+.warnbox{border-left-color:var(--c8b);background:color-mix(in srgb,var(--c8b) 10%,var(--surface))}
+/* —— 题目页：小节标题四色、折叠区左色条、代码区左色条 —— */
+.stmt h2:nth-of-type(4n+1){color:var(--c2);border-bottom-color:color-mix(in srgb,var(--c2b) 42%,transparent)}
+.stmt h2:nth-of-type(4n+2){color:var(--c1);border-bottom-color:color-mix(in srgb,var(--c1b) 42%,transparent)}
+.stmt h2:nth-of-type(4n+3){color:var(--c4);border-bottom-color:color-mix(in srgb,var(--c4b) 42%,transparent)}
+.stmt h2:nth-of-type(4n+4){color:var(--c3);border-bottom-color:color-mix(in srgb,var(--c3b) 42%,transparent)}
+details.fold{border-left:3px solid color-mix(in srgb,var(--c2b) 60%,transparent)}
+details.fold.sol{border-left-color:color-mix(in srgb,var(--c4b) 65%,transparent)}
+details.fold summary:hover{background:color-mix(in srgb,var(--c2b) 7%,transparent)}
+details.fold.sol summary:hover{background:color-mix(in srgb,var(--c4b) 8%,transparent)}
+pre.code{border-left:3px solid color-mix(in srgb,var(--c4b) 55%,transparent)}
+pre.io{border-left:3px solid color-mix(in srgb,var(--c1b) 55%,transparent)}
+/* —— 内存实验室：演示区波点底、内存格四色淡染、箭头转紫 —— */
+.demo{background:
+  radial-gradient(circle at 1.5px 1.5px,color-mix(in srgb,var(--c2b) 13%,transparent) 1.5px,transparent 1.7px),
+  var(--surface);
+  background-size:18px 18px,auto;border-top:3px solid color-mix(in srgb,var(--c4b) 55%,transparent)}
+svg rect.bx,svg rect.bc{fill:color-mix(in srgb,var(--c2b) 9%,var(--surface2))}
+svg rect:nth-of-type(4n+2).bx,svg rect:nth-of-type(4n+2).bc{fill:color-mix(in srgb,var(--c1b) 11%,var(--surface2))}
+svg rect:nth-of-type(4n+3).bx,svg rect:nth-of-type(4n+3).bc{fill:color-mix(in srgb,var(--c3b) 9%,var(--surface2))}
+svg rect:nth-of-type(4n+4).bx,svg rect:nth-of-type(4n+4).bc{fill:color-mix(in srgb,var(--c8b) 12%,var(--surface2))}
+svg rect.bc:hover{stroke:var(--c3b)}
+svg rect.bc.cur{stroke:var(--c4b)}
+svg path.ar{stroke:var(--c4b)}
+/* —— 表格：表头淡蓝洗、题号蓝、行悬停渐变 —— */
+.tbl th{background:linear-gradient(180deg,color-mix(in srgb,var(--c2b) 8%,var(--surface)),var(--surface))}
+.table-card .tbl td:nth-child(2){color:var(--c2);font-weight:600}
+.tbl tr.rrow:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--c1b) 7%,transparent),
+  color-mix(in srgb,var(--c2b) 7%,transparent) 55%,color-mix(in srgb,var(--c4b) 7%,transparent))}
+/* —— 概念测验选项悬停紫边；滚动条渐变 —— */
+.opt:hover{border-color:color-mix(in srgb,var(--c4b) 60%,transparent);
+  background:color-mix(in srgb,var(--c4b) 5%,var(--surface))}
+.opt.right,.opt.wrong{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.10) 0 7px,transparent 7px 14px)}
+pre.code::-webkit-scrollbar-thumb,pre.io::-webkit-scrollbar-thumb,
+.console::-webkit-scrollbar-thumb,.table-card::-webkit-scrollbar-thumb{
+  background:linear-gradient(90deg,var(--c2b),var(--c4b))}
 </style>
 </head>
 <body>
