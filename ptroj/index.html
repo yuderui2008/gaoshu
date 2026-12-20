@@ -3475,6 +3475,12 @@ async function submitJudge(p){
     + '<div class="tp-list" id="tpList"></div><div id="jdTail"></div>';
   $('btnCancel').onclick = () => { cancelled = true; $('jdChan').textContent = '正在取消…'; };
   const chanMsg = m => { const el = $('jdChan'); if (el) el.textContent = m; };
+  const finishHead = text => {
+    const stat = $('jdStat'); if (stat) stat.textContent = text;
+    const spin = box.querySelector('.spin'); if (spin) spin.remove();
+    const chan = $('jdChan'); if (chan) chan.remove();
+    const cancel = $('btnCancel'); if (cancel) cancel.remove();
+  };
   let pass = 0, ce = null, lastCh = '', afxFail = null;
   let hasTLE = false;
   for (let i = 0; i < n; i++){
@@ -3510,6 +3516,7 @@ async function submitJudge(p){
       detail: st === 'AC' ? null : { in:p.tests[i].in, exp:p.tests[i].out, got } });
   }
   if (cancelled){
+    finishHead('已取消');
     $('jdTail').innerHTML = '<p class="muted">评测已取消。代码和草稿都还在，网络恢复后重新提交即可。</p>';
     $('btnSubmit').disabled = false; $('btnRun').disabled = false;
     return;
@@ -3535,6 +3542,7 @@ async function submitJudge(p){
         : '<a class="btn" href="#/problems">回题库</a>') + '</div>';
   }
   if (pass !== n) tail += autoFixHtml({ src:src, verdict: ce ? 'CE' : (afxFail ? afxFail.st : 'WA'), compile: ce ? ce.msg : '', exp: afxFail && afxFail.exp, got: afxFail && afxFail.got, input: afxFail && afxFail.input, stderr: afxFail && afxFail.stderr, pass:pass, total:n });
+  finishHead('评测完成 · 通过 ' + pass + '/' + n);
   $('jdTail').innerHTML = tail;
   subs.unshift({ ts: Date.now(), pid: p.id,
     v: ce ? 'CE' : (pass === n ? 'AC' : (hasTLE ? 'TLE' : 'WA')), score, pass, total: n });
