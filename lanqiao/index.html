@@ -495,9 +495,73 @@ function viewLearn(idx){
   $('doneChk').onchange=e=>{done[s.id]=e.target.checked;store.set('done',done);if(e.target.checked)bumpActivity();drawChips();updateNav()};
 }
 
+/* ================= 进度码导出/导入 ================= */
+function progressPayload(){
+  const ex=store.get('exam',null);let exam=null;
+  if(ex&&ex.finished){try{const sc=examScore(ex);exam={total:sc.total,fill:sc.fill,prog:sc.prog,at:ex.finishedAt,mins:ex.mins}}catch(e){}}
+  return {v:1,site:'lanqiao',ts:Date.now(),
+    totals:{problems:PROBLEMS.length,sections:secs.length,tests:totalTests},
+    ac:Object.keys(judge).filter(id=>judge[id]&&judge[id].ac),
+    judge:Object.fromEntries(Object.entries(judge).map(([id,j])=>[id,{passed:j.passed,total:j.total,ac:!!j.ac}])),
+    wrong:Object.keys(wrong),srs:srs,
+    done:Object.keys(done).filter(k=>done[k]),
+    subsCount:subs.length,subs:subs.slice(0,30),
+    activity:activity,exam:exam};
+}
+function makeProgressCode(){
+  const json=JSON.stringify(progressPayload());
+  return 'LQPROG1.'+btoa(unescape(encodeURIComponent(json))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function parseProgressCode(code){
+  code=String(code||'').trim();
+  const m=code.match(/LQPROG1\.([A-Za-z0-9_-]+)/);if(!m)throw new Error('没找到 LQPROG1 进度码');
+  let b64=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b64.length%4)b64+='=';
+  const obj=JSON.parse(decodeURIComponent(escape(atob(b64))));
+  if(obj.site!=='lanqiao'||obj.v!==1)throw new Error('进度码版本不对');
+  return obj;
+}
+function importProgressCode(code){
+  const o=parseProgressCode(code);
+  Object.entries(o.judge||{}).forEach(([id,j])=>{if(!byId[id])return;const prev=judge[id];
+    judge[id]={passed:Math.max(j.passed||0,prev?prev.passed:0),total:j.total||(prev?prev.total:0),ac:!!(j.ac||(prev&&prev.ac))}});
+  (o.wrong||[]).forEach(id=>{if(byId[id]&&!(judge[id]&&judge[id].ac))wrong[id]=1});
+  Object.entries(o.srs||{}).forEach(([id,v])=>{if(byId[id]&&wrong[id])srs[id]=v});
+  (o.done||[]).forEach(id=>{done[id]=true});
+  const seen=new Set(subs.map(x=>x.ts+'|'+x.pid+'|'+x.v+'|'+x.pass));
+  (o.subs||[]).forEach(x=>{const k=x.ts+'|'+x.pid+'|'+x.v+'|'+x.pass;if(!seen.has(k)){subs.push(x);seen.add(k)}});
+  subs.sort((a,b)=>b.ts-a.ts);subs=subs.slice(0,200);
+  Object.entries(o.activity||{}).forEach(([d,n])=>{activity[d]=Math.max(activity[d]||0,n||0)});
+  store.set('judge',judge);store.set('wrong',wrong);store.set('srs',srs);store.set('done',done);
+  store.set('subs',subs);store.set('activity',activity);updateNav();
+  return o;
+}
+function progressCardHtml(){
+  const ex=store.get('exam',null);let examTxt='模拟考：未完成';
+  if(ex&&ex.finished){try{examTxt='模拟考：'+examScore(ex).total+'/150'}catch(e){}}
+  return '<div class="card"><h3 style="margin-top:0">进度导出（同步给 Alan / Muse 看板）</h3>'
+    +'<p class="muted" style="margin-top:0">当前：AC '+acCount()+'/'+PROBLEMS.length+' · 错题 '+Object.keys(wrong).length
+    +' · 学习打卡 '+Object.keys(done).filter(k=>done[k]).length+'/'+secs.length+' 节 · 提交 '+subs.length+' 次 · '+examTxt+'</p>'
+    +'<div class="row"><button class="btn btn-sm" id="progGen">生成进度码</button>'
+    +'<button class="btn btn-ghost btn-sm" id="progCopy">复制进度码</button><span id="progMsg" class="muted"></span></div>'
+    +'<textarea id="progCode" readonly rows="4" style="width:100%;margin-top:10px" placeholder="点「生成进度码」，把整段复制发给 Alan，或粘贴进 Muse 里的蓝桥杯进度看板"></textarea>'
+    +'<p class="muted">进度码只含做题/打卡统计，不含代码草稿。换电脑恢复进度：把进度码粘到下面导入（合并，不覆盖已有成绩）。</p>'
+    +'<textarea id="progImport" rows="3" style="width:100%" placeholder="粘贴 LQPROG1. 开头的进度码"></textarea>'
+    +'<div class="row" style="margin-top:8px"><button class="btn btn-ghost btn-sm" id="progImportBtn">导入进度码</button><span id="progImportMsg" class="muted"></span></div></div>';
+}
+function bindProgressCard(){
+  const gen=$('progGen');if(!gen)return;
+  gen.onclick=()=>{$('progCode').value=makeProgressCode();$('progMsg').textContent='已生成，复制整段发给 Alan 即可';};
+  $('progCopy').onclick=async()=>{if(!$('progCode').value)$('progCode').value=makeProgressCode();
+    try{await navigator.clipboard.writeText($('progCode').value);$('progMsg').textContent='已复制 ✓'}
+    catch(e){$('progCode').select();document.execCommand('copy');$('progMsg').textContent='已选中，手动复制'}};
+  $('progImportBtn').onclick=()=>{try{const o=importProgressCode($('progImport').value);
+      $('progImportMsg').textContent='导入成功：AC '+(o.ac||[]).length+' 题，刷新页面看最新统计';}
+    catch(e){$('progImportMsg').textContent='导入失败：'+e.message}};
+}
+
 /* ================= 记录 ================= */
 function viewStatus(){
-  let h='<h1 class="pg-t">提交记录</h1>';
+  let h='<h1 class="pg-t">提交记录</h1>'+progressCardHtml();
   if(!subs.length){
     h+='<div class="card"><p style="margin:0">还没有提交记录。去<a href="#/problems">题库</a>写第一题吧。</p></div>';
   }else{
@@ -512,6 +576,7 @@ function viewStatus(){
       +'<p class="muted">清空只删提交记录、AC 成绩和错题本，学习打卡与代码草稿保留。</p>';
   }
   APP.innerHTML=h;
+  bindProgressCard();
   const clr=$('clrSubs');
   if(clr){let armed=false;clr.onclick=()=>{
     if(!armed){armed=true;clr.textContent='再点一次确认清空';return}

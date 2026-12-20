@@ -7,3 +7,4 @@
 进度与提交记录保存在浏览器 localStorage，换设备不互通。
 
 在线地址：https://yuderui2008.github.io/gaoshu/lanqiao/
+记录页可生成 LQPROG1 进度码（AC/错题/打卡/模拟考统计），复制发给 Alan 或粘贴进 Muse 进度看板同步；也可粘贴进度码导入恢复（合并）。
