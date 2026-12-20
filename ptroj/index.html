@@ -211,6 +211,29 @@ svg path.ar{fill:none;stroke:var(--accent);stroke-width:2}
   padding:8px 12px;margin:10px 0;font-size:13.5px;color:var(--text2)}
 .pager{display:flex;gap:8px;margin:16px 0 4px}
 .pager .btn{flex:1}
+
+/* —— 技能树 / 掌握度 / 收藏 / 复盘（2026-12-20 大优化） —— */
+.skill-flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:10px 0}
+.skill-node{flex:1 1 118px;min-width:118px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface2)}
+.skill-node.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.skill-node.done{border-color:var(--ok)}
+.skill-node h4{margin:0 0 2px;font-size:14.5px}
+.skill-node .muted{font-size:12px;line-height:1.5}
+.skill-arrow{align-self:center;color:var(--text2);font-weight:700}
+.bar{height:8px;border-radius:99px;background:var(--border);overflow:hidden;margin:7px 0 5px;min-width:70px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.bar i.ok{background:var(--ok)} .bar i.bad{background:var(--bad)} .bar i.warn{background:var(--warn)}
+.rec-banner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--weak);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:14px}
+.fav-btn{background:transparent;border:1px solid var(--border);border-radius:8px;cursor:pointer;color:var(--text2);min-width:36px;min-height:34px;font-size:16px;line-height:1;padding:4px 8px}
+.fav-btn.on{color:var(--warn);border-color:var(--warn)}
+.tagchip{min-height:36px;padding:4px 12px;border-radius:18px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:13px;cursor:pointer}
+.tagchip.on{background:var(--warn);border-color:var(--warn);color:#fff;font-weight:600}
+.note-ta{width:100%;min-height:84px;margin-top:10px;border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--surface2);color:var(--text);font:14px/1.7 inherit;resize:vertical}
+.ed:fullscreen{background:var(--surface);display:flex;flex-direction:column}
+.ed:fullscreen .ed-body{flex:1;height:auto}
+.ed.ed-full{position:fixed;inset:0;z-index:200;background:var(--surface);display:flex;flex-direction:column;margin:0;border-radius:0}
+.ed.ed-full .ed-body{flex:1;height:auto}
+@media(max-width:640px){.skill-node{flex-basis:calc(50% - 8px)}.skill-arrow{display:none}}
 </style>
 </head>
 <body>
@@ -1808,7 +1831,7 @@ const QUIZ_N = 10;
 function quizHome(){
   qi = 0; qok = 0; qwrong = [];
   qOrder = QZ.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, QUIZ_N);
-  $('quiz').innerHTML = '<button class="btn" id="qstart">开始测验</button>';
+  $('quiz').innerHTML = '<button class="btn" id="qstart">开始测验</button>' + quizCatHtml();
   $('qstart').onclick = quizQ;
 }
 function quizQ(){
@@ -1827,8 +1850,9 @@ function quizQ(){
       else x.classList.add('dim');
     });
     if (right) qok++; else qwrong.push(qOrder[qi]);
+    quizCatRecord(qOrder[qi], right);
     $('qwhy').innerHTML = '<div class="why"><b>'+(right ? '答对了' : '答错了')+'。</b> '+q.w+'</div>'
-      + '<button class="btn" id="qnext">'+(qi+1 < QZ.length ? '下一题' : '看成绩')+'</button>';
+      + '<button class="btn" id="qnext">'+(qi+1 < QUIZ_N ? '下一题' : '看成绩')+'</button>';
     $('qnext').onclick = () => { qi++; qi < QUIZ_N ? quizQ() : quizEnd(); };
   });
 }
@@ -1843,7 +1867,14 @@ function quizEnd(){
     qwrong.forEach(i => { h += '<li style="font-size:13px">'+esc(QZ[i].q)+'<br><span style="color:var(--text2)">'+QZ[i].w+'</span></li>'; });
     h += '</ul>';
   }
-  h += '<div class="btns"><button class="btn" id="qagain">再测一次</button><button class="btn-ghost btn" id="qhome">回目录</button></div></div>';
+  const roundCat = {};
+  qOrder.forEach(idx => { const c = QZ_CAT[idx] || '其他';
+    roundCat[c] = roundCat[c] || { ok:0, total:0 }; roundCat[c].total++;
+    if (qwrong.indexOf(idx) < 0) roundCat[c].ok++; });
+  h += '<p style="margin:10px 0 2px">本轮类别：' + Object.keys(roundCat).map(c =>
+    '<span class="tag">' + esc(c) + ' ' + roundCat[c].ok + '/' + roundCat[c].total + '</span>').join('') + '</p>';
+  h += '<div class="btns"><button class="btn" id="qagain">再测一次</button><button class="btn-ghost btn" id="qhome">回目录</button></div></div>'
+    + quizCatHtml();
   $('quiz').innerHTML = h;
   $('qagain').onclick = quizHome;
   $('qhome').onclick = () => { location.hash = '#/learn/0'; };
@@ -1882,6 +1913,171 @@ if (!store.get('ptroj_srs') && subs.length){
   if (Object.keys(srs).length) saveSrs();
 }
 const byId = {}; PROBLEMS.forEach(p => byId[p.id] = p);
+/* ================= 技能树 / 掌握度 / 收藏 / 复盘 / 概念类别（2026-12-20） ================= */
+/* 每题只归入一个主专题，8 个节点正好覆盖全部 30 题，掌握度不重复计数 */
+const SKILL_NODES = [
+  { key:'basic',  name:'基础',     learn:2,  desc:'& 取址、* 解引用、传址改本体', ids:['P1016','P1001'] },
+  { key:'array',  name:'数组',     learn:3,  desc:'指针遍历、双指针、行指针',     ids:['P1002','P1007','P1003','P1008','P1017','P1025','P1015','P1009','P1024'] },
+  { key:'string', name:'字符串',   learn:4,  desc:'char* 扫描、\\0 封口、双指针', ids:['P1004','P1006','P1005','P1014','P1026','P1022','P1011'] },
+  { key:'func',   name:'函数',     learn:5,  desc:'传址、返回指针、函数指针',     ids:['P1012','P1018','P1029','P1023'] },
+  { key:'double', name:'二级指针', learn:7,  desc:'char**、指针数组、改指向',     ids:['P1013','P1019','P1027'] },
+  { key:'struct', name:'结构体',   learn:10, desc:'结构体指针与 ->',              ids:['P1020'] },
+  { key:'malloc', name:'动态内存', learn:8,  desc:'malloc / realloc / free',      ids:['P1010','P1021','P1028'] },
+  { key:'linked', name:'链表',     learn:10, desc:'结点、头插、遍历释放',         ids:['P1030'] },
+];
+const NODE_OF = {};
+SKILL_NODES.forEach(n => n.ids.forEach(id => NODE_OF[id] = n));
+let notes = {}; try { notes = JSON.parse(store.get('ptroj_notes') || '{}'); } catch(e){}
+let favs = {}; try { favs = JSON.parse(store.get('ptroj_favs') || '{}'); } catch(e){}
+let quizCat = {}; try { quizCat = JSON.parse(store.get('ptroj_quizcat') || '{}'); } catch(e){}
+let edFont = parseFloat(store.get('ptroj_edfont')) || 12.5;
+function saveNotes(){ try { store.set('ptroj_notes', JSON.stringify(notes)); } catch(e){} }
+function saveFavs(){ try { store.set('ptroj_favs', JSON.stringify(favs)); } catch(e){} }
+function saveQuizCat(){ try { store.set('ptroj_quizcat', JSON.stringify(quizCat)); } catch(e){} }
+function isFav(id){ return !!favs[id]; }
+function toggleFav(id){ if (favs[id]) delete favs[id]; else favs[id] = true; saveFavs(); return isFav(id); }
+const ERR_TAGS = ['解引用混淆','指针步长','越界','\\0 封口','边界条件','传址/传值','内存释放','输入输出格式','语法细节','思路没想清'];
+function nodeStats(node){
+  const ids = node.ids.filter(id => byId[id]);
+  const ac = ids.filter(id => solved[id]).length;
+  const mySubs = subs.filter(x => ids.indexOf(x.pid) >= 0);
+  const acSubs = mySubs.filter(x => x.v === 'AC').length;
+  const due = ids.filter(id => srs[id] && srs[id].due <= Date.now()).length;
+  const wrongs = ids.reduce((a,id) => a + ((srs[id] && srs[id].wrongs) || 0), 0);
+  const next = ids.filter(id => !solved[id])
+    .sort((a,b) => (byId[a].diff - byId[b].diff) || (ids.indexOf(a) - ids.indexOf(b)))[0] || null;
+  return { node, ids, ac, total:ids.length, pct:ids.length ? ac / ids.length : 0,
+    tries:mySubs.length, acSubs, acc:mySubs.length ? acSubs / mySubs.length : null,
+    due, wrongs, next, explored: ac > 0 || mySubs.length > 0 };
+}
+function masteryLabel(st){
+  if (st.ac >= st.total) return ['已掌握','ok'];
+  if (!st.explored) return ['未探索',''];
+  if (st.pct >= 0.6 && !st.due) return ['巩固中','warn'];
+  return ['待加强','bad'];
+}
+function nextRecommendation(){
+  const due = srsDueList();
+  if (due.length) return { id:due[0], reason:'错题到期，先复习这一道' };
+  for (const node of SKILL_NODES){
+    const st = nodeStats(node);
+    if (st.next) return { id:st.next, reason:'技能树当前节点「' + node.name + '」的下一题（' + st.ac + '/' + st.total + '）' };
+  }
+  const favNext = PROBLEMS.find(p => favs[p.id] && !solved[p.id]);
+  if (favNext) return { id:favNext.id, reason:'收藏里还没解决的题' };
+  return null;
+}
+function recBannerHtml(){
+  const r = nextRecommendation();
+  if (!r) return '<div class="rec-banner"><b>下一题推荐</b><span>30 题全部解决，去随堂测验验收，或翻速查表复习。</span>'
+    + '<a class="btn btn-sm" href="#/learn/12">去测验</a></div>';
+  return '<div class="rec-banner"><b>下一题推荐</b><span>' + esc(r.reason) + '：</span>'
+    + '<a class="btn btn-sm" href="#/problem/' + r.id + '">' + r.id + ' ' + esc(byId[r.id].title) + ' →</a></div>';
+}
+function skillTreeHtml(){
+  const stats = SKILL_NODES.map(nodeStats);
+  const curIdx = stats.findIndex(st => st.ac < st.total);
+  let h = '<div class="card"><h3 style="margin-top:0">指针技能树学习路径</h3>'
+    + '<p class="muted" style="margin:0">基础 → 数组 → 字符串 → 函数 → 二级指针 → 结构体 → 动态内存 → 链表。'
+    + '当前节点高亮，点节点里的题目直达下一题，点「手册」补概念。</p>' + recBannerHtml() + '<div class="skill-flow">';
+  stats.forEach((st, i) => {
+    const lab = masteryLabel(st);
+    if (i) h += '<span class="skill-arrow">→</span>';
+    h += '<div class="skill-node' + (i === curIdx ? ' cur' : '') + (st.ac >= st.total ? ' done' : '') + '">'
+      + '<h4>' + (i+1) + '. ' + esc(st.node.name) + ' <span class="bdg2' + (lab[1] === 'ok' ? ' ok' : lab[1] === 'bad' ? ' no' : '') + '">' + lab[0] + '</span></h4>'
+      + '<div class="muted">' + esc(st.node.desc) + '</div>'
+      + '<div class="bar"><i class="' + lab[1] + '" style="width:' + Math.round(st.pct * 100) + '%"></i></div>'
+      + '<div class="mono" style="font-size:12.5px">' + st.ac + '/' + st.total + ' 已解决'
+      + (st.due ? ' · <span style="color:var(--bad)">' + st.due + ' 道待复习</span>' : '') + '</div>'
+      + '<div style="margin-top:6px;font-size:13px">'
+      + (st.next ? '<a href="#/problem/' + st.next + '">下一题 ' + st.next + ' ' + esc(byId[st.next].title) + '</a>'
+                 : '<span style="color:var(--ok)">本节点完成 ✓</span>')
+      + ' · <a href="#/learn/' + st.node.learn + '">手册</a></div></div>';
+  });
+  return h + '</div></div>';
+}
+function errTagStats(){
+  const cnt = {};
+  Object.values(notes).forEach(n => (n.tags || []).forEach(t => cnt[t] = (cnt[t] || 0) + 1));
+  return Object.keys(cnt).sort((a,b) => cnt[b] - cnt[a]).map(t => [t, cnt[t]]);
+}
+function masteryHtml(){
+  const stats = SKILL_NODES.map(nodeStats);
+  const explored = stats.filter(st => st.explored && st.ac < st.total)
+    .sort((a,b) => (a.pct - b.pct) || ((a.acc == null ? 1 : a.acc) - (b.acc == null ? 1 : b.acc)));
+  const weak = explored[0];
+  let h = '<div class="card"><h3 style="margin-top:0">专题掌握度看板</h3>';
+  if (stats.every(st => st.ac >= st.total)) h += '<p style="margin:0 0 8px">全部专题已掌握，保持错题复习即可。</p>';
+  else if (weak) h += '<p style="margin:0 0 8px">当前弱项：<b>' + esc(weak.node.name) + '</b>（' + weak.ac + '/' + weak.total
+    + '，正确率 ' + (weak.acc == null ? '暂无提交数据' : Math.round(weak.acc * 100) + '%') + '）'
+    + (weak.next ? '，建议先做 <a href="#/problem/' + weak.next + '">' + weak.next + ' ' + esc(byId[weak.next].title) + '</a>' : '')
+    + '，或回看<a href="#/learn/' + weak.node.learn + '">对应手册章</a>。</p>';
+  else h += '<p style="margin:0 0 8px">还没有提交数据，从技能树「基础」节点开始，掌握度会自动生成。</p>';
+  h += '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>专题</th><th>进度</th><th>提交</th><th>正确率</th><th>状态</th></tr></thead><tbody>'
+    + stats.map(st => {
+      const lab = masteryLabel(st);
+      return '<tr><td><b>' + esc(st.node.name) + '</b></td>'
+        + '<td><div class="bar"><i class="' + lab[1] + '" style="width:' + Math.round(st.pct * 100) + '%"></i></div>'
+        + '<span class="mono dim">' + st.ac + '/' + st.total + '</span></td>'
+        + '<td class="mono">' + st.tries + '</td>'
+        + '<td class="mono">' + (st.acc == null ? '—' : Math.round(st.acc * 100) + '%') + '</td>'
+        + '<td>' + lab[0] + (st.due ? ' · ' + st.due + ' 待复习' : '') + (st.wrongs ? ' · 累计错 ' + st.wrongs : '') + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  const tags = errTagStats();
+  if (tags.length) h += '<p style="margin:10px 0 0">高频错因：' + tags.map(x =>
+    '<span class="tag">' + esc(x[0]) + ' ×' + x[1] + '</span>').join('') + '</p>';
+  return h + '</div>';
+}
+/* 概念题类别（与 QZ 同序，20 题） */
+const QZ_CAT = ['基础解引用','基础解引用','数组与退化','数组与退化','指针运算','函数与传址','声明读法','动态内存','const 与声明','二级指针',
+  '二维数组','字符串','基础解引用','数组与退化','结构体','函数指针','指针运算','基础解引用','动态内存','声明读法'];
+const QZ_CAT_LEARN = { '基础解引用':2, '数组与退化':3, '指针运算':4, '函数与传址':5, '声明读法':6, '动态内存':8,
+  'const 与声明':9, '二级指针':7, '二维数组':6, '字符串':4, '结构体':10, '函数指针':10 };
+function quizCatRecord(idx, right){
+  const cat = QZ_CAT[idx] || '其他';
+  const e = quizCat[cat] || { ok:0, total:0 };
+  e.total++; if (right) e.ok++;
+  quizCat[cat] = e; saveQuizCat();
+}
+function quizCatRows(){
+  return Object.keys(quizCat).filter(c => quizCat[c] && quizCat[c].total)
+    .map(c => ({ cat:c, ok:quizCat[c].ok, total:quizCat[c].total, pct:quizCat[c].ok / quizCat[c].total }))
+    .sort((a,b) => (a.pct - b.pct) || (b.total - a.total));
+}
+function quizCatHtml(){
+  const rows = quizCatRows();
+  if (!rows.length) return '<div class="card"><h3 style="margin-top:0">概念题类别弱项</h3>'
+    + '<p class="muted" style="margin:0">还没做过<a href="#/learn/12">随堂测验</a>。做完一轮，这里按类别统计对错，指出最弱的概念。</p></div>';
+  const weak = rows.find(r => r.pct < 1);
+  let h = '<div class="card"><h3 style="margin-top:0">概念题类别弱项（累计）</h3>';
+  if (weak) h += '<p style="margin:0 0 8px">最弱类别：<b>' + esc(weak.cat) + '</b>（' + weak.ok + '/' + weak.total + '）'
+    + '，建议回看<a href="#/learn/' + (QZ_CAT_LEARN[weak.cat] == null ? 13 : QZ_CAT_LEARN[weak.cat]) + '">对应手册章</a>再测一轮。</p>';
+  else h += '<p style="margin:0 0 8px">已测类别全部答对，概念很扎实。</p>';
+  h += '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>类别</th><th>答对</th><th>正确率</th><th></th></tr></thead><tbody>'
+    + rows.map(r => '<tr><td><b>' + esc(r.cat) + '</b></td><td class="mono">' + r.ok + '/' + r.total + '</td>'
+      + '<td><div class="bar"><i class="' + (r.pct >= 0.8 ? 'ok' : r.pct >= 0.5 ? 'warn' : 'bad') + '" style="width:' + Math.round(r.pct * 100) + '%"></i></div></td>'
+      + '<td class="mono">' + Math.round(r.pct * 100) + '%</td></tr>').join('')
+    + '</tbody></table></div></div>';
+  return h;
+}
+function notesListHtml(){
+  const ids = Object.keys(notes).filter(id => byId[id] && ((notes[id].tags || []).length || (notes[id].note || '').trim()));
+  if (!ids.length) return '';
+  return '<div class="card"><h3 style="margin-top:0">复盘笔记（' + ids.length + ' 道）</h3>'
+    + ids.map(id => '<div style="padding:6px 0;border-bottom:1px dashed var(--border)">'
+      + '<a href="#/problem/' + id + '">' + id + ' ' + esc(byId[id].title) + '</a>'
+      + (notes[id].tags || []).map(t => '<span class="tag">' + esc(t) + '</span>').join('')
+      + ((notes[id].note || '').trim() ? '<div class="muted" style="white-space:pre-wrap">' + esc(notes[id].note) + '</div>' : '')
+      + '</div>').join('') + '</div>';
+}
+function favListHtml(){
+  const ids = PROBLEMS.filter(p => favs[p.id]).map(p => p.id);
+  if (!ids.length) return '';
+  return '<div class="card"><h3 style="margin-top:0">我的收藏（' + ids.length + ' 道）</h3>'
+    + ids.map(id => '<a class="chip" style="margin:0 6px 6px 0" href="#/problem/' + id + '">★ ' + id + ' ' + esc(byId[id].title)
+      + (solved[id] ? ' · 已解决' : '') + '</a>').join('') + '</div>';
+}
+
 /* 章节扩容后迁移已读标记：旧 10/11（测验/速查）-> 新 12/13，只执行一次 */
 if (!store.get('ptroj_v2')){
   if (readSet.has(10) || readSet.has(11)){
@@ -2340,7 +2536,7 @@ function viewHome(){
       <h3 style="margin:0 0 6px">测验 + 速查</h3>
       <p class="muted" style="margin:0">20 题池随机抽 10 题当场判分；速查表覆盖声明读法、常见坑与口诀。</p>
     </a>
-  </div>` + reviewCard() + recent;
+  </div>` + skillTreeHtml() + reviewCard() + recent;
 }
 function reviewCard(){
   const due = srsDueList();
@@ -2359,22 +2555,23 @@ function reviewCard(){
 
 let pFilter = -1;
 function viewProblems(){
-  APP.innerHTML = '<h1 class="pg-t">题库</h1><div class="chips" id="dchips"></div>'
+  APP.innerHTML = '<h1 class="pg-t">题库</h1>' + recBannerHtml() + '<div class="chips" id="dchips"></div>'
     + '<div class="card table-card" style="padding:4px 12px;overflow-x:auto"><table class="tbl">'
-    + '<thead><tr><th>状态</th><th>题号</th><th>题目</th><th>难度</th><th class="hide-m">标签</th><th>通过/提交</th></tr></thead>'
+    + '<thead><tr><th>状态</th><th>题号</th><th>题目</th><th>难度</th><th class="hide-m">标签</th><th>通过/提交</th><th>收藏</th></tr></thead>'
     + '<tbody id="ptbody"></tbody></table></div>'
     + '<p class="muted">点任意一行进入题目。评测为真实 GCC 编译（-O2），逐测试点判定，判定忽略行末多余空白。</p>';
   renderDChips(); renderPRows();
 }
 function renderDChips(){
-  const opts = [[-1,'全部'],[0,'入门'],[1,'普及−'],[2,'普及'],[3,'错题本']];
+  const opts = [[-1,'全部'],[0,'入门'],[1,'普及−'],[2,'普及'],[3,'错题本'],[4,'★ 收藏']];
   $('dchips').innerHTML = opts.map(o =>
     '<button class="chip' + (pFilter === o[0] ? ' on' : '') + '" data-d="' + o[0] + '">' + o[1] + '</button>').join('');
   [...$('dchips').children].forEach(b => b.onclick = () => { pFilter = +b.dataset.d; renderDChips(); renderPRows(); });
 }
 function renderPRows(){
-  $('ptbody').innerHTML = PROBLEMS
-    .filter(p => pFilter < 0 || (pFilter === 3 ? !!srs[p.id] : p.diff === pFilter))
+  const rows = PROBLEMS
+    .filter(p => pFilter < 0 || (pFilter === 3 ? !!srs[p.id] : pFilter === 4 ? !!favs[p.id] : p.diff === pFilter));
+  $('ptbody').innerHTML = rows.length ? rows
     .map(p => {
       const nTry = subs.filter(s => s.pid === p.id).length;
       const dueNow = srs[p.id] && srs[p.id].due <= Date.now();
@@ -2389,10 +2586,16 @@ function renderPRows(){
         + '<td><b>' + esc(p.title) + '</b></td>'
         + '<td>' + diffBadge(p) + '</td>'
         + '<td class="hide-m"><span class="muted">' + p.tags.map(esc).join(' · ') + '</span></td>'
-        + '<td class="mono dim">' + (solved[p.id] ? 1 : 0) + '/' + nTry + '</td></tr>';
-    }).join('');
-  [...$('ptbody').querySelectorAll('tr')].forEach(tr =>
+        + '<td class="mono dim">' + (solved[p.id] ? 1 : 0) + '/' + nTry + '</td>'
+        + '<td><button class="fav-btn' + (favs[p.id] ? ' on' : '') + '" data-fav="' + p.id + '" title="收藏/取消收藏">'
+        + (favs[p.id] ? '★' : '☆') + '</button></td></tr>';
+    }).join('')
+    : '<tr><td colspan="7" class="muted">' + (pFilter === 4 ? '还没有收藏。点题目右侧的 ☆ 收藏，之后在这里集中复习。' : '这个筛选下暂时没有题目。') + '</td></tr>';
+  [...$('ptbody').querySelectorAll('tr[data-id]')].forEach(tr =>
     tr.onclick = () => { location.hash = '#/problem/' + tr.dataset.id; });
+  [...$('ptbody').querySelectorAll('[data-fav]')].forEach(b => b.onclick = e => {
+    e.stopPropagation(); toggleFav(b.dataset.fav); renderPRows();
+  });
 }
 
 function viewProblem(pid){
@@ -2413,7 +2616,8 @@ function viewProblem(pid){
   </div>
   <div class="p-head">
     <h1><span class="pid">` + pid + `</span> ` + esc(p.title) + `</h1>` + diffBadge(p) +
-    p.tags.map(t => '<span class="tag">' + esc(t) + '</span>').join('') + pStat + `
+    p.tags.map(t => '<span class="tag">' + esc(t) + '</span>').join('') + pStat +
+    ' <button class="fav-btn' + (favs[pid] ? ' on' : '') + '" id="favBtn" title="收藏/取消收藏">' + (favs[pid] ? '★ 已收藏' : '☆ 收藏') + '</button>' + `
     <div class="muted" style="font-size:13px;margin-top:2px">时间限制（每个测试点）：` + (p.tl/1000).toFixed(2) + ` s</div>
   </div>
   <div class="chips" id="pnav"></div>
@@ -2435,11 +2639,14 @@ function viewProblem(pid){
         <button class="btn btn-ghost btn-sm" id="loadSol">把参考代码载入编辑器</button>
       </div></details>
     </section>
-    <section class="card ed">
+    <section class="card ed" id="edCard">
       <div class="ed-bar">
         <span class="mono dim" style="font-size:12.5px">C · GCC -O2 -std=c11</span>
         <span class="mono dim" id="curPos" style="font-size:12px">行 1，列 1</span>
         <span class="flex-sp"></span>
+        <button class="btn btn-ghost btn-sm" id="btnFontDown" title="减小编辑器字号">A−</button>
+        <button class="btn btn-ghost btn-sm" id="btnFontUp" title="增大编辑器字号">A+</button>
+        <button class="btn btn-ghost btn-sm" id="btnFull" title="编辑器全屏/退出全屏">⛶ 全屏</button>
         <button class="btn btn-ghost btn-sm" id="btnReset">重置</button>
         <button class="btn btn-ghost btn-sm" id="btnRun">运行 ▸</button>
         <button class="btn btn-sm" id="btnSubmit">提交评测</button>
@@ -2450,7 +2657,15 @@ function viewProblem(pid){
       <div id="runBox" class="console hidden"></div>
       <div id="judgeBox" class="judge hidden"></div>
     </section>
-  </div>`;
+  </div>
+  <section class="card" id="noteCard">
+    <h3 style="margin-top:0">错因标签 + 复盘笔记</h3>
+    <p class="muted" style="margin:0 0 8px">这道题错在哪？点选错因（可多选），再写一句复盘。自动保存到本机，记录页能看到高频错因，导出进度时会一并带走。</p>
+    <div class="btns" id="errTags" style="margin-top:0"></div>
+    <textarea class="note-ta" id="noteTa" placeholder="例：*p++ 先取值再移指针，我写成了 (*p)++ 把值改了。下次先想括号。"></textarea>
+    <div class="btns"><span class="muted" id="noteMsg"></span><span class="flex-sp"></span>
+    <button class="btn btn-ghost btn-sm" id="noteClear">清空本题笔记</button></div>
+  </section>`;
   const ta = $('codeTa');
   ta.value = saved != null ? saved : p.starter;
   updateGutter(); edSync();
@@ -2483,6 +2698,52 @@ function viewProblem(pid){
     try { store.set('ptroj_draft_' + pid, ta.value); } catch(e){}
     window.scrollTo(0, 0);
   };
+  /* 收藏 */
+  $('favBtn').onclick = () => {
+    const on = toggleFav(pid);
+    $('favBtn').className = 'fav-btn' + (on ? ' on' : '');
+    $('favBtn').textContent = on ? '★ 已收藏' : '☆ 收藏';
+  };
+  /* 编辑器字号 / 全屏 */
+  function applyEdFont(){
+    [$('gut'), $('hlLayer'), ta].forEach(el => { if (el){ el.style.fontSize = edFont + 'px'; el.style.lineHeight = '1.6'; } });
+    try { store.set('ptroj_edfont', String(edFont)); } catch(e){}
+  }
+  applyEdFont();
+  $('btnFontDown').onclick = () => { edFont = Math.max(11, Math.round((edFont - 1) * 10) / 10); applyEdFont(); ta.focus(); };
+  $('btnFontUp').onclick = () => { edFont = Math.min(19, Math.round((edFont + 1) * 10) / 10); applyEdFont(); ta.focus(); };
+  $('btnFull').onclick = () => {
+    const card = $('edCard');
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    if (card.classList.contains('ed-full')) { card.classList.remove('ed-full'); $('btnFull').textContent = '⛶ 全屏'; return; }
+    if (card.requestFullscreen) card.requestFullscreen().catch(() => card.classList.add('ed-full'));
+    else card.classList.add('ed-full');
+    setTimeout(() => ta.focus(), 50);
+  };
+  document.addEventListener('fullscreenchange', () => {
+    const b = $('btnFull'); if (b) b.textContent = document.fullscreenElement ? '退出全屏' : '⛶ 全屏';
+  });
+  /* 错因标签 + 复盘笔记 */
+  const myNote = notes[pid] || { tags:[], note:'' };
+  function renderErrTags(){
+    $('errTags').innerHTML = ERR_TAGS.map(t =>
+      '<button class="tagchip' + (myNote.tags.indexOf(t) >= 0 ? ' on' : '') + '" data-tag="' + esc(t) + '">' + esc(t) + '</button>').join('');
+    [...$('errTags').children].forEach(b => b.onclick = () => {
+      const t = b.dataset.tag, i = myNote.tags.indexOf(t);
+      if (i >= 0) myNote.tags.splice(i, 1); else myNote.tags.push(t);
+      persistNote(); renderErrTags();
+    });
+  }
+  function persistNote(){
+    myNote.ts = Date.now();
+    if (myNote.tags.length || (myNote.note || '').trim()) notes[pid] = myNote; else delete notes[pid];
+    saveNotes();
+    const m = $('noteMsg'); if (m) m.textContent = '已自动保存 ' + fmtTime(Date.now());
+  }
+  $('noteTa').value = myNote.note || '';
+  $('noteTa').addEventListener('input', () => { myNote.note = $('noteTa').value; persistNote(); });
+  $('noteClear').onclick = () => { myNote.tags = []; myNote.note = ''; $('noteTa').value = ''; persistNote(); renderErrTags(); };
+  renderErrTags();
   $('pnav').innerHTML = PROBLEMS.map(q =>
     '<button class="chip' + (q.id === pid ? ' on' : '') + (solved[q.id] ? ' seen' : '') + '" data-id="' + q.id + '" title="' + esc(q.title) + '">' + q.id + '</button>').join('');
   [...$('pnav').children].forEach(b => b.onclick = () => { location.hash = '#/problem/' + b.dataset.id; });
@@ -2517,7 +2778,7 @@ function viewLearn(i){
 }
 
 function viewStatus(){
-  let h = '<h1 class="pg-t">提交记录</h1>';
+  let h = '<h1 class="pg-t">提交记录</h1>' + skillTreeHtml() + masteryHtml() + quizCatHtml() + favListHtml() + notesListHtml();
   if (!subs.length){
     h += '<div class="card"><p style="margin:0">还没有提交记录。去<a href="#/problems">题库</a>写第一题吧。</p></div>';
   } else {
@@ -2558,7 +2819,7 @@ function viewStatus(){
 
 /* ================= 路由 ================= */
 /* ================= 进度迁移（导出 / 导入 / 内嵌初始化） ================= */
-const STATE_KEYS = ['ptroj_solved','ptroj_subs','ptroj_read','ptroj_quiz','ptroj_theme','ptroj_srs','ptroj_v2'];
+const STATE_KEYS = ['ptroj_solved','ptroj_subs','ptroj_read','ptroj_quiz','ptroj_theme','ptroj_srs','ptroj_v2','ptroj_notes','ptroj_favs','ptroj_quizcat','ptroj_edfont'];
 function collectState(){
   const st = {};
   STATE_KEYS.forEach(k => { const v = store.get(k); if (v != null) st[k] = v; });
@@ -2588,6 +2849,10 @@ function loadEmbedded(){
     subs = JSON.parse(store.get('ptroj_subs') || '[]');
     srs = JSON.parse(store.get('ptroj_srs') || '{}');
     readSet = new Set(JSON.parse(store.get('ptroj_read') || '[0]'));
+    notes = JSON.parse(store.get('ptroj_notes') || '{}');
+    favs = JSON.parse(store.get('ptroj_favs') || '{}');
+    quizCat = JSON.parse(store.get('ptroj_quizcat') || '{}');
+    edFont = parseFloat(store.get('ptroj_edfont')) || 12.5;
   } catch(e){}
 }
 function stateSection(){
