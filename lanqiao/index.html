@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>蓝桥杯复习 · C/C++ 大学 A 组</title>
-<meta name="description" content="蓝桥杯 C/C++ 大学 A 组复习站：章节学习、150 道在线判题、模拟考试、55 张模板闪卡、13 个算法动画。">
+<meta name="description" content="蓝桥杯 C/C++ 大学 A 组复习站：章节学习、165 道在线判题（165 道详细讲解）、模拟考试（40 道填空题池、防重复组卷）、55 张模板闪卡、13 个算法动画。">
 <link rel="preload" href="data.js" as="script">
 <style>
 :root{
@@ -452,7 +452,6 @@ h1.pg-t{padding-bottom:7px;background:var(--rainbow) left bottom/58px 3px no-rep
   background:linear-gradient(var(--surface),var(--surface)) padding-box,
     linear-gradient(135deg,var(--p-blue),var(--p-teal),var(--p-violet)) border-box}
 .card:has(.heat){box-shadow:inset 0 3px 0 var(--p-green),var(--shadow-sm)}
-.card:has(>.path-chips>span.chip){box-shadow:inset 0 3px 0 var(--p-gold),var(--shadow-sm)}
 /* ---- Hero：彩虹顶条 + 斜纹角饰 + 渐变水印 ---- */
 .hero{background:
   radial-gradient(circle,color-mix(in srgb,var(--p-blue) 13%,transparent) 1.2px,transparent 1.7px) right -6px top -6px/18px 18px,
@@ -585,22 +584,6 @@ h1.pg-t{padding-bottom:7px;background:var(--rainbow) left bottom/58px 3px no-rep
 a.chip.path-chip.seen{color:color-mix(in srgb,var(--p-green) 80%,var(--text));font-weight:600;
   border-color:color-mix(in srgb,var(--p-green) 48%,var(--border))}
 a.chip.path-chip:not(.seen):hover{border-color:color-mix(in srgb,var(--p-blue) 55%,var(--border))}
-/* ---- 成就徽章 11 色：解锁填色描边，未解锁虚线褪色 ---- */
-.path-chips>span.chip{--a:var(--p-green);border-style:dashed;color:var(--text2);filter:saturate(.35)}
-.path-chips>span.chip:nth-child(2){--a:var(--p-blue)}
-.path-chips>span.chip:nth-child(3){--a:var(--p-indigo)}
-.path-chips>span.chip:nth-child(4){--a:var(--p-amber)}
-.path-chips>span.chip:nth-child(5){--a:var(--p-fuchsia)}
-.path-chips>span.chip:nth-child(6){--a:var(--p-orange)}
-.path-chips>span.chip:nth-child(7){--a:var(--p-cyan)}
-.path-chips>span.chip:nth-child(8){--a:var(--p-gold)}
-.path-chips>span.chip:nth-child(9){--a:var(--p-violet)}
-.path-chips>span.chip:nth-child(10){--a:var(--p-teal)}
-.path-chips>span.chip:nth-child(11){--a:var(--p-rose)}
-.path-chips>span.chip.seen{border-style:solid;filter:none;color:var(--text);font-weight:650;
-  background:linear-gradient(135deg,color-mix(in srgb,var(--a) 20%,var(--surface)),
-    color-mix(in srgb,var(--a) 9%,var(--surface)));
-  border-color:var(--a);box-shadow:0 2px 8px color-mix(in srgb,var(--a) 34%,transparent)}
 /* ---- 学习手册章节色 ---- */
 #lchips>.ch{--chc:var(--p-blue);color:color-mix(in srgb,var(--chc) 85%,var(--text));border-left:3px solid var(--chc);
   padding-left:9px;border-radius:2px}
@@ -650,18 +633,6 @@ pre .f{color:var(--p-violet)}
 .btn-ghost{color:var(--text)} .btn-danger{color:var(--bad)}
 canvas{border-color:color-mix(in srgb,var(--p-blue) 32%,var(--border))}
 
-/* 自动纠错面板 */
-.afx-panel{margin:12px 0;padding:12px 14px;border:1px solid var(--amber,#d97706);border-left:4px solid var(--amber,#d97706);border-radius:var(--radius,12px);background:color-mix(in srgb,var(--amber,#d97706) 7%,var(--surface,#fff))}
-.afx-head{font-weight:750;margin-bottom:6px}
-.afx-lv{font-size:13px;font-weight:700;opacity:.85;margin:6px 0 2px}
-.afx-list{margin:4px 0 8px;padding-left:20px}
-.afx-list li{margin:6px 0}
-.afx-d{font-size:13.5px;opacity:.88;margin-top:2px}
-.afx-go{margin-left:6px;vertical-align:middle}
-.afx-more{margin:8px 0}
-.afx-more summary{cursor:pointer;font-weight:650}
-.afx-check{list-style:none;padding-left:2px}
-.afx-note{margin:8px 0 0;font-size:12.5px}
 
 /* ================= 第2轮：移动端(375px) / 触摸目标≥40px / 无障碍 ================= */
 /* 触摸目标：所有可点控件最小高度 40px（原 btn-sm 34 / chip 38 / ghost 34 / star 约20） */
@@ -765,6 +736,118 @@ img,pre,table{max-width:100%}
   .flashin{transition:none!important}
   .star-btn:hover,.ghost-btn:hover{transform:none!important}
 }
+
+/* ================= 第4轮：首页数据可视化 / 成就墙 / 深色打磨 ================= */
+:root{color-scheme:light}
+[data-theme="dark"]{color-scheme:dark}
+.viz-card{box-shadow:inset 0 3px 0 var(--p-indigo),var(--shadow-sm)}
+.viz-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:760px){.viz-grid{grid-template-columns:1fr;gap:14px}}
+.viz-box{min-width:0}
+.radar{display:block;width:min(300px,100%);height:auto;margin:0 auto}
+.radar-grid{fill:none;stroke:var(--border);stroke-width:1}
+.radar-axis{stroke:var(--border);stroke-width:1}
+.radar-area{fill:color-mix(in srgb,var(--accent) 20%,transparent);stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+.radar-att{fill:none;stroke:var(--teal);stroke-width:1.6;stroke-dasharray:5 4;stroke-linejoin:round}
+.radar-dot{fill:var(--accent);stroke:var(--surface);stroke-width:1.4}
+.radar-lab{font-size:11.5px;fill:var(--text2);font-weight:600}
+.viz-legend{text-align:center;margin:4px 0 8px}
+.lg{display:inline-block;width:16px;height:0;vertical-align:middle;margin:0 4px 2px 8px}
+.lg-cov{border-top:3px solid var(--accent)}
+.lg-att{border-top:2px dashed var(--teal)}
+.viz-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.viz-chips .tag{margin-left:0}
+.diff-stack{display:flex;height:16px;border-radius:999px;overflow:hidden;border:1px solid var(--border);margin:10px 0 14px}
+.diff-stack i{display:block;height:100%}
+.ds-简单,.df-简单{background:var(--p-green)} .ds-中等,.df-中等{background:var(--p-gold)}
+.ds-较难,.df-较难{background:var(--p-orange)} .ds-困难,.df-困难{background:var(--p-violet)}
+.diff-row{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:10px;margin:9px 0}
+.diff-name{font-weight:650;font-size:13.5px}
+.diff-track{height:12px;border-radius:999px;background:var(--surface2);border:1px solid var(--border);overflow:hidden}
+.diff-track i{display:block;height:100%;border-radius:999px;min-width:0;
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.22) 0 6px,transparent 6px 12px);
+  transition:width .6s var(--ease)}
+.diff-num{font-size:12.5px;white-space:nowrap}
+@media(max-width:480px){.diff-row{grid-template-columns:34px 1fr}.diff-num{grid-column:2}}
+/* 成就墙：11 色轮转，解锁填色发光，未解锁虚线褪色+进度 */
+.ach-card{box-shadow:inset 0 3px 0 var(--p-gold),var(--shadow-sm)}
+.ach-card>h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ach-prog{margin-top:4px}
+.ach-prog i{background:repeating-linear-gradient(45deg,rgba(255,255,255,.22) 0 6px,transparent 6px 12px),
+  linear-gradient(90deg,var(--p-gold),var(--p-orange),var(--p-rose))}
+.ach-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-top:12px}
+.ach-tile{--a:var(--p-green);border:1.5px dashed color-mix(in srgb,var(--a) 55%,var(--border));
+  border-radius:14px;padding:12px 10px 10px;text-align:center;background:var(--surface2);
+  filter:saturate(.45);opacity:.82;transition:transform .16s var(--ease),box-shadow .16s var(--ease)}
+.ach-tile:nth-child(2){--a:var(--p-blue)} .ach-tile:nth-child(3){--a:var(--p-indigo)}
+.ach-tile:nth-child(4){--a:var(--p-amber)} .ach-tile:nth-child(5){--a:var(--p-fuchsia)}
+.ach-tile:nth-child(6){--a:var(--p-orange)} .ach-tile:nth-child(7){--a:var(--p-cyan)}
+.ach-tile:nth-child(8){--a:var(--p-gold)} .ach-tile:nth-child(9){--a:var(--p-violet)}
+.ach-tile:nth-child(10){--a:var(--p-teal)} .ach-tile:nth-child(11){--a:var(--p-rose)}
+.ach-tile.got{border-style:solid;border-color:var(--a);filter:none;opacity:1;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--a) 18%,var(--surface)),
+    color-mix(in srgb,var(--a) 6%,var(--surface)) 70%);
+  box-shadow:0 3px 12px color-mix(in srgb,var(--a) 30%,transparent)}
+.ach-tile.got:hover{transform:translateY(-2px)}
+.ach-ic{font-size:28px;line-height:1.25}
+.ach-tile:not(.got) .ach-ic{filter:grayscale(.7)}
+.ach-name{font-weight:700;font-size:14px;margin-top:2px}
+.ach-check{color:var(--a)}
+.ach-cond{color:var(--text2);font-size:12px;min-height:34px}
+.ach-bar{height:6px;border-radius:999px;background:color-mix(in srgb,var(--text2) 18%,transparent);overflow:hidden;margin-top:6px}
+.ach-bar i{display:block;height:100%;border-radius:999px;background:var(--a)}
+.ach-num{font-size:11.5px;color:var(--text2);margin-top:4px;font-family:var(--mono)}
+.ach-strip{display:flex;flex-wrap:wrap;gap:8px}
+.ach-mini{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;
+  border-radius:12px;font-size:20px;border:1.5px dashed var(--border);background:var(--surface2);
+  filter:grayscale(.8);opacity:.55}
+.ach-mini.got{border-style:solid;border-color:var(--p-gold);filter:none;opacity:1;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--p-gold) 20%,var(--surface)),var(--surface));
+  box-shadow:0 2px 8px color-mix(in srgb,var(--p-gold) 32%,transparent)}
+/* 深色模式细节：代码/输入/表格/图表/徽章在深底上的对比与层次 */
+[data-theme="dark"] .card{border-color:#2a3a5f}
+[data-theme="dark"] pre.code,[data-theme="dark"] pre.io,[data-theme="dark"] .exam-code{
+  background:#0c1428;border-color:#26365c}
+[data-theme="dark"] code{background:#16223f;border-color:#2a3a5f;color:#c7d7f5}
+[data-theme="dark"] select,[data-theme="dark"] input,[data-theme="dark"] textarea.txt-in,
+[data-theme="dark"] .fill-in{background:#0f1930;border-color:#2c3f68;color:var(--text)}
+[data-theme="dark"] input::placeholder,[data-theme="dark"] textarea::placeholder{color:#7286ab}
+[data-theme="dark"] .tbl th{background:#16223f}
+[data-theme="dark"] .tbl td{border-bottom-color:#223258}
+[data-theme="dark"] .chip{background:#141f3a}
+[data-theme="dark"] .chip.on{color:#0a0f1e}
+[data-theme="dark"] .tag{background:#16223f}
+[data-theme="dark"] .hero{background:
+  radial-gradient(circle,color-mix(in srgb,var(--p-blue) 20%,transparent) 1.2px,transparent 1.7px) right -6px top -6px/18px 18px,
+  linear-gradient(150deg,#141f3a 52%,#18264a 78%,#221a45)}
+[data-theme="dark"] .srch{background:#121c34;border-color:#2c3f68}
+[data-theme="dark"] .srch input{background:#121c34}
+[data-theme="dark"] .radar-grid,[data-theme="dark"] .radar-axis{stroke:#33477a}
+[data-theme="dark"] .radar-area{fill:color-mix(in srgb,var(--accent) 26%,transparent)}
+[data-theme="dark"] .radar-dot{stroke:#0c1428}
+[data-theme="dark"] .diff-track{background:#0f1930;border-color:#2c3f68}
+[data-theme="dark"] .ach-tile{background:#101a31}
+[data-theme="dark"] .ach-tile.got{background:linear-gradient(160deg,
+  color-mix(in srgb,var(--a) 24%,#101a31),color-mix(in srgb,var(--a) 8%,#101a31) 70%)}
+[data-theme="dark"] .ach-mini{background:#101a31}
+[data-theme="dark"] .mastery.weak{background:linear-gradient(160deg,#3a1622,#141c31 60%)}
+[data-theme="dark"] blockquote{background:linear-gradient(90deg,
+  color-mix(in srgb,var(--p-teal) 14%,#101a31),#101a31)}
+[data-theme="dark"] details.fold.explain[open]{background:color-mix(in srgb,var(--p-teal) 10%,#121c34)}
+[data-theme="dark"] details.fold.trace[open]{background:color-mix(in srgb,var(--p-amber) 10%,#121c34)}
+[data-theme="dark"] details.fold.sol[open]{background:color-mix(in srgb,var(--p-violet) 12%,#121c34)}
+[data-theme="dark"] .heat i{background:#16223f;border-color:#26365c}
+[data-theme="dark"] ::selection{background:color-mix(in srgb,var(--accent) 45%,transparent)}
+[data-theme="dark"] ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--text2) 55%,transparent);
+  border:2px solid transparent;background-clip:content-box}
+[data-theme="dark"] .face{background:
+  radial-gradient(circle,color-mix(in srgb,var(--p-blue) 20%,transparent) 1.2px,transparent 1.7px) right -4px top -4px/18px 18px,
+  linear-gradient(155deg,#141f3a 55%,color-mix(in srgb,var(--p-teal) 16%,#141f3a))}
+[data-theme="dark"] .face.back{background:
+  linear-gradient(color-mix(in srgb,var(--p-violet) 20%,transparent) 1px,transparent 1px) 0 0/100% 25px,
+  linear-gradient(90deg,color-mix(in srgb,var(--p-violet) 20%,transparent) 1px,transparent 1px) 0 0/25px 100%,
+  linear-gradient(155deg,#141f3a 55%,color-mix(in srgb,var(--p-violet) 16%,#141f3a))}
+@media(prefers-reduced-motion:reduce){.ach-tile.got:hover{transform:none}.diff-track i{transition:none}}
 </style>
 </head>
 <body>
@@ -911,15 +994,14 @@ customLists=customLists.filter(l=>l&&typeof l.name==='string'&&Array.isArray(l.i
  {id:'problems',name:'题库与在线判题',desc:'题目列表、分栏编辑器、Judge0 逐测试点判题',core:true,menu:{label:'题库',hash:'#/problems'}},
  {id:'learn',name:'章节学习',desc:'复习手册章节与打卡',core:true,menu:{label:'学习',hash:'#/learn'}},
  {id:'status',name:'记录 / 成就 / 进度码',desc:'提交记录、成就、复盘清单、LQPROG1 导出导入',core:true,menu:{label:'记录',hash:'#/status'}},
- {id:'paths',name:'学习路径 / 掌握度',desc:'三条题单路线、专题掌握度看板、下一题推荐',menu:{label:'路径',hash:'#/paths'},route:'paths'},
+ {id:'paths',name:'学习路径 / 掌握度',desc:'四条题单路线（165 题全覆盖）、专题掌握度看板、下一题推荐',menu:{label:'路径',hash:'#/paths'},route:'paths'},
  {id:'cards',name:'模板闪卡',desc:'算法模板翻卡记忆',menu:{label:'闪卡',hash:'#/cards'},route:'cards'},
  {id:'anim',name:'算法动画',desc:'排序/搜索/DP 等算法可视化',menu:{label:'动画',hash:'#/anim'},route:'anim'},
- {id:'exam',name:'模拟省赛',desc:'全真/弱项/随机组卷，赛后报告与历史对比',menu:{label:'模拟考',hash:'#/exam'},route:'exam'},
+ {id:'exam',name:'模拟省赛',desc:'全真/弱项/随机组卷，题池防重复抽题，赛后报告与历史对比',menu:{label:'模拟考',hash:'#/exam'},route:'exam'},
  {id:'explain',name:'题目讲解',desc:'题目页逐步讲解、常见踩坑、复杂度与举一反三'},
  {id:'sample-trace',name:'样例逐步推演',desc:'题目页样例输入/输出对照表，可逐步高亮'},
  {id:'self-check',name:'提交前自检 + 复杂度估算',desc:'编辑器下方静态检查清单与循环嵌套复杂度估算'},
  {id:'auto-review',name:'错题自动复盘讲解',desc:'按错因标签一键生成复盘笔记草稿'},
- {id:'auto-fix',name:'提交自动纠错',desc:'提交错误时自动分析：编译报错中文化/WA模式/静态坑检测，分级提示'},
  {id:'notes',name:'错因复盘笔记',desc:'每题错因标签、触发词、重做日期与个人笔记'},
  {id:'custom',name:'自创题 / 题单导入',desc:'表单添加自己的题目、JSON 导入题单与自创题',menu:{label:'自创题',hash:'#/custom'},route:'custom'},
  {id:'extend',name:'拓展指南',desc:'如何加题、写插件、导入题单的站内文档',menu:{label:'拓展',hash:'#/extend'},route:'extend'},
@@ -985,7 +1067,31 @@ const FILL=[
  {id:'f13',topic:'位运算',q:'十进制数 2026 的二进制表示中有几个 1？',ans:'8',why:'2026=1024+512+256+128+64+32+8+2，二进制 11111101010，共 8 个 1（__builtin_popcount）。'},
  {id:'f14',topic:'欧拉函数',q:'求 φ(360)，即 1 到 360 中与 360 互质的数的个数。',ans:'96',why:'360=2³×3²×5，φ(360)=360×(1-1/2)×(1-1/3)×(1-1/5)=96。'},
  {id:'f15',topic:'几何组合',q:'凸十边形一共有多少条对角线？',ans:'35',why:'每个顶点连向除自身和相邻两点外的 7 个顶点，10×7/2=35（除以 2 去重）。'},
- {id:'f16',topic:'周期取模',q:'7^2026 mod 1000 等于多少？',ans:'649',why:'快速幂逐次平方取模可验算：7^10≡249，7^20≡1 (mod 1000)，2026=20×101+6，7^6=117649≡649。'}
+ {id:'f16',topic:'周期取模',q:'7^2026 mod 1000 等于多少？',ans:'649',why:'快速幂逐次平方取模可验算：7^10≡249，7^20≡1 (mod 1000)，2026=20×101+6，7^6=117649≡649。'},
+ {id:'f17',topic:'动态规划',q:'爬楼梯每次上 1 级或 2 级，爬到第 10 级有多少种走法？（从地面出发）',ans:'89',why:'dp[i]=dp[i-1]+dp[i-2]，dp[1]=1、dp[2]=2，递推到 dp[10]=89。'},
+ {id:'f18',topic:'动态规划',q:'用面值 1、2、5 的硬币凑出 10 元（每种无限枚，不计顺序），有多少种凑法？',ans:'10',why:'完全背包计数：按 5 元枚数 0、1、2 分类，分别有 6、3、1 种，共 10 种。'},
+ {id:'f19',topic:'图论',q:'8 个顶点的完全图一共有多少条边？',ans:'28',why:'每对顶点一条边，C(8,2)=8×7/2=28。'},
+ {id:'f20',topic:'数据结构',q:'一棵满二叉树深度为 5（根深度记为 1），一共有多少个结点？',ans:'31',why:'每层结点数 1、2、4、8、16，求和 2^5-1=31。'},
+ {id:'f21',topic:'二分查找',q:'在 1 到 1000 中用二分查找猜一个数（每次告诉你大了还是小了），最坏需要猜几次？',ans:'10',why:'2^10=1024≥1000，10 次足够且 9 次只能区分 512 种情况，故最坏 10 次。'},
+ {id:'f22',topic:'排序',q:'对 10 个数做冒泡排序，最坏情况下要比较多少次？',ans:'45',why:'比较次数 9+8+…+1=45。'},
+ {id:'f23',topic:'栈',q:'1、2、3、4 依次入栈，合法的出栈序列有多少种？',ans:'14',why:'出栈序列数是卡特兰数 C4=C(8,4)/5=14。'},
+ {id:'f24',topic:'模拟',q:'约瑟夫问题：7 人编号 1~7 围成一圈，从 1 号开始报数，报到 3 的人出局并从下一个人重新报数，最后剩下的是几号？',ans:'4',why:'出局顺序 3、6、2、7、5、1，最后剩 4 号。'},
+ {id:'f25',topic:'位运算',q:'表达式 (12 & 10) | 3 的值是多少？',ans:'11',why:'12=1100、10=1010，按位与得 1000=8，再或 0011 得 1011=11。'},
+ {id:'f26',topic:'进制',q:'八进制数 777 转换成十进制是多少？',ans:'511',why:'7×64+7×8+7=448+56+7=511。'},
+ {id:'f27',topic:'字符串',q:'字符串 ababa 的最长相等真前缀与真后缀（border）长度是多少？',ans:'3',why:'前缀 aba 与后缀 aba 相等，长度 3；更长的 abab 与 baba 不等。'},
+ {id:'f28',topic:'字符串',q:'模式串 ababaca 的 KMP 前缀函数（next 数组）最后一个值是多少？',ans:'1',why:'前缀函数依次 0、0、1、2、3、0、1，最后一位是 1。'},
+ {id:'f29',topic:'数论',q:'求 lcm(12, 18)（最小公倍数）。',ans:'36',why:'12=2²×3、18=2×3²，取各质因数最高次幂 2²×3²=36。'},
+ {id:'f30',topic:'快速幂',q:'2^100 mod 7 等于多少？',ans:'2',why:'2^3=8≡1 (mod 7)，100=3×33+1，故 2^100≡2。'},
+ {id:'f31',topic:'组合',q:'10 个人围圆桌而坐（旋转视为同一种），有多少种坐法？',ans:'362880',why:'圆排列 (10-1)!=9!=362880。'},
+ {id:'f32',topic:'几何组合',q:'凸六边形的内角和是多少度？',ans:'720',why:'(6-2)×180=720 度。'},
+ {id:'f33',topic:'日期模拟',q:'已知 2026-12-20 是周日。100 天后是周几？（周一填 1，…，周日填 7）',ans:'2',why:'100 mod 7=2，周日往后推 2 天是周二，填 2。'},
+ {id:'f34',topic:'图论',q:'无向图边权：1-2:1、2-3:2、1-3:4、3-4:1、2-4:5、4-5:3、3-5:6。最小生成树总权是多少？',ans:'7',why:'Kruskal 依次选 1-2(1)、3-4(1)、2-3(2)、4-5(3)，总权 7。'},
+ {id:'f35',topic:'图论',q:'有向图边权：1→2:2、1→3:5、2→3:1、2→4:4、3→4:1、3→5:6、4→5:2。从 1 到 5 的最短路长度是多少？',ans:'6',why:'1→2→3→4→5 长度 2+1+1+2=6，比直达组合都短。'},
+ {id:'f36',topic:'动态规划',q:'序列 3 1 4 1 5 9 2 6 的最长严格上升子序列长度是多少？',ans:'4',why:'取下标 2、3、5、8 得 1、4、5、6，长度 4；用 tails 二分法可验无法更长。'},
+ {id:'f37',topic:'前缀和',q:'数组 a=[2,5,1,4,3]（下标从 1 开始），区间和 a[2]+a[3]+a[4] 等于多少？',ans:'10',why:'5+1+4=10；前缀和 pre[4]-pre[1]=12-2=10。'},
+ {id:'f38',topic:'滑动窗口',q:'数组 4 -1 2 1 -5 4 中，连续 3 个元素的最大和是多少？',ans:'5',why:'窗口和依次 5、2、-2、0，最大 5。'},
+ {id:'f39',topic:'并查集',q:'6 个元素初始各自成组，依次合并 (1,2)、(2,3)、(4,5) 后，还剩几个组？',ans:'3',why:'组为 {1,2,3}、{4,5}、{6}，共 3 组。'},
+ {id:'f40',topic:'递推',q:'数列 a(1)=1，a(2)=3，a(n)=a(n-1)+2a(n-2)，求 a(7)。',ans:'85',why:'逐项递推：1、3、5、11、21、43、85。'}
 ];
 const pad2=n=>String(n).padStart(2,'0');
 function dateStr(d){d=d||new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
@@ -1088,6 +1194,53 @@ function heatHTML(){
   return '<div class="card"><h3 style="margin-top:0">学习热力图</h3><div class="heat">'+days.join('')+'</div>'
     +'<p class="muted" style="margin:6px 0 0">近 15 周 · 累计活跃 '+activeDays+' 天 · 当前连续 '+streak+' 天（提交、学完小节、模拟考都会点亮）</p></div>';
 }
+
+/* 首页数据可视化（第4轮）：专题雷达（SVG）+ 难度分布（CSS 条），纯前端无图表库。
+   雷达两层：实心=AC 覆盖率，虚线=尝试率；难度条显示每档 AC/总数与题池占比。 */
+function homeVizHtml(){
+  const stats=masteryStats();
+  const SHORT=['基础','数组','字符串','二分贪心','数据结构','数论','图论','DP'];
+  const cx=140,cy=110,R=74;
+  const pt=(i,frac)=>{const a=-Math.PI/2+i*Math.PI/4;
+    return [+(cx+Math.cos(a)*R*frac).toFixed(1),+(cy+Math.sin(a)*R*frac).toFixed(1)]};
+  const poly=fracs=>fracs.map((f,i)=>pt(i,f).join(',')).join(' ');
+  const cov=stats.map(x=>x.total?x.ac/x.total:0);
+  const att=stats.map(x=>x.total?x.attempted/x.total:0);
+  let svg='<svg class="radar" viewBox="0 0 280 232" role="img" aria-label="专题掌握雷达图：'
+    +stats.map(x=>x.g+' AC '+x.ac+'/'+x.total).join('，')+'">';
+  [0.25,0.5,0.75,1].forEach(f=>{svg+='<polygon class="radar-grid" points="'+poly(stats.map(()=>f))+'"/>'});
+  stats.forEach((x,i)=>{const [x2,y2]=pt(i,1);
+    svg+='<line class="radar-axis" x1="'+cx+'" y1="'+cy+'" x2="'+x2+'" y2="'+y2+'"/>'});
+  svg+='<polygon class="radar-att" points="'+poly(att)+'"/>';
+  svg+='<polygon class="radar-area" points="'+poly(cov)+'"/>';
+  stats.forEach((x,i)=>{const [px,py]=pt(i,Math.max(cov[i],0.02));
+    svg+='<circle class="radar-dot" cx="'+px+'" cy="'+py+'" r="3"><title>'+esc(x.g)+'：AC '+x.ac+'/'+x.total
+      +'（'+Math.round(cov[i]*100)+'%），尝试 '+x.attempted+' 题</title></circle>'});
+  stats.forEach((x,i)=>{const a=-Math.PI/2+i*Math.PI/4;
+    const lx=+(cx+Math.cos(a)*(R+20)).toFixed(1),ly=+(cy+Math.sin(a)*(R+16)+4).toFixed(1);
+    const anchor=Math.cos(a)>0.35?'start':Math.cos(a)<-0.35?'end':'middle';
+    svg+='<text class="radar-lab" x="'+lx+'" y="'+ly+'" text-anchor="'+anchor+'">'+SHORT[i]+'</text>'});
+  svg+='</svg>';
+  const weakest=stats.slice().sort((a,b)=>(a.total?a.ac/a.total:0)-(b.total?b.ac/b.total:0))[0];
+  const radarCard='<div class="viz-box"><h3 style="margin-top:0">🕸️ 专题雷达</h3>'+svg
+    +'<p class="muted viz-legend"><span class="lg lg-cov"></span>AC 覆盖率 '
+    +'<span class="lg lg-att"></span>尝试率 · 覆盖最低：<b>'+esc(weakest.g)+'</b>（'
+    +weakest.ac+'/'+weakest.total+'）</p>'
+    +'<div class="viz-chips">'+stats.map(x=>'<span class="tag">'+esc(x.g)+' '+x.ac+'/'+x.total+'</span>').join('')+'</div></div>';
+  const diffs=['简单','中等','较难','困难'];
+  const pool=PROBLEMS.filter(p=>!p.custom);
+  const dstat=diffs.map(d=>{const list=pool.filter(p=>p.difficulty===d);
+    return{d,n:list.length,ac:list.filter(p=>judge[p.id]&&judge[p.id].ac).length}});
+  const stack='<div class="diff-stack" role="img" aria-label="题池难度构成：'
+    +dstat.map(x=>x.d+' '+x.n+' 题').join('，')+'">'
+    +dstat.map(x=>'<i class="ds-'+x.d+'" style="width:'+(pool.length?x.n/pool.length*100:0)+'%"></i>').join('')+'</div>';
+  const rows=dstat.map(x=>'<div class="diff-row"><span class="diff-name">'+x.d+'</span>'
+    +'<div class="diff-track"><i class="df-'+x.d+'" style="width:'+(x.n?x.ac/x.n*100:0)+'%"></i></div>'
+    +'<span class="mono dim diff-num">AC '+x.ac+'/'+x.n+' · 占题池 '+Math.round(x.n/pool.length*100)+'%</span></div>').join('');
+  const diffCard='<div class="viz-box"><h3 style="margin-top:0">📊 难度分布</h3>'+stack+rows
+    +'<p class="muted" style="margin:8px 0 0">上条为题池构成（共 '+pool.length+' 题），下条为每档 AC 进度。简单+中等是省赛保底分，先把这两档覆盖率拉满。</p></div>';
+  return '<div class="card viz-card"><div class="viz-grid">'+radarCard+diffCard+'</div></div>';
+}
 function viewHome(){
   const dn=secs.filter(s=>done[s.id]).length;
   const nextSec=secs.find(s=>!done[s.id])||secs[0];
@@ -1129,6 +1282,7 @@ function viewHome(){
       <div class="progress"><i style="width:${dn/secs.length*100}%"></i></div></div>
     <div class="stat"><b>${subs.length}</b><span>累计提交 · 错题本 ${Object.keys(wrong).length} 题</span></div>
   </div>
+  ${homeVizHtml()}
   <div class="cards3">
     <a class="card" href="#/learn"><h3 style="margin:0 0 6px">学习手册</h3>
       <p class="muted" style="margin:0">${CHAPTERS.length} 章由浅入深：路线规划、C++ 语法、核心算法、数论与数据结构、真题应试，逐节打卡。</p></a>
@@ -1136,7 +1290,7 @@ function viewHome(){
       <p class="muted" style="margin:0">${PROBLEMS.length} 题逐测试点判定，带提示与参考解法，错题自动进错题本。</p></a>
     <a class="card" href="#/cards"><h3 style="margin:0 0 6px">闪卡 + 动画</h3>
       <p class="muted" style="margin:0">${CARDS.length} 张算法模板翻卡默写，${ANIMS.length} 个算法动画可播放、单步、换数据。</p></a>
-  </div>`+recommendCardHtml()+dailyCard+heatHTML()+recent;
+  </div>`+recommendCardHtml()+dailyCard+achPreviewHtml()+heatHTML()+recent;
   $('randProb').onclick=()=>{location.hash='#/problem/'+PROBLEMS[Math.floor(Math.random()*PROBLEMS.length)].id};
 }
 
@@ -1658,333 +1812,6 @@ function judgeVerdict(r,expected){
   return NORM(r&&r.stdout)===NORM(expected)?'AC':'WA';
 }
 
-/* ================= 自动纠错（规则引擎，静态站无后端） =================
-   提交未 AC 时自动分析：编译报错中文化 / WA 输出模式 / RE·TLE 原因 /
-   代码静态坑检测。分级提示：L1 先定位，L2 给改法方向，L3 自查清单，
-   不直接给答案。可拓展：window.AutoFix.rules.push(fn) 追加自定义规则，
-   fn(ctx) 返回 {level:1|2|3,title,detail,line} 或数组。 */
-(function(){
-'use strict';
-function afxLines(src){return String(src||'').split('\n')}
-function afxStrip(src){ /* 去注释/字符串但保留行数，供静态检查 */
-  return String(src||'')
-    .replace(/\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g,' '))
-    .replace(/\/\/[^\n]*/g,m=>' '.repeat(m.length))
-    .replace(/"(?:\\.|[^"\\\n])*"/g,m=>' '.repeat(m.length))
-    .replace(/'(?:\\.|[^'\\\n])'/g,m=>' '.repeat(m.length));
-}
-function afxLineOf(src,idx){return String(src).slice(0,idx).split('\n').length}
-
-/* ---- 1. 编译错误解析：gcc/g++ 报错 -> 中文 + 行号 + 改法 ---- */
-var AFX_CE_RULES=[
- [/expected ';'/,'这一行（或上一行）末尾少了分号 ;','C/C++ 每条语句以 ; 结尾；报错行常是下一行，先看上一行末尾。结构体/类定义结束的 } 后也要加 ;'],
- [/expected '}'/,'花括号没配平：少了一个 }','从报错处往上数 { 和 }；常见于 if/for/函数体漏关，或多写了一个 {'],
- [/expected '\)'/,'小括号没配平：少了一个 )','检查这一行的函数调用/条件括号，数一下左右括号个数'],
- [/expected '\]'/,'中括号没配平：少了一个 ]','检查数组下标的 [ ] 是否成对'],
- [/expected ',' or ';'|expected ',' before/,'这里少了逗号或分号','多半是变量声明/参数列表里漏了逗号，或上一句漏了分号'],
- [/expected primary-expression/,'这里缺了一个表达式','常见于运算符后面直接跟了 ; 或 )，或把 = 写成了 == 之外的位置'],
- [/expected unqualified-id|expected identifier/,'这里不该出现这个词','可能把关键字当变量名，或上一行括号/分号没收尾'],
- [/stray '([^']+)'/,'代码里混入了非法字符（常是中文标点）','把中文的 ；，（）“” 换成英文半角符号；从文档复制代码最容易带进来'],
- [/missing terminating " character/,'字符串少了结尾的双引号 "','检查这一行的 "..." 是否闭合，换行不能直接写在字符串里，要用 \\n'],
- [/missing terminating ' character/,'字符少了结尾的单引号','单个字符用 \'a\'，字符串用 "abc"，别混用'],
- [/['‘](cout|cin|endl|string|vector|sort|pair|map|set|queue|stack|priority_queue|sort|reverse|swap|min|max)['’] was not declared/,'用了标准库名字但没引入','加上 #include <bits/stdc++.h> 和 using namespace std;，或写 std:: 前缀'],
- [/['‘](printf|scanf|puts|gets|strlen|strcpy|strcmp|malloc|free|abs)['’] was not declared|implicit declaration of function ['‘](\w+)/,'用了库函数但没包含头文件','printf/scanf 加 <stdio.h>，strlen/strcpy 加 <string.h>，malloc/free 加 <stdlib.h>，C++ 可用 <bits/stdc++.h>'],
- [/['‘](\w+)['’] was not declared|undeclared identifier ['‘]?(\w+)|use of undeclared identifier ['‘](\w+)/,'这个名字没声明就用了','检查：①拼写/大小写 ②变量是否先声明 ③函数是否在调用前声明/定义 ④是否漏了头文件或 std:: 前缀'],
- [/no matching function for call to ['‘]([^'’]+)/,'函数调用和定义对不上（参数个数/类型不匹配）','对照函数定义数参数：个数、顺序、类型；传指针的地方别传值，传值的地方别多加 &'],
- [/cannot convert ['‘]([^'’]+)['’] to ['‘]([^'’]+)|invalid conversion from ['‘]([^'’]+)['’] to ['‘]([^'’]+)|no viable conversion/,'类型对不上，编译器没法自动转换','常见：把指针赋给 int、把 int* 传给 int 参数、把数组名当单个元素用。看清两边类型，必要时改声明或加 * / &'],
- [/invalid operands of types|invalid operands to binary/,'运算符两边的类型不能这样运算','常见：指针和指针相加、字符串用 + 拼接（C 语言不行）、结构体直接比较'],
- [/array subscript is not an integer/,'数组下标不是整数','下标里放了浮点数或指针；检查 a[i] 里的 i 类型'],
- [/subscripted value is neither array nor pointer/,'对不是数组/指针的东西用了下标 []','检查变量声明：它是不是少写了 [] 或 *'],
- [/redefinition of ['‘](\w+)|redeclaration of ['‘](\w+)/,'重复定义了同名变量/函数','同一作用域里名字只能定义一次；改名或删掉多余那份'],
- [/conflicting types for ['‘](\w+)|conflicting declaration/,'前后声明的类型不一致','函数声明与定义、或两次声明的类型要完全一致'],
- [/['‘]main['’] must return ['‘]int|return type of ['‘]main|['‘]main['’] should return/,'main 函数写法不对','写成 int main() { ... return 0; }，不要写 void main()'],
- [/control reaches end of non-void function|no return statement in function returning non-void/,'函数说好要返回值，但有的路径没 return','检查每个分支末尾都有 return，特别是 if/else 两边'],
- [/comparison between signed and unsigned|sign-compare/,'有符号和无符号数在比较（警告）','size()/strlen() 返回无符号，和 int 比较前先转成 int，或把变量改成 long long'],
- [/format ['‘]%(\w)['’] expects|format specifies type/,'printf/scanf 的格式符和变量类型对不上','%d 配 int、%lld 配 long long、%lf 配 double（scanf）、%f 配 float/double（printf）、%s 配 char 数组'],
- [/too few arguments|too many arguments/,'函数参数个数不对','数一下定义里几个参数、调用时传了几个'],
- [/lvalue required as (left operand of assignment|increment operand|decrement operand)/,'等号左边不是能被赋值的东西','常见把 a+b=5、或把 == 写反方向；左边必须是变量/数组元素/*指针'],
- [/increment of read-only|assignment of read-only/,'想修改 const 常量','const 修饰的变量/指针指向不能改；检查是不是把 const 写错了位置'],
- [/dereferencing pointer to incomplete type|invalid use of incomplete type/,'解引用了还没定义完整的结构体指针','先把 struct 定义写在前面，再用 -> 访问成员'],
- [/request for member ['‘](\w+)['’] in something not a structure|base operand of ['‘]->['’] has non-pointer type|request for member .* in ['‘](\w+)['’], which is of non-class type/,'. 和 -> 用反了','变量本身用 .成员，指针用 ->成员（等价于 (*p).成员）'],
- [/['‘](\w+)['’] is not a member of|no member named ['‘](\w+)/,'结构体/类里没有这个成员','检查成员名拼写，或是不是用错了变量'],
- [/expected ['‘]?;['‘]? before ['‘](\w+)/,'这个词前面少了分号','多半上一句漏了 ;，编译器读到这里才发现'],
- [/unterminated comment/,'块注释没写结尾','补上块注释的结束标记，或改用 // 行注释'],
- [/['‘]#include['’] expects|fatal error: ([^:]+): No such file/,'头文件写错或不存在','检查 #include <...> 拼写；万能头是 <bits/stdc++.h>（仅 g++）'],
- [/undefined reference to ['‘]([^'’]+)/,'链接错误：函数只有声明没有定义','检查函数是否只写了声明没写函数体，或名字拼写不一致'],
- [/multiple definition of ['‘](\w+)/,'同一个函数/变量定义了多次','删掉重复的那份定义'],
- [/cannot bind non-const lvalue reference|invalid initialization of reference/,'引用绑定不上','函数参数是 int& 时，传进去的必须是变量本身，不能是表达式或常量'],
- [/['‘]break['’] not within|break statement not within loop/,'break 写在了循环/switch 外面','把 break 移进循环体，或改用 return/标志变量'],
- [/['‘]continue['’] not within/,'continue 写在了循环外面','continue 只能用在 for/while 循环体里'],
- [/case label|duplicate case/,'switch 的 case 有问题','case 后面要是常量表达式，且不能重复；别忘了 break'],
- [/narrowing conversion/,'数值范围装不下（窄化转换）','把大类型赋给小类型前先确认范围，或改用 long long'],
- [/['‘](\w+)['’] may be used uninitialized|is used uninitialized/,'变量可能没初始化就用了（警告）','声明时顺手赋初值，如 int ans=0; 累加/计数变量尤其要'],
- [/array is too large|size of array .* is too large|exceeds maximum object size/,'数组开得太大了','检查数组大小有没有多写一个 0；大数组放全局或用 vector'],
- [/variable length array|VLA/,'用了变长数组（部分编译器不支持）','数组大小写常量，或改用 vector'],
- [/ISO C\+\+ forbids|does not name a type/,'写法不符合 C++ 规范或类型名写错','检查类型名拼写；C 语言的隐式 int 等写法在 C++ 里不允许'],
- [/expected constructor, destructor, or type conversion/,'这一行编译器完全看不懂','多半是上一行括号/分号没收尾，或把函数定义写进了 main 里面'],
- [/['‘]else['’] without a previous ['‘]if/,'else 没有对应的 if','检查 if 后面是不是多加了分号 if(...); 把 else 晾在外面了'],
- [/suggest parentheses around assignment used as truth value/,'条件里用了 = 赋值（警告）','判断相等要写 ==；if(a=1) 永远为真']
-];
-function afxParseCompile(msg,src){
-  var out=[],seen={},lines=afxLines(src),text=String(msg||'');
-  var re=/(?:^|\n)[^\n:]*?:(\d+)(?::\d+)?:\s*(?:fatal\s+)?(error|warning):\s*([^\n]+)/g,m;
-  while((m=re.exec(text))&&out.length<4){
-    var line=parseInt(m[1],10),raw=m[3].trim(),hit=null;
-    for(var i=0;i<AFX_CE_RULES.length;i++){if(AFX_CE_RULES[i][0].test(raw)){hit=AFX_CE_RULES[i];break}}
-    var key=line+'|'+(hit?hit[1]:raw.slice(0,40));
-    if(seen[key])continue;seen[key]=1;
-    out.push({level:1,line:line,
-      title:'第 '+line+' 行'+(m[2]==='warning'?'警告':'编译错误')+'：'+(hit?hit[1]:'编译器报错（原文见下）'),
-      detail:(hit?hit[2]+'。':'')+'报错原文：'+raw+(lines[line-1]?'；该行代码：'+lines[line-1].trim():'')});
-  }
-  if(!out.length&&text.trim()){
-    var first=text.split('\n').filter(function(s){return /error/i.test(s)})[0]||text.split('\n')[0];
-    out.push({level:1,title:'编译没通过，先看第一条报错',detail:'原文：'+String(first).trim()+'。从上往下修，第一条往往是根源，后面的常是连锁反应。'});
-  }
-  return out;
-}
-
-/* ---- 2. WA 输出模式分析 ---- */
-function afxTokens(s){return String(s||'').trim().split(/\s+/).filter(Boolean)}
-function afxAnalyzeWA(exp,got,pass,total){
-  var out=[],E=afxTokens(exp),G=afxTokens(got);
-  if(!G.length){out.push({level:1,title:'没有任何输出',detail:'程序跑完了但没打印东西：检查输出语句有没有执行到、是不是提前 return、循环条件一开始就为假、或输出被条件挡住了。'});return out}
-  if(E.join(' ')===G.join(' ')){
-    out.push({level:1,title:'内容对了，格式不对',detail:'数字/单词都对，但空格、换行位置和期望不同。对照题面输出格式：每行几个、行末要不要空格、最后要不要换行。'});return out;
-  }
-  var sameLen=E.length===G.length;
-  var sorted=function(a){return a.slice().sort().join(' ')};
-  if(sameLen&&sorted(E)===sorted(G)){
-    out.push({level:1,title:'元素都对，顺序不对',detail:'输出的集合和期望一样但排列不同：检查排序方向（升序/降序）、遍历顺序（正序/逆序）、或输出时下标写反。'});return out;
-  }
-  var num=function(a){return a.every(function(x){return /^-?\d+(\.\d+)?$/.test(x)})};
-  if(sameLen&&num(E)&&num(G)){
-    var diffs=E.map(function(x,i){return parseFloat(G[i])-parseFloat(x)});
-    var nz=diffs.filter(function(d){return d!==0});
-    if(nz.length&&nz.every(function(d){return d===nz[0]})&&Math.abs(nz[0])===1){
-      out.push({level:1,title:'每个数都差了 1',detail:'典型的边界差一：循环少跑/多跑一轮、下标从 0 还是 1 开始、计数初值、或 < 写成了 <=（反之亦然）。拿最小样例手推一遍循环次数。'});return out;
-    }
-    var neg=G.some(function(x,i){return parseFloat(x)<0&&parseFloat(E[i])>1000000});
-    if(neg){out.push({level:1,title:'疑似 int 溢出',detail:'期望是很大的正数，你的输出变负数了：中间结果超过 int 范围（约 2.1e9）。把相关变量和乘法改成 long long，注意乘法要先转类型再乘。'});return out}
-    if(nz.length===1){
-      out.push({level:1,title:'只有一个数不对（第 '+(diffs.indexOf(nz[0])+1)+' 个）',detail:'其余都对，问题集中在某一个位置：检查首尾元素、边界下标、特殊值（0/负数/最大值）的处理。'});return out;
-    }
-    var close=E.every(function(x,i){return Math.abs(parseFloat(G[i])-parseFloat(x))<=Math.max(0.01,Math.abs(parseFloat(x))*0.001)});
-    if(close){out.push({level:1,title:'数值很接近，差在精度/格式',detail:'检查小数位数（printf("%.2f")）、整数除法截断（a/b 先转 double）、或四舍五入方式。'});return out}
-  }
-  if(G.length<E.length){
-    out.push({level:1,title:'输出少了（期望 '+E.length+' 个，你输出 '+G.length+' 个）',detail:'循环次数不够、提前 break/return、或最后一组数据没处理。检查循环上界和读入是否把全部数据读完。'});
-  }else if(G.length>E.length){
-    out.push({level:1,title:'输出多了（期望 '+E.length+' 个，你输出 '+G.length+' 个）',detail:'循环多跑了、重复输出、或把调试信息（中间变量）也打印了。删掉调试输出，检查循环上界。'});
-  }else{
-    var firstDiff=E.findIndex(function(x,i){return x!==G[i]});
-    out.push({level:2,title:'从第 '+(firstDiff+1)+' 个输出开始对不上',detail:'期望「'+E[firstDiff]+'」，你输出「'+G[firstDiff]+'」。前面都对说明大方向没错，拿这个测试点的输入手推到这一步，看哪一步算偏了。'});
-  }
-  if(pass>0&&total>1)out.push({level:2,title:'已通过 '+pass+'/'+total+' 个点，是边界数据没过',detail:'算法大体对，挂在特殊数据上：试 n=1、空/全同、最大值、负数、并列、首尾元素这几类，自己造一组小数据验证。'});
-  if(pass===0&&total>1)out.push({level:2,title:'一个点都没过，先查读入和输出',detail:'先用样例输入在本地跑：读入个数/格式对不对、输出格式对不对、是不是把题意理解反了（升序降序、从 0 还是 1 编号）。'});
-  return out;
-}
-
-/* ---- 3. 代码静态检查：常见坑 ---- */
-function afxStaticCheck(src){
-  var out=[],code=afxStrip(src),lines=afxLines(code);
-  function add(level,idx,title,detail){out.push({level:level,line:afxLineOf(code,idx),title:title,detail:detail})}
-  var m;
-  /* 条件里单个 = */
-  var reCond=/\b(if|while)\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g;
-  while((m=reCond.exec(code))){
-    var cond=m[2];
-    if(/(?<![=!<>+\-*/%&|^])=(?![=])/.test(cond)&&!/^\s*(int|long|char|double|float|auto|bool)\b/.test(cond))
-      add(1,m.index,'第 '+afxLineOf(code,m.index)+' 行：条件里用了单个 =（赋值）','判断相等要写 ==。单个 = 会先赋值再判断，几乎永远为真，是最常见的 WA 来源。');
-    if(/(?<![&])&(?![&])/.test(cond)||/(?<![|])\|(?![|])/.test(cond))
-      add(2,m.index,'第 '+afxLineOf(code,m.index)+' 行：条件里用了单个 & 或 |','逻辑与/或是 && 和 ||；单个 & | 是位运算，不会短路，还可能算错优先级。');
-    if(/\w\s*<\s*\w+\s*<\s*\w/.test(cond))
-      add(2,m.index,'第 '+afxLineOf(code,m.index)+' 行：连写比较 a<b<c','C/C++ 里 a<b 先算成 0/1 再和 c 比，结果不是数学上的区间判断。改写成 a<b && b<c。');
-  }
-  /* if/for/while 后多余分号 */
-  var reSemi=/\b(if|for|while)\s*\((?:[^()]|\([^()]*\))*\)\s*;/g;
-  while((m=reSemi.exec(code)))add(1,m.index,'第 '+afxLineOf(code,m.index)+' 行：'+m[1]+' 后面多了个分号','分号让循环/判断体变成空语句，后面的 { } 变成无条件执行。删掉这个 ;');
-  /* scanf 漏 & */
-  var reScan=/\b(scanf|scanf_s)\s*\(([^;]*?)\)\s*;/g;
-  while((m=reScan.exec(code))){
-    var args=m[2].split(',').slice(1);
-    args.forEach(function(a){
-      a=a.trim();
-      if(/^[A-Za-z_]\w*$/.test(a)&&!/^(stdin|stdout)$/.test(a))
-        add(1,m.index,'第 '+afxLineOf(code,m.index)+' 行：scanf 的参数 '+a+' 可能漏了 &','scanf 要传变量地址：scanf("%d",&'+a+')。只有字符数组名本身不用加 &。漏 & 轻则读不进、重则段错误。');
-    });
-  }
-  /* gets / strcpy */
-  if(/\bgets\s*\(/.test(code))add(2,code.search(/\bgets\s*\(/),'用了 gets()','gets 不检查长度容易溢出，改用 fgets(buf,sizeof buf,stdin) 或 scanf("%s",buf)。');
-  /* 数组越界嫌疑：for i<=n 访问 a[i] */
-  var reLoop=/for\s*\(\s*(?:int\s+)?(\w+)\s*=\s*0\s*;\s*\1\s*<=\s*(\w+)\s*;/g;
-  while((m=reLoop.exec(code))){
-    var body=code.slice(m.index,m.index+400);
-    if(new RegExp('\\[\\s*'+m[1]+'\\s*\\]').test(body))
-      add(2,m.index,'第 '+afxLineOf(code,m.index)+' 行：循环 i<='+m[2]+' 又访问 a[i]，疑似越界一位','数组下标 0..'+m[2]+'-1 共 '+m[2]+' 个；i<='+m[2]+' 会多跑一轮读到 a['+m[2]+']。确认题意是 0 起还是 1 起编号。');
-  }
-  /* 未初始化累加 */
-  var reDecl=/\b(?:int|long long|long|double|float)\s+([A-Za-z_]\w*)\s*;/g;
-  while((m=reDecl.exec(code))){
-    var v=m[1],rest=code.slice(m.index+m[0].length);
-    var use=new RegExp('\\b'+v+'\\s*(\\+\\+|--|\\+=|-=|\\*=)').exec(rest);
-    var assign=new RegExp('\\b'+v+'\\s*=(?!=)').exec(rest);
-    if(use&&(!assign||use.index<assign.index))
-      add(1,m.index,'第 '+afxLineOf(code,m.index)+' 行：'+v+' 没初始化就累加/自增','局部变量初值是随机的。声明时写成 '+v+'=0（求最值时赋极值）。');
-  }
-  /* malloc 不判空直接用 */
-  var reMalloc=/(\w+)\s*=\s*(?:\([^)]*\)\s*)?(?:malloc|calloc)\s*\(/g;
-  while((m=reMalloc.exec(code))){
-    var after=code.slice(m.index,m.index+500);
-    if(!new RegExp('if\\s*\\(\\s*!?\\s*'+m[1]+'\\b').test(after)&&new RegExp('[*\\[]\\s*'+m[1]+'\\b|\\b'+m[1]+'\\s*(->|\\[)').test(after))
-      add(2,m.index,'第 '+afxLineOf(code,m.index)+' 行：malloc 结果没判空就用','分配失败返回 NULL，直接解引用会段错误。加上 if(!'+m[1]+') return 处理。');
-  }
-  /* free 后再用 / 重复 free */
-  var reFree=/\bfree\s*\(\s*(\w+)\s*\)/g,freed={};
-  while((m=reFree.exec(code))){
-    if(freed[m[1]])add(1,m.index,'第 '+afxLineOf(code,m.index)+' 行：'+m[1]+' 被 free 了两次','重复释放会崩。free 后立刻 '+m[1]+'=NULL，并确认每条路径只释放一次。');
-    freed[m[1]]=m.index;
-    var rest2=code.slice(m.index+m[0].length,m.index+m[0].length+600);
-    if(new RegExp('(\\*\\s*'+m[1]+'\\b|\\b'+m[1]+'\\s*(->|\\[))').test(rest2)&&!new RegExp('\\b'+m[1]+'\\s*=').test(rest2.split(/\n/)[0]))
-      add(1,m.index,'第 '+afxLineOf(code,m.index)+' 行：free('+m[1]+') 之后还在用它（野指针）','释放后内存不属于你了。free 后置 NULL，后面不要再读它指向的内容。');
-  }
-  /* 返回局部变量地址 */
-  var reRet=/return\s+&\s*(\w+)\s*;/g;
-  while((m=reRet.exec(code))){
-    var decl=new RegExp('\\b(?:int|char|double|float|long|struct\\s+\\w+)\\s+'+m[1]+'\\b(?!\\s*\\*)').test(code.slice(0,m.index));
-    if(decl)add(1,m.index,'第 '+afxLineOf(code,m.index)+' 行：返回了局部变量 '+m[1]+' 的地址','函数返回后局部变量就销毁了，指针变成野指针。用 static、malloc，或让调用方传缓冲区进来。');
-  }
-  /* 大数组放局部 */
-  var reBig=/\b(?:int|long long|double|char)\s+\w+\s*\[\s*(\d{6,})\s*\]/g;
-  while((m=reBig.exec(code))){
-    var before=code.slice(0,m.index);
-    if((before.match(/\{/g)||[]).length>(before.match(/\}/g)||[]).length)
-      add(2,m.index,'第 '+afxLineOf(code,m.index)+' 行：大数组开在函数内部','局部大数组容易爆栈（段错误）。把大数组移到全局，或用 static / vector。');
-  }
-  /* 浮点 == 比较 */
-  var reFloatEq=/\b(\w*(?:double|float|ans|sum|avg|res|x|y)\w*)\s*==\s*[\d.]/gi;
-  while((m=reFloatEq.exec(code)))add(2,m.index,'第 '+afxLineOf(code,m.index)+' 行：浮点数用 == 比较','浮点有误差，改成 fabs(a-b)<1e-9 判断相等。');
-  /* void main */
-  if(/\bvoid\s+main\s*\(/.test(code))add(1,code.search(/\bvoid\s+main\s*\(/),'写了 void main()','标准写法是 int main()，最后 return 0;');
-  /* 单引号字符串 */
-  var rawLines=afxLines(src);
-  rawLines.forEach(function(ln,i){
-    var mm=ln.match(/'[^'\\]{2,}'/);
-    if(mm&&!/^\s*\/\//.test(ln))out.push({level:2,line:i+1,title:'第 '+(i+1)+' 行：单引号里塞了多个字符 '+mm[0],detail:'单引号只能放一个字符 \'a\'；字符串要用双引号 "abc"。'});
-  });
-  /* 递归无明显出口 */
-  var reFn=/\b(?:int|long long|void|double|bool)\s+(\w+)\s*\([^)]*\)\s*\{/g;
-  while((m=reFn.exec(code))){
-    if(m[1]==='main')continue;
-    var body2=code.slice(m.index,m.index+1200);
-    var calls=(body2.match(new RegExp('\\b'+m[1]+'\\s*\\(','g'))||[]).length;
-    if(calls>1&&!/if\s*\([^)]*\)\s*(return|\{[^}]*return)/.test(body2))
-      add(2,m.index,'函数 '+m[1]+' 递归但没看到出口判断','递归必须有基线条件先 return，否则无限递归爆栈。检查最前面有没有 if(边界) return ...;');
-  }
-  /* 除法/取模分母未判零（仅提示级） */
-  var reDiv=/[\/%]\s*\(?\s*([A-Za-z_]\w*)\b/g,divSeen={};
-  while((m=reDiv.exec(code))){
-    if(divSeen[m[1]])continue;divSeen[m[1]]=1;
-    if(!new RegExp('if\\s*\\([^)]*\\b'+m[1]+'\\s*(!=|==|>|<)').test(code))
-      add(3,m.index,'第 '+afxLineOf(code,m.index)+' 行：除数/模数 '+m[1]+' 没判零','若 '+m[1]+' 可能为 0 会运行时错误。确认数据范围，或先 if('+m[1]+'==0) 特判。');
-  }
-  /* 去重 + 限量：L1 优先 */
-  var seen2={},uniq=[];
-  out.sort(function(a,b){return a.level-b.level});
-  out.forEach(function(it){var k=it.title;if(!seen2[k]){seen2[k]=1;uniq.push(it)}});
-  return uniq.slice(0,6);
-}
-
-/* ---- 4. RE / TLE ---- */
-function afxAnalyzeRE(msg,src){
-  var out=[],t=String(msg||'');
-  if(/segmentation|segfault|SIGSEGV|signal 11/i.test(t))
-    out.push({level:1,title:'段错误（非法内存访问）',detail:'最常见三件套：①数组下标越界 ②解引用 NULL/野指针 ③递归太深爆栈。先在最小输入上跑，逐步缩小范围；检查所有 a[i] 的 i 和所有 *p 的 p。'});
-  else if(/floating point|SIGFPE|division by zero|signal 8/i.test(t))
-    out.push({level:1,title:'除以零（或对零取模）',detail:'找代码里所有 / 和 %，确认分母在当前数据下不会是 0，必要时特判。'});
-  else if(/abort|SIGABRT|stack smashing|heap-buffer|double free|invalid pointer/i.test(t))
-    out.push({level:1,title:'内存被写坏了',detail:'多半是数组越界写、重复 free、或 free 了不是 malloc 来的指针。检查写入下标范围和每块内存的释放次数。'});
-  else if(/stack overflow|SIGSEGV/i.test(t))
-    out.push({level:1,title:'疑似爆栈',detail:'递归层数太深或局部大数组。给递归加出口/改迭代，大数组移全局。'});
-  else
-    out.push({level:1,title:'运行时错误',detail:'程序中途崩了：优先查数组越界、空指针解引用、除零、递归出口。用最小输入复现，再二分定位到哪一行。'});
-  return out;
-}
-function afxAnalyzeTLE(src){
-  var out=[{level:1,title:'超时：要么死循环，要么复杂度太高',detail:'先拿小数据跑看能不能结束：不能结束是死循环（循环变量没更新/条件永远真）；能结束但慢是算法复杂度问题，想想能不能降一层循环、用预处理/二分/哈希。'}];
-  var code=afxStrip(src),m;
-  var reWhile=/while\s*\(([^)]*)\)/g;
-  while((m=reWhile.exec(code))){
-    var v=(m[1].match(/\b([A-Za-z_]\w*)\b/)||[])[1];
-    if(v&&v!=='true'&&v!=='1'){
-      var body=code.slice(m.index,m.index+500);
-      if(!new RegExp('\\b'+v+'\\s*(\\+\\+|--|\\+=|-=|=)').test(body.slice(m[0].length)))
-        out.push({level:2,line:afxLineOf(code,m.index),title:'第 '+afxLineOf(code,m.index)+' 行：while 条件变量 '+v+' 在循环体里好像没被修改',detail:'条件不变就会死循环。确认循环体里有让 '+v+' 变化（或 break）的语句。'});
-    }
-  }
-  var loops=(code.match(/\b(for|while)\s*\(/g)||[]).length;
-  if(loops>=3)out.push({level:3,title:'代码里有 '+loops+' 个循环，检查嵌套层数',detail:'三层嵌套在 n=1000 时就是 1e9 级别。估一下最内层总执行次数，超过约 1e8 就要优化算法。'});
-  return out;
-}
-
-/* ---- 汇总 + 面板 ---- */
-var AFX_CHECKLIST={
-  CE:['只看第一条报错，修完再编译，后面的常是连锁反应','报错行没问题就看上一行（分号/括号常在上一行漏）','中文标点全部换成英文半角'],
-  WA:['用样例输入手推一遍，逐步对中间结果','造边界数据：n=1、全同、最大值、负数、并列','检查读入：个数、格式、是否读到文件尾','检查输出：顺序、空格、换行、小数位'],
-  RE:['最小输入复现，再逐步加数据定位','逐个检查数组下标范围和指针是否为空','所有 / 和 % 的分母判零','递归出口和层数'],
-  TLE:['小数据先确认能结束（排除死循环）','估最内层循环总次数','想预处理/二分/双指针/哈希降复杂度']
-};
-function afxAnalyze(o){
-  o=o||{};
-  var items=[];
-  if(o.verdict==='CE')items=items.concat(afxParseCompile(o.compile,o.src));
-  else if(o.verdict==='WA')items=items.concat(afxAnalyzeWA(o.exp,o.got,o.pass,o.total));
-  else if(o.verdict==='RE')items=items.concat(afxAnalyzeRE((o.stderr||'')+' '+(o.compile||''),o.src));
-  else if(o.verdict==='TLE')items=items.concat(afxAnalyzeTLE(o.src));
-  if(o.verdict&&o.verdict!=='AC')items=items.concat(afxStaticCheck(o.src));
-  (window.AutoFix.rules||[]).forEach(function(fn){
-    try{var r=fn(o);if(r)items=items.concat(Array.isArray(r)?r:[r])}catch(e){}
-  });
-  var seen={},uniq=[];
-  items.forEach(function(it){if(it&&it.title&&!seen[it.title]){seen[it.title]=1;uniq.push(it)}});
-  uniq.sort(function(a,b){return (a.level||2)-(b.level||2)});
-  return uniq.slice(0,8);
-}
-function afxItemHtml(it){
-  return '<li><b>'+esc(it.title)+'</b>'+(it.detail?'<div class="afx-d">'+esc(it.detail)+'</div>':'')
-    +(it.line?' <button type="button" class="btn btn-ghost btn-sm afx-go" onclick="autoFixGoto('+it.line+')">定位第 '+it.line+' 行</button>':'')
-    +'</li>';
-}
-function autoFixHtml(o){
-  if(!o||!o.verdict||o.verdict==='AC')return '';
-  var items=afxAnalyze(o);
-  var l1=items.filter(function(i){return (i.level||2)===1});
-  var l2=items.filter(function(i){return (i.level||2)===2});
-  var l3=items.filter(function(i){return (i.level||2)===3});
-  var head={CE:'编译没过，我帮你翻译了报错',WA:'答案不对，自动分析如下',RE:'程序崩了，可能原因如下',TLE:'超时了，排查方向如下'}[o.verdict]||'自动纠错分析';
-  var h='<div class="afx-panel" role="region" aria-label="自动纠错"><div class="afx-head">🔧 自动纠错 · '+esc(head)+'</div>';
-  if(l1.length)h+='<div class="afx-lv">先看这里（最可能的原因）</div><ul class="afx-list">'+l1.map(afxItemHtml).join('')+'</ul>';
-  else if(!l2.length)h+='<p class="muted" style="margin:6px 0">规则引擎没定位到明确原因，按下面清单自查，或点开测试点对照输入/期望/实际。</p>';
-  if(l2.length)h+='<details class="afx-more"><summary>展开更多排查方向（'+l2.length+' 条）</summary><ul class="afx-list">'+l2.map(afxItemHtml).join('')+'</ul></details>';
-  var checks=(AFX_CHECKLIST[o.verdict]||[]).concat(l3.map(function(i){return i.title+(i.detail?'：'+i.detail:'')}));
-  if(checks.length)h+='<details class="afx-more"><summary>自查清单（逐项打勾再提交）</summary><ul class="afx-list afx-check">'
-    +checks.map(function(c){return '<li><label><input type="checkbox"> '+esc(c)+'</label></li>'}).join('')+'</ul></details>';
-  h+='<p class="muted afx-note">提示分级给出、不直接给答案；改完一处再提交，别一次全改。</p></div>';
-  return h;
-}
-window.autoFixGoto=function(line){
-  var ta=document.getElementById('codeTa');if(!ta)return;
-  var lines=ta.value.split('\n'),pos=0;
-  for(var i=0;i<Math.min(line-1,lines.length);i++)pos+=lines[i].length+1;
-  ta.focus();ta.setSelectionRange(pos,pos+(lines[line-1]||'').length);
-  var lh=parseFloat(getComputedStyle(ta).lineHeight)||20;
-  ta.scrollTop=Math.max(0,(line-3)*lh);
-  ta.scrollIntoView({behavior:'smooth',block:'center'});
-};
-window.AutoFix={analyze:afxAnalyze,html:autoFixHtml,rules:[],
-  parseCompile:afxParseCompile,analyzeWA:afxAnalyzeWA,staticCheck:afxStaticCheck};
-})();
-
 async function submitJudge(p){
   const ta=$('codeTa'),box=$('judgeBox'),btnS=$('btnSubmit'),btnR=$('btnRun');
   if(!ta||!box||!btnS||btnS.disabled)return; /* Ctrl+Enter 连按防重入 */
@@ -1996,7 +1823,7 @@ async function submitJudge(p){
     +'<p class="muted">自创题在添加时填了测试点 JSON 才能判题；没有测试点时可用「运行」自测样例。</p>';return}
   btnS.disabled=true;if(btnR)btnR.disabled=true;
   const ctrl=new AbortController();
-  let cancelled=false,pass=0,verdict=null,afxFail=null,doneCount=0;
+  let cancelled=false,pass=0,verdict=null,doneCount=0;
   box.innerHTML='<div class="jd-head"><span class="spin"></span><span id="jdStat">评测中 0/'+n+'</span>'
     +'<span class="flex-sp"></span><button class="btn btn-ghost btn-sm" id="btnCancel">取消</button></div>'
     +'<div class="tp-list" id="tpList"></div><div id="jdTail"></div>';
@@ -2043,15 +1870,12 @@ async function submitJudge(p){
     const ms=r.time!=null?Math.round(parseFloat(r.time)*1000):null;
     const st=judgeVerdict(r,p.tests[i].expected);
     if(st==='CE'){
-      verdict='CE';afxFail={compile:r.compile_output||'(编译器未给出详情)',
-        exp:p.tests[i].expected,got:'',input:p.tests[i].input};
-      appendTp(i,'CE',null,{in:p.tests[i].input,exp:'编译通过',got:afxFail.compile});
+      verdict='CE';
+      appendTp(i,'CE',null,{in:p.tests[i].input,exp:'编译通过',got:r.compile_output||'(编译器未给出详情)'});
       break;
     }
     if(st==='AC')pass++;
     if(!verdict&&st!=='AC')verdict=st;
-    if(!afxFail&&st!=='AC')afxFail={exp:p.tests[i].expected,got:r.stdout||'',
-      input:p.tests[i].input,stderr:r.stderr||''};
     appendTp(i,st,ms,st==='AC'?null:{in:p.tests[i].input,exp:p.tests[i].expected,
       got:(r.stdout||'')+(r.stderr?'\n[stderr] '+r.stderr:'')});
   }
@@ -2068,15 +1892,9 @@ async function submitJudge(p){
   applyResult(p,v,pass,n);saveSnapshot(p,v,pass,n,src);
   if(!attached())return;
   statEl.outerHTML='<span class="verdict v-'+v+'">'+vName+'</span>';
-  let afx='';
-  if(!allAc&&window.LQPlugins.enabled('auto-fix')&&window.AutoFix&&window.AutoFix.html){
-    try{afx=window.AutoFix.html({src:src,verdict:v,compile:afxFail&&afxFail.compile,
-      exp:afxFail&&afxFail.exp,got:afxFail&&afxFail.got,input:afxFail&&afxFail.input,
-      stderr:afxFail&&afxFail.stderr,pass:pass,total:n})}catch(e){afx=''}
-  }
   tailEl.innerHTML='<p style="margin:10px 0 0">'+(allAc
     ?(srs[p.id]?'🎉 全部通过！已排入间隔复习，下次 '+srs[p.id].next+' 再见。':'🎉 全部测试点通过！')
-    :'通过 '+pass+'/'+n+' 个测试点，已记入错题本，明天到期复习，改完再交。')+'</p>'+afx;
+    :'通过 '+pass+'/'+n+' 个测试点，已记入错题本，明天到期复习，改完再交。')+'</p>';
 }
 
 /* ================= 模拟考试 + 填空题 ================= */
@@ -2094,7 +1912,7 @@ function examHistory(){const h=store.get('examHistory',[]);
   return h.filter(x=>isPlainObj(x)&&numOr(x.at,0)>0&&Number.isFinite(+x.total))
     .map(x=>({at:numOr(x.at,0),mode:String(x.mode||'random').slice(0,16),
       total:numOr(x.total,0),fill:numOr(x.fill,0),prog:numOr(x.prog,0),
-      mins:numOr(x.mins,0),usedMins:numOr(x.usedMins,0)}));}
+      mins:numOr(x.mins,0),usedMins:numOr(x.usedMins,0),paper:Math.max(0,Math.floor(numOr(x.paper,0)))}));}
 /* 试卷结构损坏恢复：字段缺失/题目已删时丢弃坏卷回到开考页，绝不白屏 */
 function sanitizeExam(ex){
   if(!isPlainObj(ex)||!Array.isArray(ex.fillIds)||!Array.isArray(ex.probIds))return null;
@@ -2116,19 +1934,38 @@ function sanitizeExam(ex){
 }
 function loadExam(){const raw=store.get('exam',null);const ex=sanitizeExam(raw);
   if(raw&&!ex)store.set('exam',null);return ex}
+/* 题池防重复（第4轮）：lq_examSeen 记录本轮已抽过的填空/编程题 id 与已组卷数；
+   组卷优先抽未见过的题，某池剩余不足 5 道时该池自动重置开启新一轮。
+   旧进度无此 key 时从空开始，不影响旧卷/历史。 */
+function examSeen(){const raw=store.get('examSeen',null);
+  if(!isPlainObj(raw))return{fill:[],prob:[],papers:0};
+  return{fill:Array.isArray(raw.fill)?raw.fill.filter(id=>FILL.some(f=>f.id===id)):[],
+    prob:Array.isArray(raw.prob)?raw.prob.filter(id=>byId[id]&&!byId[id].custom):[],
+    papers:Math.max(0,Math.floor(numOr(raw.papers,0)))};}
+function examPoolStats(){const seen=examSeen(),probTotal=PROBLEMS.filter(p=>!p.custom).length;
+  return{seen,fillTotal:FILL.length,fillLeft:FILL.length-seen.fill.length,
+    probTotal,probLeft:probTotal-seen.prob.length,papers:seen.papers};}
 function pickExamFills(){
-  /* 填空尽量覆盖不同专题，贴近省赛填空分布 */
-  const pool=shuffle(FILL),picked=[],seenTopic=new Set();
-  for(const f of pool){if(picked.length>=5)break;if(!seenTopic.has(f.topic)){seenTopic.add(f.topic);picked.push(f)}}
-  for(const f of pool){if(picked.length>=5)break;if(!picked.includes(f))picked.push(f)}
+  /* 填空尽量覆盖不同专题，贴近省赛填空分布；严格先抽本轮未抽过的（防重复），
+     未抽不足 5 道时才用已抽过的补齐。 */
+  const seenFill=new Set(examSeen().fill);
+  const unseen=shuffle(FILL.filter(f=>!seenFill.has(f.id)));
+  const seenPool=shuffle(FILL.filter(f=>seenFill.has(f.id)));
+  const picked=[],seenTopic=new Set();
+  for(const f of unseen){if(picked.length>=5)break;
+    if(!seenTopic.has(f.topic)){seenTopic.add(f.topic);picked.push(f)}}
+  for(const f of [...unseen,...seenPool]){if(picked.length>=5)break;
+    if(!picked.includes(f))picked.push(f)}
   return picked.map(f=>f.id);
 }
 function pickExamProblems(mode){
   const pool=PROBLEMS.filter(p=>!p.custom);
+  const seenProb=new Set(examSeen().prob);
   if(mode==='random'){
-    const pick=(diff,n)=>shuffle(pool.filter(p=>p.difficulty===diff)).slice(0,n);
+    const pick=(diff,n)=>shuffle(pool.filter(p=>p.difficulty===diff))
+      .sort((a,b)=>(seenProb.has(a.id)?1:0)-(seenProb.has(b.id)?1:0)).slice(0,n);
     let probs=[...pick('简单',2),...pick('中等',2),...pick('较难',1)];
-    if(probs.length<5)probs=[...probs,...shuffle(pool.filter(p=>!probs.includes(p)))].slice(0,5);
+    if(probs.length<5)probs=[...probs,...shuffle(pool.filter(p=>!probs.includes(p))).sort((a,b)=>(seenProb.has(a.id)?1:0)-(seenProb.has(b.id)?1:0))].slice(0,5);
     return shuffle(probs);
   }
   /* 全真/弱项：难度梯度 简单1+中等2+较难1+困难1，专题组尽量不重复，未 AC 优先 */
@@ -2142,6 +1979,7 @@ function pickExamProblems(mode){
   const chosen=[],usedGroups=new Set();
   const score=p=>{
     let sc=0;
+    if(seenProb.has(p.id))sc+=100;                  /* 本轮已抽过：强降权防重复（该难度抽完才可能重复） */
     if(judge[p.id]&&judge[p.id].ac)sc+=10;          /* 已 AC 降权 */
     if(usedGroups.has(groupOf(p)))sc+=4;            /* 专题重复降权 */
     if(mode==='weak'){
@@ -2158,7 +1996,8 @@ function pickExamProblems(mode){
     }
   }
   if(chosen.length<5){
-    for(const p of shuffle(pool.filter(p=>!chosen.includes(p)))){
+    for(const p of shuffle(pool.filter(p=>!chosen.includes(p)))
+        .sort((a,b)=>(seenProb.has(a.id)?1:0)-(seenProb.has(b.id)?1:0))){
       if(chosen.length>=5)break;chosen.push(p);
     }
   }
@@ -2167,9 +2006,19 @@ function pickExamProblems(mode){
 }
 function newExam(mins,mode){
   mode=EXAM_MODES[mode]?mode:'real';
-  return {startedAt:Date.now(),mins,mode,fillIds:pickExamFills(),
-    probIds:pickExamProblems(mode).map(p=>p.id),fillAns:{},codes:{},scores:{},
-    firstJudgeAt:{},judgeCount:{},finished:false};
+  /* 某池剩余不足一卷时先重置该池，开启新一轮防重复周期 */
+  let seen=examSeen();
+  if(FILL.length-seen.fill.length<5)seen.fill=[];
+  if(PROBLEMS.filter(p=>!p.custom).length-seen.prob.length<5)seen.prob=[];
+  store.set('examSeen',seen);
+  const fillIds=pickExamFills(),probIds=pickExamProblems(mode).map(p=>p.id);
+  seen=examSeen();
+  seen.fill=[...new Set([...seen.fill,...fillIds])];
+  seen.prob=[...new Set([...seen.prob,...probIds])];
+  seen.papers++;
+  store.set('examSeen',seen);
+  return {startedAt:Date.now(),mins,mode,paper:seen.papers,fillIds,probIds,
+    fillAns:{},codes:{},scores:{},firstJudgeAt:{},judgeCount:{},finished:false};
 }
 function examReportHtml(ex){
   const sc=examScore(ex);
@@ -2220,12 +2069,12 @@ function examReportHtml(ex){
     const prev=hist.length>1?hist[hist.length-2]:null;
     histHtml='<h3>历史成绩（共 '+hist.length+' 次 · 最高 '+best+' · 平均 '+avg
       +(prev?' · 较上次 '+(sc.total-prev.total>=0?'+':'')+(sc.total-prev.total):'')+'）</h3>'
-      +'<div class="tblwrap"><table class="tbl"><thead><tr><th>日期</th><th>模式</th><th>总分</th><th>填空</th><th>编程</th><th>用时</th></tr></thead><tbody>'
-      +hist.slice(-10).reverse().map(h=>'<tr><td>'+new Date(h.at).toLocaleDateString()+'</td><td>'+esc(EXAM_MODES[h.mode]||'模拟')+'</td>'
+      +'<div class="tblwrap"><table class="tbl"><thead><tr><th>日期</th><th>套卷</th><th>模式</th><th>总分</th><th>填空</th><th>编程</th><th>用时</th></tr></thead><tbody>'
+      +hist.slice(-10).reverse().map(h=>'<tr><td>'+new Date(h.at).toLocaleDateString()+'</td><td>'+(h.paper?'第 '+h.paper+' 套':'—')+'</td><td>'+esc(EXAM_MODES[h.mode]||'模拟')+'</td>'
         +'<td><b>'+h.total+'</b> / 150</td><td>'+h.fill+' / 50</td><td>'+h.prog+' / 100</td><td>'+h.usedMins+' 分钟</td></tr>').join('')
       +'</tbody></table></div>';
   }
-  return '<div class="card"><h3 style="margin-top:0">🏁 赛后报告 · '+modeName+'：'+sc.total+' / 150</h3>'
+  return '<div class="card"><h3 style="margin-top:0">🏁 赛后报告'+(ex.paper?' · 第 '+ex.paper+' 套':'')+' · '+modeName+'：'+sc.total+' / 150</h3>'
     +'<p class="muted">填空 '+sc.fill+'/50 · 编程 '+sc.prog+'/100 · 用时 '+usedMins+' 分钟（设定 '+(ex.mins||240)+' 分钟）</p>'
     +'<h3>题型分布分析</h3>'+dist
     +'<h3>失分归因与策略</h3><ul class="explain-ol">'+tips.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'
@@ -2264,14 +2113,18 @@ function viewExam(){
   if(!ex||ex.finished){
     let result='';
     if(ex&&ex.finished)result=examReportHtml(ex);
+    const poolSt=examPoolStats();
+    const hardN=PROBLEMS.filter(p=>!p.custom&&p.difficulty==='困难').length;
     APP.innerHTML='<h1 class="pg-t">模拟省赛</h1>'
       +'<div class="card"><p style="margin-top:0">仿省赛结构：<b>5 道填空（每题 10 分）+ 5 道编程（每题 20 分，按测试点比例给部分分）</b>，满分 150。编程题在考场内逐题评测，交卷后生成<b>赛后报告</b>（题型分布分析、失分归因、推荐补题、历史对比）。刷新页面不丢卷。</p>'
-      +'<p class="muted">组卷模式：<b>全真模拟</b>＝难度梯度（简单1+中等2+较难1+困难1）、专题不重复、未 AC 优先、填空覆盖不同专题；<b>弱项强化</b>＝按掌握度优先抽弱专题组与错题；<b>随机组卷</b>＝旧版随机抽题。</p>'
+      +'<p class="muted">组卷模式：<b>全真模拟</b>＝难度梯度（简单1+中等2+较难1+困难1）、专题不重复、未 AC 优先、填空覆盖不同专题；<b>弱项强化</b>＝按掌握度优先抽弱专题组与错题；<b>随机组卷</b>＝按难度随机抽题。</p>'
+      +'<p class="muted">🧺 题池防重复：填空池 '+poolSt.fillTotal+' 道（本轮未抽 '+poolSt.fillLeft+' 道）、编程池 '+poolSt.probTotal+' 道（本轮未抽 '+poolSt.probLeft+' 道），已组 '+poolSt.papers+' 套。组卷优先抽本轮没抽过的题，某池剩余不足一卷时自动重置开启新一轮；困难题池中仅 '+hardN+' 道，全真模式连考多套时该档可能重复，其余档位抽完前不重复。</p>'
       +'<div class="row"><label>模式 <select id="examMode" aria-label="组卷模式"><option value="real">全真模拟（推荐）</option>'
       +'<option value="weak">弱项强化</option><option value="random">随机组卷</option></select></label>'
       +'<label>时长 <select id="examMins" aria-label="考试时长"><option value="240">4 小时（全真）</option>'
       +'<option value="120">2 小时</option><option value="60">1 小时（速练）</option></select></label>'
-      +'<button class="btn" id="examStart">开始考试</button></div></div>'
+      +'<button class="btn" id="examStart">开始考试（第 '+(poolSt.papers+1)+' 套）</button>'
+      +'<button class="btn btn-ghost" id="examSeenReset" title="清空本轮已抽记录，下一套可重新抽到任何题（不影响成绩历史）">重置防重复记录</button></div></div>'
       +result
       +'<h2>填空题练习（'+FILL.length+' 道）</h2>'
       +FILL.map((f,i)=>'<div class="card"><p style="margin-top:0"><b>'+(i+1)+'.</b> '+esc(f.q)
@@ -2280,6 +2133,10 @@ function viewExam(){
         +'<button class="btn btn-ghost btn-sm" data-fill="'+f.id+'">判题</button>'
         +'<span id="fillr-'+f.id+'"></span></div></div>').join('');
     $('examStart').onclick=()=>{ex=newExam(+$('examMins').value,$('examMode').value);store.set('exam',ex);viewExam()};
+    $('examSeenReset').onclick=e=>{const b=e.target;
+      if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='再点一次确认重置';
+        setTimeout(()=>{b.dataset.armed='';b.textContent='重置防重复记录'},4000);return}
+      const seen=examSeen();seen.fill=[];seen.prob=[];store.set('examSeen',seen);viewExam()};
     APP.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>{
       const f=FILL.find(x=>x.id===b.dataset.fill),given=$('fill-'+f.id).value;
       const ok=normAns(given)===normAns(f.ans);
@@ -2293,7 +2150,7 @@ function viewExam(){
   const remainMs=ex.startedAt+ex.mins*60000-Date.now();
   APP.innerHTML='<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">'
     +'<h1 class="pg-t" style="margin:0">模拟考试进行中</h1><span class="timer" id="examTimer" role="timer" aria-label="考试剩余时间"></span>'
-    +'<span class="muted">'+(EXAM_MODES[ex.mode]||'模拟考试')+' · 填空 5×10 + 编程 5×20 = 150 分</span><span class="flex-sp"></span>'
+    +'<span class="muted">'+(ex.paper?'第 '+ex.paper+' 套 · ':'')+(EXAM_MODES[ex.mode]||'模拟考试')+' · 填空 5×10 + 编程 5×20 = 150 分</span><span class="flex-sp"></span>'
     +'<button class="btn btn-danger" id="examSubmit">交卷</button></div>'
     +'<div class="card"><p style="margin:0" class="muted">⏱ 时间策略（按 '+ex.mins+' 分钟折算）：填空建议 ≤'+Math.round(ex.mins/6)+' 分钟先拿稳；编程按难度梯度推进，简单题速通、中等题主攻、较难题抢部分分、困难题最后；每题先写能跑的版本评测一次再优化，最后 15 分钟留检查与补评测。</p></div>'
     +'<h2>一、填空题（每题 10 分）</h2>'
@@ -2351,7 +2208,9 @@ function viewExam(){
     if(!ex._histSaved){
       ex._histSaved=true;
       try{const sc=examScore(ex);const hist=examHistory();
-        hist.push({at:ex.finishedAt,mode:ex.mode||'random',total:sc.total,fill:sc.fill,prog:sc.prog,
+        hist.push({at:ex.finishedAt,mode:ex.mode||'random',paper:ex.paper||0,
+          fillIds:ex.fillIds.slice(),probIds:ex.probIds.slice(),
+          total:sc.total,fill:sc.fill,prog:sc.prog,
           mins:ex.mins,usedMins:Math.max(0,Math.round((ex.finishedAt-ex.startedAt)/60000))});
         store.set('examHistory',hist.slice(-50));}catch(e){}
     }
@@ -2394,7 +2253,7 @@ function buildSrchIdx(){
     hay:(p.title+' '+p.topic).toLowerCase(),_full:()=>p.statement||''}));
   CARDS.forEach(c=>srchIdx.push({k:'闪卡',t:c.q,sub:'模板闪卡',go:'#/cards',hay:c.q.toLowerCase()}));
   FILL.forEach(f=>srchIdx.push({k:'填空',t:f.q,sub:f.topic,go:'#/exam',hay:(f.q+' '+f.topic).toLowerCase()}));
-  srchIdx.push({k:'页面',t:'学习路径 / 专题掌握度看板',sub:'题单路线 · 弱项诊断 · 下一题推荐',go:'#/paths',hay:'学习路径 题单 掌握度 弱项 推荐 路线'});
+  srchIdx.push({k:'页面',t:'学习路径 / 专题掌握度看板',sub:'题单路线 · 弱项诊断 · 下一题推荐',go:'#/paths',hay:'学习路径 题单 掌握度 弱项 推荐 路线 扩容 全覆盖'});
   srchIdx.push({k:'页面',t:'复盘清单 / 成就 / 代码快照',sub:'记录页',go:'#/status',hay:'复盘 错因 笔记 成就 快照 收藏'});
   srchIdx.push({k:'页面',t:'自创题 / 题单导入',sub:'添加自己的题目、JSON 导入',go:'#/custom',hay:'自创题 添加题目 导入 题单 json custom'});
   srchIdx.push({k:'页面',t:'设置 / 功能开关',sub:'插件模块开关',go:'#/settings',hay:'设置 开关 插件 功能 settings'});
@@ -2887,6 +2746,13 @@ const PATHS=[
    {t:'阶段 2 · 图论进阶',goal:'拓扑、MST、破墙 BFS、树的直径、Dijkstra',ids:['topo-sort','kruskal-mst','maze-break-wall','tree-diameter','dijkstra']},
    {t:'阶段 3 · DP 进阶',goal:'分组/多重背包、区间/树形/数位 DP',ids:['edit-distance','group-knapsack','multiple-knapsack','stone-merge','tree-independent-set','digit-sum-count','bracket-sequences-count']},
    {t:'阶段 4 · 数学进阶',goal:'矩阵快速幂、Catalan、期望、高精度',ids:['matrix-fib','catalan-number','geometric-series-mod','expected-steps','big-add','big-mul-small']}
+  ]},
+ {id:'extra',icon:'🧩',title:'扩容专题线（全覆盖补缺）',desc:'前三条路线未收录的 82 题全在这里，按难度与专题分四阶段；走完四条路线即覆盖全部 165 题。适合主线走完后清题库、查漏补缺。',
+  stages:[
+   {t:'阶段 1 · 简单热身补缺',goal:'堆、哈希、数论入门、博弈、差分与前缀和',ids:['merge-stones-cost','diff-pair-count','divisor-sum','palindromic-prime-count','fraction-add','derangement-count','take-stones-game','nim-game','leaf-count','stairs-123','multiples-or','dedup-runs','stack-ops','queue-wait','triple-sum-zero','set-ops','diff-range-add','prefix-2d-query','factorial-trailing-zeros','polygon-diagonals','power-last-k']},
+   {t:'阶段 2 · 中等技巧与字符串',goal:'约瑟夫、二分、日期、KMP 周期、哈希与贪心',ids:['josephus','pair-sum-count','floor-sqrt','divisor-count','date-add','weekday','gas-station-circle','string-period','palindrome-substrings','prime-factorization','phi-sum','exgcd-solve','longest-pal-substring','distinct-substrings','lru-cache','topk-frequent','word-search','min-jumps','rescue-boats']},
+   {t:'阶段 3 · 中等图论 DP 与新题',goal:'Bellman-Ford、BFS 计数、背包变体、二分答案、区间贪心',ids:['bellman-ford','bipartite-check','shortest-path-count','coin-ways','house-robber-circle','lps-length','weighted-interval-scheduling','matrix-chain','multi-source-bfs','floyd-warshall','z-algorithm-count','string-hash-queries','segmented-sieve','sparse-table-rmq','monotonic-queue-max','aggressive-cows','shortest-subarray-sum','diff-2d-range-add','interval-cover-min','date-diff-days','knapsack-exact-fill','longest-bitonic','longest-common-substring']},
+   {t:'阶段 4 · 较难进阶专题',goal:'Tarjan、状压 DP、数位 DP、线段树、AC 自动机、带权并查集',ids:['scc-count','dag-longest-path','tsp-bitmask','mertens-sum','ac-automaton-count','segtree-lazy','lis-count','reroot-distance-sum','zero-one-bfs','lca-queries','bridge-count','crt-congruence','lucas-combination','median-stream','trie-xor-max','tree-path-max-sum','bipartite-matching','digit-dp-no-four','weighted-union-find']}
   ]}
 ];
 function pathProgress(path){
@@ -2968,7 +2834,7 @@ function viewPaths(){
       +stages+'</div>';
   }).join('');
   APP.innerHTML='<h1 class="pg-t">学习路径</h1>'
-    +'<p class="muted">三条题单路线解决「下一题刷什么」：✓ 已 AC · ◐ 尝试过未全过 · ○ 未做 · ★ 已收藏 · 📝 有复盘笔记。进度随判题自动更新。</p>'
+    +'<p class="muted">四条题单路线（合计覆盖全部 '+PROBLEMS.filter(p=>!p.custom).length+' 道判题题）解决「下一题刷什么」：✓ 已 AC · ◐ 尝试过未全过 · ○ 未做 · ★ 已收藏 · 📝 有复盘笔记。进度随判题自动更新。</p>'
     +recommendCardHtml()+mastery+routes+(window.LQPlugins.enabled('custom')?customListsHtml():'');
   APP.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{
     pFilter.group=b.dataset.group;pFilter.topic='';pFilter.mode='all';pFilter.diff='';pFilter.q='';
@@ -3095,24 +2961,52 @@ function streakDays(){
     if(activity[k])streak++;else if(i===0)continue;else break}
   return streak;
 }
-function achievementsHtml(){
+/* 成就墙（第4轮美化）：数据与渲染分离，首页预览与记录页共用同一份数据。
+   每枚徽章带进度（当前/目标），解锁填色发光、未解锁虚线褪色并显示差多少。 */
+function achievementData(){
   const ac=acCount(),streak=streakDays(),favN=Object.keys(fav).length,noteN=Object.keys(notes).length;
-  const ex=loadExam();
+  const ex=loadExam(),examN=examHistory().length+((ex&&ex.finished&&!ex._histSaved)?1:0);
+  const wrongN=Object.keys(wrong).length;
+  const B=(icon,name,cond,cur,target)=>({icon,name,cond,cur:Math.min(cur,target),target,got:cur>=target});
   const badges=[
-    ['🌱 初露锋芒','AC 第 1 题',ac>=1],['📈 小有所成','AC 10 题',ac>=10],
-    ['⛰️ 半程登山','AC 50 题',ac>=50],['🏆 接近通关','AC 80 题',ac>=80],
-    ['👑 全通关','AC 全部题目',ac>=PROBLEMS.length],
-    ['🔥 三日连刷','连续活跃 3 天',streak>=3],['💎 七日连刷','连续活跃 7 天',streak>=7],
-    ['⭐ 收藏家','收藏 5 题',favN>=5],['📝 复盘达人','写 5 篇复盘笔记',noteN>=5],
-    ['🧹 错题清零','AC≥10 且错题本为空',ac>=10&&Object.keys(wrong).length===0],
-    ['🎓 模拟考手','完成 1 次模拟考',!!(ex&&ex.finished)]
+    B('🌱','初露锋芒','AC 第 1 题',ac,1),B('📈','小有所成','AC 10 题',ac,10),
+    B('⛰️','半程登山','AC 50 题',ac,50),B('🏆','接近通关','AC 80 题',ac,80),
+    B('👑','全通关','AC 全部题目',ac,PROBLEMS.length),
+    B('🔥','三日连刷','连续活跃 3 天',streak,3),B('💎','七日连刷','连续活跃 7 天',streak,7),
+    B('⭐','收藏家','收藏 5 题',favN,5),B('📝','复盘达人','写 5 篇复盘笔记',noteN,5),
+    {icon:'🧹',name:'错题清零',cond:'AC≥10 且错题本为空',cur:Math.min(ac,10),target:10,
+     got:ac>=10&&wrongN===0},
+    B('🎓','模拟考手','完成 1 次模拟考',examN,1)
   ];
-  const got=badges.filter(b=>b[2]).length;
-  return '<div class="card"><h3 style="margin-top:0">🏅 成就（'+got+'/'+badges.length+'）· 当前连续活跃 '+streak+' 天</h3>'
-    +'<div class="path-chips">'+badges.map(b=>
-      '<span class="chip'+(b[2]?' seen':'')+'" style="cursor:default'+(b[2]?'':';opacity:.45')+'" title="'+escA(b[1])+'">'
-      +esc(b[0])+(b[2]?' ✓':'')+'</span>').join('')+'</div>'
-    +'<p class="muted" style="margin:8px 0 0">未解锁的悬停可看条件。连续天数靠每天提交/打卡维持。</p></div>';
+  return{badges,got:badges.filter(b=>b.got).length,streak};
+}
+function achievementsHtml(){
+  const{badges,got,streak}=achievementData();
+  const pct=Math.round(got/badges.length*100);
+  const next=badges.filter(b=>!b.got).sort((a,b)=>(b.cur/b.target)-(a.cur/a.target))[0];
+  return '<div class="card ach-card"><h3 style="margin-top:0">🏅 成就墙（'+got+'/'+badges.length+'）'
+    +' · 当前连续活跃 '+streak+' 天</h3>'
+    +'<div class="progress ach-prog" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="成就解锁进度"><i style="width:'+pct+'%"></i></div>'
+    +(next?'<p class="muted" style="margin:6px 0 0">下一个最接近解锁：<b>'+next.icon+' '+esc(next.name)+'</b>（'+esc(next.cond)+'，进度 '+next.cur+'/'+next.target+'）</p>'
+      :'<p class="muted" style="margin:6px 0 0">全部成就已解锁 🎉</p>')
+    +'<div class="ach-wall">'+badges.map(b=>{
+      const p=b.target?Math.round(b.cur/b.target*100):0;
+      return '<div class="ach-tile'+(b.got?' got':'')+'" title="'+escA(b.cond)+'">'
+        +'<div class="ach-ic" aria-hidden="true">'+b.icon+'</div>'
+        +'<div class="ach-name">'+esc(b.name)+(b.got?' <span class="ach-check">✓</span>':'')+'</div>'
+        +'<div class="ach-cond">'+esc(b.cond)+'</div>'
+        +'<div class="ach-bar"><i style="width:'+(b.got?100:p)+'%"></i></div>'
+        +'<div class="ach-num">'+(b.got?'已解锁':b.cur+' / '+b.target)+'</div></div>';
+    }).join('')+'</div>'
+    +'<p class="muted" style="margin:10px 0 0">连续天数靠每天提交/打卡维持；未解锁徽章显示当前进度，差多少一目了然。</p></div>';
+}
+function achPreviewHtml(){
+  const{badges,got}=achievementData();
+  return '<div class="card ach-card"><h3 style="margin-top:0">🏅 成就墙（'+got+'/'+badges.length+'）'
+    +'<span class="flex-sp"></span><a class="btn btn-ghost btn-sm" href="#/status">查看全部</a></h3>'
+    +'<div class="ach-strip">'+badges.map(b=>'<span class="ach-mini'+(b.got?' got':'')+'" title="'
+      +escA(b.name+'：'+b.cond+(b.got?'（已解锁）':'（'+b.cur+'/'+b.target+'）'))+'">'+b.icon+'</span>').join('')
+    +'</div></div>';
 }
 function notesListHtml(){
   const ids=Object.keys(notes).filter(id=>byId[id]);
@@ -3572,7 +3466,7 @@ APP.innerHTML='<h1 class="pg-t">拓展指南</h1>'
 +'导出的 JSON 可以分享给别人导入；自创题与题单也会随 LQPROG1 进度码同步。</p>'
 +'<pre class="code">'+esc(importExample)+'</pre></div>'
 +'<div class="card"><h3 style="margin-top:0">🗄️ localStorage 键一览（均带 lq_ 前缀）</h3>'
-+'<p class="muted" style="margin:0">进度：done / judge / wrong / srs / subs / activity / exam / examHistory / draft_&lt;题ID&gt;；'
++'<p class="muted" style="margin:0">进度：done / judge / wrong / srs / subs / activity / exam / examHistory / examSeen（组卷防重复）/ draft_&lt;题ID&gt;；'
 +'个人：fav / notes / snapshots / edPrefs / dark；拓展：plugins（模块开关）/ customProblems（自创题）/ customLists（题单）。'
 +'清浏览器数据会丢进度，重要时先在记录页导出进度码。</p></div>';
 }
