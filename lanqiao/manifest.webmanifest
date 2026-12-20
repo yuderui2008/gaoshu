@@ -1,0 +1,17 @@
+{
+ "name": "蓝桥杯复习 · C/C++ 大学 A 组",
+ "short_name": "蓝桥复习",
+ "start_url": ".",
+ "scope": ".",
+ "display": "standalone",
+ "background_color": "#f4f6fb",
+ "theme_color": "#2f6fed",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ]
+}

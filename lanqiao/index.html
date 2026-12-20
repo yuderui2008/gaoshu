@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>蓝桥杯复习 · C/C++ 大学 A 组</title>
-<meta name="description" content="蓝桥杯 C/C++ 大学 A 组复习站：章节学习、165 道在线判题（165 道详细讲解）、模拟考试（40 道填空题池、防重复组卷）、55 张模板闪卡、13 个算法动画。">
+<meta name="description" content="蓝桥杯 C/C++ 大学 A 组复习站：章节学习、177 道在线判题（177 道详细讲解，1014 个测试点）、模拟考试（40 道填空题池、防重复组卷）、55 张模板闪卡、13 个算法动画。">
 <link rel="preload" href="data.js" as="script">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#2f6fed">
 <style>
 :root{
   --bg:#f4f6fb; --surface:#ffffff; --surface2:#f1f5f9; --text:#1e293b; --text2:#64748b;
@@ -848,6 +851,15 @@ img,pre,table{max-width:100%}
   linear-gradient(90deg,color-mix(in srgb,var(--p-violet) 20%,transparent) 1px,transparent 1px) 0 0/25px 100%,
   linear-gradient(155deg,#141f3a 55%,color-mix(in srgb,var(--p-violet) 16%,#141f3a))}
 @media(prefers-reduced-motion:reduce){.ach-tile.got:hover{transform:none}.diff-track i{transition:none}}
+/* 第5轮：快捷键帮助 / 备份横幅 / 移动端安全区 */
+.kbd{display:inline-block;padding:1px 7px;border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;background:var(--surface2);font:12px var(--mono)}
+.help-bg{position:fixed;inset:0;background:rgba(10,15,30,.55);display:none;align-items:flex-start;justify-content:center;z-index:90;padding:8vh 14px 14px}
+.help-bg.open{display:flex}
+.help-box{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:14px;max-width:520px;width:100%;padding:18px 20px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.help-box table{width:100%;border-collapse:collapse;font-size:14px}
+.help-box td{padding:6px 4px;border-bottom:1px dashed var(--border)}
+.backup-card{border-color:var(--warn)}
+@media(max-width:640px){body{padding-bottom:env(safe-area-inset-bottom)}#topnav .wrap{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}.btn{min-height:44px}}
 </style>
 </head>
 <body>
@@ -871,12 +883,26 @@ img,pre,table{max-width:100%}
   <button class="ghost-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色主题" aria-pressed="false">☾</button>
 </div></nav>
 <main><div class="wrap" id="app" tabindex="-1"></div></main>
-<footer><div class="wrap">蓝桥杯复习 · C/C++ 大学 A 组 — 章节学习、在线判题、模拟考试、模板闪卡与算法动画 · 按 Ctrl+K 全局搜索 ·
+<footer><div class="wrap">蓝桥杯复习 · C/C++ 大学 A 组 — 章节学习、在线判题、模拟考试、模板闪卡与算法动画 · 按 Ctrl+K 全局搜索、? 看快捷键 ·
 评测走 Judge0 公共沙箱（需联网）· 学习进度与提交记录保存在本机浏览器</div></footer>
 <div class="srch-bg" id="srchBg"><div class="srch" role="dialog" aria-modal="true" aria-label="全局搜索">
 <label class="sr-only" for="srchIn">搜索章节、题目、闪卡、填空题</label>
 <input id="srchIn" role="combobox" aria-expanded="true" aria-controls="srchList" aria-activedescendant="" placeholder="搜索章节、题目、闪卡、填空题…（↑↓ 选择，Enter 打开，Esc 关闭）" autocomplete="off">
 <div class="srch-list" id="srchList" role="listbox" aria-label="搜索结果"></div></div></div>
+<div class="help-bg" id="helpBg"><div class="help-box" role="dialog" aria-modal="true" aria-label="键盘快捷键">
+<h3 style="margin:0 0 10px">⌨️ 键盘快捷键</h3>
+<table>
+<tr><td><span class="kbd">Ctrl/⌘ + K</span> 或 <span class="kbd">/</span></td><td>全局搜索</td></tr>
+<tr><td><span class="kbd">?</span></td><td>打开/关闭本帮助</td></tr>
+<tr><td><span class="kbd">g</span> 然后 <span class="kbd">h</span>/<span class="kbd">p</span>/<span class="kbd">l</span>/<span class="kbd">c</span>/<span class="kbd">e</span>/<span class="kbd">s</span></td><td>首页 / 题库 / 学习 / 闪卡 / 模拟考 / 记录</td></tr>
+<tr><td><span class="kbd">[</span> / <span class="kbd">]</span></td><td>题目页：上一题 / 下一题</td></tr>
+<tr><td><span class="kbd">f</span></td><td>题目页：收藏/取消收藏</td></tr>
+<tr><td><span class="kbd">Ctrl + Enter</span></td><td>编辑器内提交评测</td></tr>
+<tr><td><span class="kbd">Esc</span></td><td>关闭搜索/帮助，退出编辑器全屏</td></tr>
+</table>
+<p class="muted">在输入框/编辑器里打字时，单键快捷键自动停用，不会误触。</p>
+<button class="btn btn-sm" id="helpClose">关闭（Esc）</button>
+</div></div>
 <noscript>本站需要启用 JavaScript。</noscript>
 <script src="data.js"></script>
 <script>
@@ -994,7 +1020,7 @@ customLists=customLists.filter(l=>l&&typeof l.name==='string'&&Array.isArray(l.i
  {id:'problems',name:'题库与在线判题',desc:'题目列表、分栏编辑器、Judge0 逐测试点判题',core:true,menu:{label:'题库',hash:'#/problems'}},
  {id:'learn',name:'章节学习',desc:'复习手册章节与打卡',core:true,menu:{label:'学习',hash:'#/learn'}},
  {id:'status',name:'记录 / 成就 / 进度码',desc:'提交记录、成就、复盘清单、LQPROG1 导出导入',core:true,menu:{label:'记录',hash:'#/status'}},
- {id:'paths',name:'学习路径 / 掌握度',desc:'四条题单路线（165 题全覆盖）、专题掌握度看板、下一题推荐',menu:{label:'路径',hash:'#/paths'},route:'paths'},
+ {id:'paths',name:'学习路径 / 掌握度',desc:'四条题单路线（177 题全覆盖）、专题掌握度看板、下一题推荐',menu:{label:'路径',hash:'#/paths'},route:'paths'},
  {id:'cards',name:'模板闪卡',desc:'算法模板翻卡记忆',menu:{label:'闪卡',hash:'#/cards'},route:'cards'},
  {id:'anim',name:'算法动画',desc:'排序/搜索/DP 等算法可视化',menu:{label:'动画',hash:'#/anim'},route:'anim'},
  {id:'exam',name:'模拟省赛',desc:'全真/弱项/随机组卷，题池防重复抽题，赛后报告与历史对比',menu:{label:'模拟考',hash:'#/exam'},route:'exam'},
@@ -1290,7 +1316,7 @@ function viewHome(){
       <p class="muted" style="margin:0">${PROBLEMS.length} 题逐测试点判定，带提示与参考解法，错题自动进错题本。</p></a>
     <a class="card" href="#/cards"><h3 style="margin:0 0 6px">闪卡 + 动画</h3>
       <p class="muted" style="margin:0">${CARDS.length} 张算法模板翻卡默写，${ANIMS.length} 个算法动画可播放、单步、换数据。</p></a>
-  </div>`+recommendCardHtml()+dailyCard+achPreviewHtml()+heatHTML()+recent;
+  </div>`+backupBannerHtml()+recommendCardHtml()+dailyCard+achPreviewHtml()+heatHTML()+recent;
   $('randProb').onclick=()=>{location.hash='#/problem/'+PROBLEMS[Math.floor(Math.random()*PROBLEMS.length)].id};
 }
 
@@ -1526,6 +1552,22 @@ function importProgressCode(code){
   store.set('fav',fav);store.set('notes',notes);updateNav();
   return o;
 }
+function lastBackupTs(){const v=store.get('lastBackup',0);return Number.isFinite(+v)?+v:0}
+function markBackup(){store.set('lastBackup',Date.now())}
+function backupDue(){
+  const has=subs.length||acCount()||Object.keys(done).some(k=>done[k]);
+  if(!has)return false;
+  const last=lastBackupTs();
+  return !last||Date.now()-last>7*24*3600*1000;
+}
+function backupBannerHtml(){
+  if(!backupDue())return '';
+  const last=lastBackupTs();
+  const txt=last?('上次备份进度码是 '+Math.floor((Date.now()-last)/86400000)+' 天前'):'你还没有备份过进度码';
+  return '<div class="card backup-card"><h3 style="margin-top:0">💾 该备份进度了</h3>'
+    +'<p style="margin:0 0 10px">'+txt+'。进度只存在这台设备的浏览器里，清缓存/换设备就会丢。花 10 秒导出一份进度码文件存好。</p>'
+    +'<a class="btn btn-sm" href="#/status">去记录页备份 →</a></div>';
+}
 function progressCardHtml(){
   const ex=loadExam();let examTxt='模拟考：未完成';
   if(ex&&ex.finished){try{examTxt='模拟考：'+examScore(ex).total+'/150'}catch(e){}}
@@ -1533,18 +1575,38 @@ function progressCardHtml(){
     +'<p class="muted" style="margin-top:0">当前：AC '+acCount()+'/'+PROBLEMS.length+' · 错题 '+Object.keys(wrong).length
     +' · 学习打卡 '+Object.keys(done).filter(k=>done[k]).length+'/'+secs.length+' 节 · 提交 '+subs.length+' 次 · '+examTxt+'</p>'
     +'<div class="row"><button class="btn btn-sm" id="progGen">生成进度码</button>'
-    +'<button class="btn btn-ghost btn-sm" id="progCopy">复制进度码</button><span id="progMsg" class="muted"></span></div>'
+    +'<button class="btn btn-ghost btn-sm" id="progCopy">复制进度码</button>'
+    +'<button class="btn btn-ghost btn-sm" id="progDl">下载备份文件</button><span id="progMsg" class="muted"></span></div>'
+    +'<p class="muted" style="margin:8px 0 0">'+(lastBackupTs()?('上次备份：'+fmtTime(lastBackupTs())+(backupDue()?'（已超过 7 天，建议重新备份）':'')):'尚未备份过。生成/复制/下载任意一种都会记为已备份，超过 7 天首页会提醒。')+'</p>'
     +'<textarea id="progCode" readonly rows="4" style="width:100%;margin-top:10px" placeholder="点「生成进度码」，把整段复制发给 Alan，或粘贴进 Muse 里的蓝桥杯进度看板"></textarea>'
     +'<p class="muted">进度码含做题/打卡统计、收藏与复盘笔记，不含代码草稿与提交快照。换电脑恢复进度：把进度码粘到下面导入（合并，不覆盖已有成绩）。</p>'
     +'<textarea id="progImport" rows="3" style="width:100%" placeholder="粘贴 LQPROG1. 开头的进度码"></textarea>'
-    +'<div class="row" style="margin-top:8px"><button class="btn btn-ghost btn-sm" id="progImportBtn">导入进度码</button><span id="progImportMsg" class="muted"></span></div></div>';
+    +'<div class="row" style="margin-top:8px"><button class="btn btn-ghost btn-sm" id="progImportBtn">导入进度码</button>'
+    +'<label class="btn btn-ghost btn-sm" style="cursor:pointer">从备份文件导入<input type="file" id="progFile" accept=".txt,text/plain" class="hidden"></label>'
+    +'<span id="progImportMsg" class="muted"></span></div></div>';
 }
 function bindProgressCard(){
   const gen=$('progGen');if(!gen)return;
-  gen.onclick=()=>{$('progCode').value=makeProgressCode();$('progMsg').textContent='已生成，复制整段发给 Alan 即可';};
+  gen.onclick=()=>{$('progCode').value=makeProgressCode();markBackup();$('progMsg').textContent='已生成，复制整段发给 Alan 即可';};
   $('progCopy').onclick=async()=>{if(!$('progCode').value)$('progCode').value=makeProgressCode();
-    try{await navigator.clipboard.writeText($('progCode').value);$('progMsg').textContent='已复制 ✓'}
-    catch(e){$('progCode').select();document.execCommand('copy');$('progMsg').textContent='已选中，手动复制'}};
+    try{await navigator.clipboard.writeText($('progCode').value);markBackup();$('progMsg').textContent='已复制 ✓'}
+    catch(e){$('progCode').select();document.execCommand('copy');markBackup();$('progMsg').textContent='已选中，手动复制'}};
+  const dl=$('progDl');if(dl)dl.onclick=()=>{
+    const code=makeProgressCode();$('progCode').value=code;
+    const blob=new Blob(['蓝桥杯复习进度备份 '+new Date().toLocaleString()+'\n在记录页粘贴下面整段进度码即可恢复（合并导入，不覆盖已有成绩）：\n\n'+code+'\n'],{type:'text/plain;charset=utf-8'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='lanqiao-backup-'+dateStr()+'.txt';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    markBackup();$('progMsg').textContent='备份文件已下载 ✓';};
+  const pf=$('progFile');if(pf)pf.onchange=()=>{
+    const f=pf.files&&pf.files[0];if(!f)return;
+    f.text().then(txt=>{try{const o=importProgressCode(txt);
+        const acN=Array.isArray(o.ac)?o.ac.length:acCount();
+        viewStatus();const m=$('progImportMsg');
+        if(m)m.textContent='文件导入成功：进度码含 AC '+acN+' 题，统计已刷新 ✓';
+      }catch(e){$('progImportMsg').textContent='文件导入失败：'+e.message}})
+      .catch(()=>{$('progImportMsg').textContent='文件读取失败，换个文件或粘贴进度码导入'});
+  };
   $('progImportBtn').onclick=()=>{try{const o=importProgressCode($('progImport').value);
       const acN=Array.isArray(o.ac)?o.ac.length:acCount();
       viewStatus(); /* 立刻刷新统计，不用手动刷新页面 */
@@ -1765,13 +1827,30 @@ async function runJudge(code,stdin,extSignal){
   const abortP=new Promise((_,rej)=>{ctrl.signal.addEventListener('abort',()=>{
     const e=new Error('aborted');e.name='AbortError';rej(e)},{once:true})});
   try{
-    const r=await Promise.race([fetch('https://ce.judge0.com/submissions?base64_encoded=false&wait=true',{
-      method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,
-      body:JSON.stringify({source_code:code,language_id:54,stdin})}),abortP]);
-    if(!r.ok)throw new Error(r.status===429
-      ?'Judge0 请求太频繁（429 限流），等一会儿再提交'
-      :'Judge0 返回 '+r.status+'，稍后重试');
-    return await Promise.race([r.json(),abortP]);
+    /* 通道容错：网络抖动/5xx/429 自动重试一次（间隔 1.5s，可取消）；
+       超时与用户取消不重试，避免越等越久。 */
+    let lastErr=null;
+    for(let attempt=0;attempt<2;attempt++){
+      try{
+        const r=await Promise.race([fetch('https://ce.judge0.com/submissions?base64_encoded=false&wait=true',{
+          method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,
+          body:JSON.stringify({source_code:code,language_id:54,stdin})}),abortP]);
+        if(!r.ok){const e=new Error(r.status===429
+          ?'Judge0 请求太频繁（429 限流），等一会儿再提交'
+          :'Judge0 返回 '+r.status+'，稍后重试');
+          e.retryable=(r.status===429||r.status>=500);throw e}
+        return await Promise.race([r.json(),abortP]);
+      }catch(e){
+        lastErr=e;
+        const retryable=e&&(e.retryable||e.name==='TypeError');
+        if(attempt===0&&retryable&&!timedOut&&!(extSignal&&extSignal.aborted)){
+          await Promise.race([new Promise(res=>setTimeout(res,1500)),abortP]);
+          continue;
+        }
+        throw e;
+      }
+    }
+    throw lastErr;
   }catch(e){
     if(timedOut)throw new Error('Judge0 30 秒无响应（网络不通或沙箱繁忙），稍后重试');
     if(extSignal&&extSignal.aborted){const err=new Error('已取消评测');err.cancelled=true;throw err}
@@ -2747,12 +2826,13 @@ const PATHS=[
    {t:'阶段 3 · DP 进阶',goal:'分组/多重背包、区间/树形/数位 DP',ids:['edit-distance','group-knapsack','multiple-knapsack','stone-merge','tree-independent-set','digit-sum-count','bracket-sequences-count']},
    {t:'阶段 4 · 数学进阶',goal:'矩阵快速幂、Catalan、期望、高精度',ids:['matrix-fib','catalan-number','geometric-series-mod','expected-steps','big-add','big-mul-small']}
   ]},
- {id:'extra',icon:'🧩',title:'扩容专题线（全覆盖补缺）',desc:'前三条路线未收录的 82 题全在这里，按难度与专题分四阶段；走完四条路线即覆盖全部 165 题。适合主线走完后清题库、查漏补缺。',
+ {id:'extra',icon:'🧩',title:'扩容专题线（全覆盖补缺）',desc:'前三条路线未收录的 94 题全在这里，按难度与专题分五阶段；走完四条路线即覆盖全部 177 题。适合主线走完后清题库、查漏补缺。',
   stages:[
    {t:'阶段 1 · 简单热身补缺',goal:'堆、哈希、数论入门、博弈、差分与前缀和',ids:['merge-stones-cost','diff-pair-count','divisor-sum','palindromic-prime-count','fraction-add','derangement-count','take-stones-game','nim-game','leaf-count','stairs-123','multiples-or','dedup-runs','stack-ops','queue-wait','triple-sum-zero','set-ops','diff-range-add','prefix-2d-query','factorial-trailing-zeros','polygon-diagonals','power-last-k']},
    {t:'阶段 2 · 中等技巧与字符串',goal:'约瑟夫、二分、日期、KMP 周期、哈希与贪心',ids:['josephus','pair-sum-count','floor-sqrt','divisor-count','date-add','weekday','gas-station-circle','string-period','palindrome-substrings','prime-factorization','phi-sum','exgcd-solve','longest-pal-substring','distinct-substrings','lru-cache','topk-frequent','word-search','min-jumps','rescue-boats']},
    {t:'阶段 3 · 中等图论 DP 与新题',goal:'Bellman-Ford、BFS 计数、背包变体、二分答案、区间贪心',ids:['bellman-ford','bipartite-check','shortest-path-count','coin-ways','house-robber-circle','lps-length','weighted-interval-scheduling','matrix-chain','multi-source-bfs','floyd-warshall','z-algorithm-count','string-hash-queries','segmented-sieve','sparse-table-rmq','monotonic-queue-max','aggressive-cows','shortest-subarray-sum','diff-2d-range-add','interval-cover-min','date-diff-days','knapsack-exact-fill','longest-bitonic','longest-common-substring']},
-   {t:'阶段 4 · 较难进阶专题',goal:'Tarjan、状压 DP、数位 DP、线段树、AC 自动机、带权并查集',ids:['scc-count','dag-longest-path','tsp-bitmask','mertens-sum','ac-automaton-count','segtree-lazy','lis-count','reroot-distance-sum','zero-one-bfs','lca-queries','bridge-count','crt-congruence','lucas-combination','median-stream','trie-xor-max','tree-path-max-sum','bipartite-matching','digit-dp-no-four','weighted-union-find']}
+   {t:'阶段 4 · 较难进阶专题',goal:'Tarjan、状压 DP、数位 DP、线段树、AC 自动机、带权并查集',ids:['scc-count','dag-longest-path','tsp-bitmask','mertens-sum','ac-automaton-count','segtree-lazy','lis-count','reroot-distance-sum','zero-one-bfs','lca-queries','bridge-count','crt-congruence','lucas-combination','median-stream','trie-xor-max','tree-path-max-sum','bipartite-matching','digit-dp-no-four','weighted-union-find']},
+   {t:'阶段 5 · 收尾补缺（第 5 轮新增）',goal:'堆贪心、二分答案、逆序对、离线并查集、主席树',ids:['meeting-rooms','split-array-minmax','subarray-sum-k','perfect-squares','inversion-count','trapping-rain-water','offline-edge-deletion','tree-centroid','gcd-pair-count','assignment-bitmask','min-representation','kth-smallest-range']}
   ]}
 ];
 function pathProgress(path){
@@ -3504,6 +3584,43 @@ function route(){
   setNav('home');return viewNotFound();
 }
 window.addEventListener('hashchange',route);
+/* 第 5 轮：键盘快捷键（? 帮助 / g+字母跳转 / [ ] 切题 / f 收藏 / 搜索）。
+   输入框、编辑器、选择框内一律停用单键快捷键；带 Ctrl/⌘/Alt 的组合不拦截。 */
+(function(){
+  const bg=$('helpBg');let lastFocus=null,gPending=0,gTimer=0;
+  const openHelp=()=>{lastFocus=document.activeElement;bg.classList.add('open');$('helpClose').focus()};
+  const closeHelp=()=>{bg.classList.remove('open');if(lastFocus&&lastFocus.focus)lastFocus.focus()};
+  $('helpClose').onclick=closeHelp;
+  bg.addEventListener('click',e=>{if(e.target===bg)closeHelp()});
+  const typing=()=>{const a=document.activeElement;
+    return a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)};
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&bg.classList.contains('open')){closeHelp();return}
+    if(e.ctrlKey||e.metaKey||e.altKey||typing())return;
+    if($('srchBg').classList.contains('open'))return;
+    const now=Date.now();
+    if(gPending&&now-gPending<900){
+      const dest={h:'#/',p:'#/problems',l:'#/learn',c:'#/cards',e:'#/exam',s:'#/status'}[e.key.toLowerCase()];
+      gPending=0;clearTimeout(gTimer);
+      if(dest){e.preventDefault();location.hash=dest;return}
+    }
+    if(e.key==='g'||e.key==='G'){gPending=now;clearTimeout(gTimer);gTimer=setTimeout(()=>gPending=0,900);return}
+    if(e.key==='?'){e.preventDefault();bg.classList.contains('open')?closeHelp():openHelp();return}
+    if(e.key==='/'){e.preventDefault();openSearch();return}
+    const m=(location.hash||'').match(/^#\/problem\/(.+)$/);
+    if(m&&(e.key==='['||e.key===']'||e.key==='f'||e.key==='F')){
+      if(e.key==='f'||e.key==='F'){const b=$('favBtn');if(b){e.preventDefault();b.click()}return}
+      const idx=PROBLEMS.findIndex(p=>p.id===m[1]);if(idx<0)return;
+      const nx=PROBLEMS[idx+(e.key===']'?1:-1)];
+      if(nx){e.preventDefault();location.hash='#/problem/'+nx.id}
+    }
+  });
+})();
+/* 离线缓存：network-first，联网时永远拿最新版，断网时用上次缓存继续刷题/看讲解
+   （判题仍需联网）。注册失败静默忽略，不影响主功能。 */
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+}
 route();
 </script>
 </body>
