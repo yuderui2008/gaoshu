@@ -1036,6 +1036,87 @@ main .wrap>*{animation:fadeUpR6 .3s var(--ease) both}
   a.card:hover,.stat:hover,.mastery:hover,.btn:hover,.chip:hover,.btn:active,.chip:active{transform:none}
 }
 
+
+/* ================= ui_ux_pro_max 轮：设计系统收口（纯 CSS，功能/题库/进度零改动） =================
+   设计系统：产品=学习刷题工具（OJ 式）；受众=单人自用、手机+桌面；
+   主任务=刷题判题与复习阅读；mood=专注但有活力；风格=多色点缀的清爽卡片风（一种风格，
+   花纹只在背景层，正文落在不透明卡面上）。
+   本层只补审计差距：语义 token 成体系、触摸目标 40→44px、正文字号达标、
+   placeholder/输入边框/焦点环对比度、禁用态、长词防溢出、动效时长统一、forced-colors。 */
+/* --- 语义 token：颜色/间距/圆角/字号/动效成体系，后续改色只动这里 --- */
+:root{
+  --primary:var(--accent); --primary-strong:var(--accent2); --on-primary:var(--on-p);
+  --muted:var(--text2); --success:var(--ok); --warning:var(--warn);
+  --danger:var(--bad); --info:var(--p-cyan);
+  --border-strong:color-mix(in srgb,var(--text2) 58%,var(--border));
+  --focus:var(--accent);
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+  --radius-xs:8px; --radius-md:var(--radius); --radius-lg:22px; --radius-pill:999px;
+  --fs-body:16px; --fs-small:13.5px; --fs-caption:12.5px;
+  --dur-fast:.16s; --dur-base:.2s; --dur-slow:.3s;
+  --tap:44px;
+}
+[data-theme="dark"]{ --border-strong:color-mix(in srgb,var(--text2) 42%,var(--border)); }
+/* --- 字号层级：正文 15→16px（长讲解可读性），数据表保持紧凑 --- */
+body{font-size:var(--fs-body);line-height:1.7}
+h2{font-size:18px} h3{font-size:16px}
+.tbl,table{font-size:14.5px}
+.btn{font-size:15px} .btn-sm{font-size:13.5px}
+/* --- 触摸目标：上一轮统一的 40px 全部升到 44px --- */
+.chip,.lnav .chip,a.chip.path-chip{min-height:var(--tap)}
+#topnav a.nlink{min-height:var(--tap)}
+#topnav .wrap{height:60px}
+.ghost-btn{width:var(--tap);height:var(--tap);min-width:var(--tap)}
+#srchBtn{width:var(--tap)}
+.star-btn{min-width:var(--tap);min-height:var(--tap);margin:-10px 0 -10px -10px}
+.btn-sm{min-height:var(--tap);display:inline-flex;align-items:center;justify-content:center}
+select,input[type=search],input[type=text],input[type=date],.txt-in,.fill-in{min-height:var(--tap)}
+.copybtn{min-height:var(--tap)}
+details.fold summary,details.stdin summary{min-height:var(--tap);display:flex;align-items:center}
+.srch-it{min-height:var(--tap);align-items:center}
+.switch-row{min-height:52px}
+.switch-row input[type=checkbox]{width:48px;height:28px}
+.switch-row input[type=checkbox]::after{width:22px;height:22px}
+.switch-row input[type=checkbox]:checked::after{transform:translateX(20px)}
+button,.chip,#topnav a.nlink,.ghost-btn,.star-btn,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+/* --- 对比度：placeholder 浅色 3.68→5.39；输入边框加深到可辨识；焦点环用实色 --- */
+input::placeholder,textarea::placeholder{color:#5b6b87;opacity:1}
+[data-theme="dark"] input::placeholder,[data-theme="dark"] textarea::placeholder{color:#8fa2c2}
+select,input[type=search],input[type=text],input[type=date],.txt-in,.fill-in,.exam-code{border-color:var(--border-strong)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+select:focus,input:focus,textarea.txt-in:focus,.fill-in:focus,.exam-code:focus{
+  border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 32%,transparent)}
+#topnav a.nlink.on{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--nc) 58%,transparent)}
+/* --- 状态：禁用态明确（不只靠透明度），主操作保持最突出 --- */
+.btn:disabled,.chip:disabled{opacity:.5;cursor:not-allowed}
+select:disabled,input:disabled,textarea:disabled{opacity:.55;cursor:not-allowed;background:var(--surface2)}
+/* --- 防溢出：长 URL/长词断行，flex 子项可收缩，图片不撑破 --- */
+.card p,.card li,blockquote,.fold-body,.hero p{overflow-wrap:break-word}
+.row>*,.chips>*{min-width:0}
+img{height:auto}
+/* --- 动效：统一 150–300ms + 共享缓动（进度条/翻卡为内容型动效，略放宽） --- */
+details.fold,.mastery{transition:border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease)}
+.flashin{transition:transform .42s var(--ease)}
+.progress i{transition:width .45s var(--ease)}
+/* --- 移动端：正文 15px，表单字号 16px 防 iOS 聚焦缩放，触摸目标不缩水 --- */
+@media(max-width:760px){
+  select,input[type=search],input[type=text],input[type=date],.txt-in,.fill-in{font-size:16px}
+}
+@media(max-width:640px){
+  body{font-size:15px}
+  #topnav .wrap{height:56px}
+  .tbl,table{font-size:13.5px}
+  .ptbl{font-size:13px}
+}
+/* --- 高对比/强制颜色模式：焦点与按钮边界不消失 --- */
+@media(forced-colors:active){
+  :focus-visible{outline:3px solid Highlight;outline-offset:2px}
+  .btn,.chip,select,input,textarea{border:1px solid ButtonText}
+  #topnav a.nlink.on{outline:2px solid Highlight;outline-offset:-2px}
+}
+@media(prefers-reduced-motion:reduce){
+  .flashin,.progress i{transition:none!important}
+}
 </style>
 </head>
 <body>
