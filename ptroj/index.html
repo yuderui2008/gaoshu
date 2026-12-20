@@ -314,6 +314,14 @@ svg path.ar{fill:none;stroke:var(--accent);stroke-width:2}
 .opt.right{border-color:var(--ok);color:var(--ok);background:var(--okbg);font-weight:600}
 .opt.wrong{border-color:var(--bad);color:var(--bad);background:var(--badbg)}
 .opt.dim{opacity:.45}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft);font-weight:650}
+.sp-bar{position:sticky;top:58px;z-index:40;display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:10px 14px;margin:14px 0;box-shadow:var(--shadow-sm)}
+.sp-timer{font:700 20px var(--mono)}
+.sp-timer.low{color:var(--bad)}
+.sp-code{width:100%;min-height:230px;border:1px solid var(--border);border-radius:10px;padding:12px;
+  background:var(--code-bg);color:var(--text);font:13px/1.65 var(--mono);resize:vertical}
 .pager{display:flex;gap:10px;margin:18px 0 4px}
 .pager .btn{flex:1}
 /* —— 技能树 / 掌握度 / 收藏 / 复盘（Exercism 式轨道进度感） —— */
@@ -840,6 +848,7 @@ body::before,body::after{contain:strict;transform:translateZ(0)}
   <a class="nlink" data-nav="home" href="#/">首页</a>
   <a class="nlink" data-nav="problems" href="#/problems">题库</a>
   <a class="nlink" data-nav="learn" href="#/learn">学习</a>
+  <a class="nlink" data-nav="sprint" href="#/sprint">期末冲刺</a>
   <a class="nlink" data-nav="status" href="#/status">记录</a>
   <a class="nlink" data-nav="extend" href="#/extend">拓展</a>
   <a class="nlink star-link" href="https://github.com/yuderui2008/gaoshu" target="_blank" rel="noopener noreferrer" title="去 GitHub 给作者点个 Star" aria-label="去 GitHub 给作者点个 Star（新窗口打开）">⭐<span class="star-word"> Star</span></a>
@@ -864,9 +873,27 @@ const $ = id => document.getElementById(id);
 /* 安全存储：部分环境（file:// WebView 等）访问 localStorage 会抛异常 */
 const store = {
   get(k){ try { return window.localStorage.getItem(k); } catch(e){ return null; } },
-  set(k,v){ try { window.localStorage.setItem(k,v); } catch(e){} }
+  set(k,v){ try { window.localStorage.setItem(k,v); return true; } catch(e){ return false; } },
+  remove(k){ try { window.localStorage.removeItem(k); } catch(e){} }
 };
-function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+/* esc 同时转义引号：它被用在属性值里（aria-label/value/data-*），只转 &<> 会被引号突破 */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  .replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+/* —— localStorage 损坏恢复：合法 JSON 但类型不对也要能自愈，不能整站崩 —— */
+function isPlainObj(v){ return !!v && typeof v === 'object' && !Array.isArray(v); }
+function safeParse(key, fallback){
+  try { const v = JSON.parse(store.get(key)); return v == null ? fallback : v; }
+  catch(e){ return fallback; }
+}
+function cleanBoolMap(v){
+  const out = {};
+  if (isPlainObj(v)) Object.keys(v).forEach(k => { if (v[k]) out[k] = true; });
+  return out;
+}
+function cleanNum(v, lo, hi, dflt){
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt;
+}
 /* —— 性能工具（第2轮）：防抖、rAF 合并高频渲染 —— */
 const REDUCED_MOTION = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 function debounce(fn, ms){ let t = null;
@@ -899,7 +926,7 @@ const DIFF = [
   { n:'普及−', c:'#3b82f6' },
   { n:'普及',  c:'#f59e0b' },
 ];
-function diffBadge(p){ const d = DIFF[p.diff]; return '<span class="bdg" style="background:'+d.c+'">'+d.n+'</span>'; }
+function diffBadge(p){ const d = DIFF[p.diff] || DIFF[1]; return '<span class="bdg" style="background:'+d.c+'">'+d.n+'</span>'; }
 
 /* ================= 题库 ================= */
 const PROBLEMS = [
@@ -1743,6 +1770,19 @@ int main(void) {
 {"id": "P1058", "title": "qsort 字符串按长度再字典序", "diff": 2, "tags": ["指针", "函数指针", "排序", "字符串"], "tokens": ["qsort"], "desc": "<p>用 qsort 排 n 个字符串：先按长度升序，长度相同按字典序。比较函数收到的是<b>元素地址</b>，元素本身是 char*，所以要先解一层：<code>*(char* const*)a</code>。</p>", "inFmt": "<p>第一行 n（1 ≤ n ≤ 50）；接下来 n 个无空格字符串。</p>", "outFmt": "<p>n 行，排序结果。</p>", "samples": [{"in": "4\nbanana\nfig\napple\nkiwi", "out": "fig\nkiwi\napple\nbanana"}], "tests": [{"in": "4\nbanana\nfig\napple\nkiwi", "out": "fig\nkiwi\napple\nbanana"}, {"in": "3\nbb\naa\nc", "out": "c\naa\nbb"}, {"in": "1\nsolo", "out": "solo"}, {"in": "5\naaaa\nb\ncc\nddd\nee", "out": "b\ncc\nee\nddd\naaaa"}, {"in": "4\nsame\nsame\nab\nab", "out": "ab\nab\nsame\nsame"}], "hint": "<p>cmp 里 <code>const char *x=*(char* const*)a;</code> 先比 strlen 差，再 strcmp。长度差直接相减安全（长度很小）。</p>", "starter": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nint cmp(const void *a,const void *b){/* TODO */return 0;}\nint main(void){int n;scanf(\"%d\",&n);static char buf[50][31];char *w[50];\n for(int i=0;i<n;i++){scanf(\"%s\",buf[i]);w[i]=buf[i];}\n qsort(w,n,sizeof(char*),cmp);\n for(int i=0;i<n;i++)printf(\"%s\\n\",w[i]);\n return 0;}", "sol": {"explain": "<ul><li>第1步：qsort 元素大小 sizeof(char*)，cmp 拿到 char** 形式的地址。</li><li>第2步：解一层得到 char*，先比长度、再 strcmp 字典序。</li><li>第3步：返回负/零/正表示 x 在 y 前/等/后。</li></ul>", "alt": "<h3>逐步讲解 + 内存图示</h3><pre class=\"io\">qsort 传给 cmp: &w[i]（char**）\n*(char* const*)a ─▶ w[i]（char*）─▶ 字符串</pre><p><b>踩坑</b>：直接 (char*)a 是把指针数组元素的地址当字符串，比较全错；少解一层是 qsort 排指针数组最经典的坑。</p>", "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nint cmp(const void *a, const void *b) {\n    const char *x = *(char *const *)a;\n    const char *y = *(char *const *)b;\n    size_t lx = strlen(x), ly = strlen(y);\n    if (lx != ly) return lx < ly ? -1 : 1;\n    return strcmp(x, y);\n}\nint main(void) {\n    int n; scanf(\"%d\", &n);\n    static char buf[50][31];\n    char *w[50];\n    for (int i = 0; i < n; i++) { scanf(\"%s\", buf[i]); w[i] = buf[i]; }\n    qsort(w, n, sizeof(char *), cmp);\n    for (int i = 0; i < n; i++) printf(\"%s\\n\", w[i]);\n    return 0;\n}"}},
 {"id": "P1059", "title": "Floyd 判环与环入口", "diff": 2, "tags": ["指针", "链表", "双指针"], "tokens": ["->"], "desc": "<p>n 个结点编号 0..n-1，各有值 v[i] 与 next 下标 nxt[i]（-1 表示 NULL），从 0 出发用指针建链。Floyd 快慢指针判环：无环输出 NO；有环输出 <code>YES 入口结点的值</code>（相遇后一指针回头同步走定位入口）。</p>", "inFmt": "<p>第一行 n（1 ≤ n ≤ 1000）；第二行 n 个值；第三行 n 个 next 下标（-1 或 0..n-1）。</p>", "outFmt": "<p>NO，或 YES 入口值。</p>", "samples": [{"in": "4\n10 20 30 40\n1 2 3 1", "out": "YES 20"}], "tests": [{"in": "4\n10 20 30 40\n1 2 3 1", "out": "YES 20"}, {"in": "3\n1 2 3\n1 2 -1", "out": "NO"}, {"in": "1\n9\n0", "out": "YES 9"}, {"in": "5\n1 2 3 4 5\n1 2 3 4 2", "out": "YES 3"}, {"in": "2\n7 8\n1 -1", "out": "NO"}], "hint": "<p>先 malloc 全部结点再按 nxt 连指针。判环后 slow 回 head，slow 与 fast 同速走，相遇处即入口。</p>", "starter": "#include <stdio.h>\n#include <stdlib.h>\nstruct Node{int v;struct Node *next;};\nint main(void){int n;scanf(\"%d\",&n);struct Node **nd=malloc(n*sizeof *nd);\n for(int i=0;i<n;i++){nd[i]=malloc(sizeof *nd);scanf(\"%d\",&nd[i]->v);}\n for(int i=0;i<n;i++){int t;scanf(\"%d\",&t);nd[i]->next=(t<0?NULL:nd[t]);}\n /* TODO: Floyd 判环与入口；释放全部结点 */\n return 0;}", "sol": {"explain": "<ul><li>第1步：快慢指针同起点，fast 两倍速；有环必在环内相遇，无环 fast 先到 NULL。</li><li>第2步：相遇后 slow 回 head，之后两者同速前进。</li><li>第3步：再次相遇处就是环入口（距离数学保证）。</li><li>第4步：按 nd 数组逐个 free，不能沿 next 释放（有环会死循环）。</li></ul>", "alt": "<h3>逐步讲解 + 内存图示</h3><pre class=\"io\">[10]─▶[20]─▶[30]─▶[40]─┐\n          ▲──────────────┘ 环入口 [20]\n相遇后 slow 回头同步走，再遇于入口</pre><p><b>踩坑</b>：释放时沿 next 遍历有环必死循环/重复 free；保存结点指针数组逐个释放才是安全的。</p>", "code": "#include <stdio.h>\n#include <stdlib.h>\nstruct Node { int v; struct Node *next; };\nint main(void) {\n    int n; scanf(\"%d\", &n);\n    struct Node **nd = malloc(n * sizeof *nd);\n    for (int i = 0; i < n; i++) { nd[i] = malloc(sizeof *nd); scanf(\"%d\", &nd[i]->v); }\n    for (int i = 0; i < n; i++) {\n        int t; scanf(\"%d\", &t);\n        nd[i]->next = (t < 0 ? NULL : nd[t]);\n    }\n    struct Node *slow = nd[0], *fast = nd[0];\n    int has = 0;\n    while (fast && fast->next) {\n        slow = slow->next;\n        fast = fast->next->next;\n        if (slow == fast) { has = 1; break; }\n    }\n    if (!has) printf(\"NO\\n\");\n    else {\n        slow = nd[0];\n        while (slow != fast) { slow = slow->next; fast = fast->next; }\n        printf(\"YES %d\\n\", slow->v);\n    }\n    for (int i = 0; i < n; i++) free(nd[i]);\n    free(nd);\n    return 0;\n}"}},
 {"id": "P1060", "title": "指针二分查找 lower_bound", "diff": 1, "tags": ["指针", "数组", "双指针"], "tokens": ["*"], "desc": "<p>升序数组 a，q 次查询 k：用<b>指针版二分</b>（lo、hi 指针，mid=lo+(hi-lo)/2）找第一个 ≥ k 的下标，不存在输出 n。区间左闭右开 [lo,hi)。</p>", "inFmt": "<p>第一行 n q（1 ≤ n,q ≤ 1000）；第二行 n 个升序整数；第三行 q 个查询。</p>", "outFmt": "<p>一行 q 个下标，空格分隔。</p>", "samples": [{"in": "5 3\n1 3 3 5 7\n3 4 8", "out": "1 3 5"}], "tests": [{"in": "5 3\n1 3 3 5 7\n3 4 8", "out": "1 3 5"}, {"in": "1 2\n10\n5 10", "out": "0 0"}, {"in": "4 4\n2 4 6 8\n1 2 8 9", "out": "0 0 3 4"}, {"in": "6 3\n-5 -5 0 0 5 5\n-5 0 5", "out": "0 2 4"}, {"in": "3 1\n100 200 300\n50", "out": "0"}], "hint": "<p>while(lo&lt;hi)：*mid&lt;k 则 lo=mid+1，否则 hi=mid。结束 lo-a 即答案。</p>", "starter": "#include <stdio.h>\nint lower_bound(int *a,int n,int k){/* TODO: lo/hi 指针二分 */return n;}\nint main(void){int n,q;scanf(\"%d %d\",&n,&q);static int a[1000];\n for(int i=0;i<n;i++)scanf(\"%d\",&a[i]);\n for(int i=0;i<q;i++){int k;scanf(\"%d\",&k);printf(\"%s%d\",i?\" \":\"\",lower_bound(a,n,k));}\n printf(\"\\n\");return 0;}", "sol": {"explain": "<ul><li>第1步：lo=a、hi=a+n，答案始终在 [lo,hi) 内，hi 是哨兵不解引用。</li><li>第2步：mid=lo+(hi-lo)/2，*mid&lt;k 说明答案在右半，lo=mid+1；否则 hi=mid。</li><li>第3步：lo==hi 时 lo-a 即第一个 ≥k 的下标（或 n）。</li></ul>", "alt": "<h3>逐步讲解 + 内存图示</h3><pre class=\"io\">a: [1][3][3][5][7] k=3\nlo▲        hi▲(哨兵)\n收缩至 lo 停在第一个 3（下标1）</pre><p><b>踩坑</b>：mid 写 (lo+hi)/2 指针不能相加，编译报错；必须 lo+(hi-lo)/2。*mid==k 时走 hi=mid 分支才能找到第一个。</p>", "code": "#include <stdio.h>\nint lower_bound(int *a, int n, int k) {\n    int *lo = a, *hi = a + n;\n    while (lo < hi) {\n        int *mid = lo + (hi - lo) / 2;\n        if (*mid < k) lo = mid + 1;\n        else hi = mid;\n    }\n    return (int)(lo - a);\n}\nint main(void) {\n    int n, q; scanf(\"%d %d\", &n, &q);\n    static int a[1000];\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    for (int i = 0; i < q; i++) {\n        int k; scanf(\"%d\", &k);\n        printf(\"%s%d\", i ? \" \" : \"\", lower_bound(a, n, k));\n    }\n    printf(\"\\n\");\n    return 0;\n}"}},
+/* —— 数据段扩容 2026-12-20 第3轮：P1061-P1072 期末综合题（结构体链表/字符串/动态内存综合等） —— */
+{"id": "P1061", "title": "综合：学生链表有序插入", "diff": 2, "tags": ["指针", "结构体", "链表", "综合"], "tokens": ["->", "malloc"], "desc": "<p>期末综合题。输入 n 名学生的姓名与分数，逐个用<b>有序插入</b>建链表：分数从高到低，同分保持输入先后（稳定）。最后遍历链表逐行输出。要求用二级指针 <code>Node **pp</code> 找插入位置，输出后释放链表。</p>", "inFmt": "<p>第一行 n（1 ≤ n ≤ 100）；接下来 n 行，每行姓名（无空格）与整数分数。</p>", "outFmt": "<p>n 行，每行「姓名 分数」，分数降序，同分按输入顺序。</p>", "samples": [{"in": "4\nAnn 90\nBob 75\nCy 90\nDan 60", "out": "Ann 90\nCy 90\nBob 75\nDan 60"}], "tests": [{"in": "4\nAnn 90\nBob 75\nCy 90\nDan 60", "out": "Ann 90\nCy 90\nBob 75\nDan 60"}, {"in": "1\nSolo 88", "out": "Solo 88"}, {"in": "5\nA 60\nB 70\nC 80\nD 90\nE 100", "out": "E 100\nD 90\nC 80\nB 70\nA 60"}, {"in": "4\nA 80\nB 80\nC 80\nD 80", "out": "A 80\nB 80\nC 80\nD 80"}, {"in": "6\nA -5\nB 0\nC 100\nD 59\nE 60\nF 59", "out": "C 100\nE 60\nD 59\nF 59\nB 0\nA -5"}], "hint": "<p><code>pp=&amp;head;</code> 当 <code>*pp</code> 存在且分数 ≥ 新结点分数时 <code>pp=&amp;(*pp)-&gt;next;</code>，然后把新结点插到 <code>*pp</code> 处。用 ≥ 才能让同分新结点排在旧结点之后（稳定）。</p>", "starter": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nstruct Node { char name[32]; int sc; struct Node *next; };\nint main(void) {\n    int n; scanf(\"%d\", &n);\n    struct Node *head = NULL;\n    /* TODO: 逐个读入，用二级指针有序插入（降序、同分稳定） */\n    return 0;\n}", "sol": {"explain": "<ul><li>第1步：每个学生 malloc 一个结点，填 name/sc，next 置 NULL。</li><li>第2步：pp 从 &amp;head 出发，跳过所有分数 ≥ 新分数的结点，停在第一个更低分结点（或链尾）之前。</li><li>第3步：nd-&gt;next=*pp; *pp=nd; —— 头插、中间插、尾插同一套代码，不用特判。</li><li>第4步：遍历输出，边走边 free（先存 next）。</li></ul>", "alt": "<h3>内存图示</h3><pre class=\"io\">head─▶[Ann90]─▶[Cy90]─▶[Bob75]─▶NULL\n插入 Dan60: pp 一路走到链尾的 next 槽位\npp 指向的是「指向结点的指针」本身，所以 *pp=nd 能改链</pre><p><b>踩坑</b>：跳过条件写成 &gt; 会让同分新结点插到旧结点前面，稳定性就没了；写成 ≥ 才保序。另一个坑是只用一级指针找位置，插到头部时改不了 head。</p>", "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nstruct Node { char name[32]; int sc; struct Node *next; };\nint main(void) {\n    int n; scanf(\"%d\", &n);\n    struct Node *head = NULL;\n    for (int i = 0; i < n; i++) {\n        struct Node *nd = malloc(sizeof *nd);\n        scanf(\"%31s %d\", nd->name, &nd->sc);\n        nd->next = NULL;\n        struct Node **pp = &head;\n        while (*pp && (*pp)->sc >= nd->sc) pp = &(*pp)->next;\n        nd->next = *pp;\n        *pp = nd;\n    }\n    while (head) {\n        struct Node *t = head->next;\n        printf(\"%s %d\\n\", head->name, head->sc);\n        free(head); head = t;\n    }\n    return 0;\n}"}},
+{"id": "P1062", "title": "综合：整行单词逆序", "diff": 1, "tags": ["指针", "字符串", "双指针", "综合"], "tokens": ["*"], "desc": "<p>输入一整行英文（可能有首尾空格和多个连续空格），用<b>字符指针扫描</b>切出每个单词的起始地址存入指针数组，再逆序输出单词，单词间一个空格。没有单词时输出空行。</p>", "inFmt": "<p>一行字符串，长度 ≤ 200，只含字母与空格。</p>", "outFmt": "<p>一行，单词逆序排列，单个空格分隔。</p>", "samples": [{"in": "hello pointer world", "out": "world pointer hello"}], "tests": [{"in": "hello pointer world", "out": "world pointer hello"}, {"in": "single", "out": "single"}, {"in": "  a   bb    ccc  ", "out": "ccc bb a"}, {"in": "one two three four five", "out": "five four three two one"}, {"in": "     ", "out": ""}], "hint": "<p>指针 p 扫描：跳过空格 → 记下单词起点 → 走到空格或 \\0，把空格改成 \\0 封口。起点数组逆序打印即可。</p>", "starter": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    static char s[256];\n    if (!fgets(s, sizeof s, stdin)) return 0;\n    /* TODO: 指针扫描切单词，逆序输出 */\n    return 0;\n}", "sol": {"explain": "<ul><li>第1步：fgets 读整行，去掉行尾换行。</li><li>第2步：p 跳过空格，停在单词首字母，把 p 存进 char* 数组。</li><li>第3步：p 走到单词末尾，若是空格就改成 \\0（原地封口），继续下一轮。</li><li>第4步：逆序遍历起点数组打印，第一个单词前不加空格。</li></ul>", "alt": "<h3>内存图示</h3><pre class=\"io\">s: h e l l o \\0 p o i n t e r \\0 ...\nw[0]▲     w[1]▲\n空格原地变 \\0，每个单词就成了独立字符串</pre><p><b>踩坑</b>：用 scanf(\"%s\") 读不到空格、也分不清多空格；必须 fgets。封口时别把 \\0 也往前走过头，p 停在封口处下一轮先跳空格即可。</p>", "code": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    static char s[256];\n    if (!fgets(s, sizeof s, stdin)) { printf(\"\\n\"); return 0; }\n    s[strcspn(s, \"\\n\")] = '\\0';\n    char *w[128]; int cnt = 0;\n    char *p = s;\n    while (*p) {\n        while (*p == ' ') p++;\n        if (!*p) break;\n        w[cnt++] = p;\n        while (*p && *p != ' ') p++;\n        if (*p == ' ') { *p = '\\0'; p++; }\n    }\n    for (int i = cnt - 1; i >= 0; i--)\n        printf(\"%s%s\", i == cnt - 1 ? \"\" : \" \", w[i]);\n    printf(\"\\n\");\n    return 0;\n}"}},
+{"id": "P1063", "title": "综合：动态矩阵转置", "diff": 2, "tags": ["指针", "动态内存", "二级指针", "综合"], "tokens": ["malloc"], "desc": "<p>输入 r 行 c 列矩阵，用 <code>int **a</code> 动态分配（先分配行指针数组，再逐行 malloc），输出转置矩阵（c 行 r 列），最后逐行 free 再 free 行指针数组。</p>", "inFmt": "<p>第一行 r c（1 ≤ r,c ≤ 50）；接下来 r 行，每行 c 个整数。</p>", "outFmt": "<p>c 行，每行 r 个整数，空格分隔。</p>", "samples": [{"in": "2 3\n1 2 3\n4 5 6", "out": "1 4\n2 5\n3 6"}], "tests": [{"in": "2 3\n1 2 3\n4 5 6", "out": "1 4\n2 5\n3 6"}, {"in": "1 1\n42", "out": "42"}, {"in": "1 4\n1 2 3 4", "out": "1\n2\n3\n4"}, {"in": "4 1\n1\n2\n3\n4", "out": "1 2 3 4"}, {"in": "3 3\n1 -2 3\n0 5 -6\n7 8 9", "out": "1 0 7\n-2 5 8\n3 -6 9"}], "hint": "<p>a=malloc(r*sizeof(int*)); 每行 a[i]=malloc(c*sizeof(int)); 转置输出时外层循环列 j、内层行 i，打印 a[i][j]。</p>", "starter": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int r, c; scanf(\"%d %d\", &r, &c);\n    /* TODO: int **a 动态分配，读入，转置输出，释放 */\n    return 0;\n}", "sol": {"explain": "<ul><li>第1步：先 malloc 行指针数组（r 个 int*），再逐行 malloc c 个 int。</li><li>第2步：a[i][j] 读入——a[i] 是第 i 行首地址，[j] 再偏移。</li><li>第3步：转置不用新矩阵，交换循环顺序打印 a[i][j]（j 外 i 内）即可。</li><li>第4步：先逐行 free(a[i])，最后 free(a)，顺序反了就找不到行地址了。</li></ul>", "alt": "<h3>内存图示</h3><pre class=\"io\">a ─▶ [ptr0][ptr1]        ptr0─▶[1][2][3]\n                         ptr1─▶[4][5][6]\n假二维：每行独立 malloc，行可不等长</pre><p><b>踩坑</b>：malloc(r*sizeof(int)) 少乘指针大小是经典错；释放时先 free(a) 再 free(a[i]) 是 use-after-free。转置输出行列数别写反：输出 c 行 r 列。</p>", "code": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int r, c; scanf(\"%d %d\", &r, &c);\n    int **a = malloc(r * sizeof(int *));\n    for (int i = 0; i < r; i++) {\n        a[i] = malloc(c * sizeof(int));\n        for (int j = 0; j < c; j++) scanf(\"%d\", &a[i][j]);\n    }\n    for (int j = 0; j < c; j++) {\n        for (int i = 0; i < r; i++)\n            printf(\"%s%d\", i ? \" \" : \"\", a[i][j]);\n        printf(\"\\n\");\n    }\n    for (int i = 0; i < r; i++) free(a[i]);\n    free(a);\n    return 0;\n}"}},
+{"id": "P1064", "title": "综合：链表去重保序", "diff": 2, "tags": ["指针", "链表", "综合"], "tokens": ["->", "free"], "desc": "<p>尾插建链表后，删除所有<b>重复出现</b>的结点，只保留每个值第一次出现的位置（保序），用二级指针摘链并 free 被删结点，最后输出链表。n 可以为 0。</p>", "inFmt": "<p>第一行 n（0 ≤ n ≤ 1000）；第二行 n 个整数（n=0 时无第二行）。</p>", "outFmt": "<p>一行，去重后的值，空格分隔；空表输出空行。</p>", "samples": [{"in": "7\n1 2 1 3 2 1 4", "out": "1 2 3 4"}], "tests": [{"in": "7\n1 2 1 3 2 1 4", "out": "1 2 3 4"}, {"in": "5\n9 9 9 9 9", "out": "9"}, {"in": "4\n4 3 2 1", "out": "4 3 2 1"}, {"in": "0", "out": ""}, {"in": "8\n-1 0 -1 0 5 5 -2 5", "out": "-1 0 5 -2"}], "hint": "<p>外层 cur 逐个定版，内层 pp=&amp;cur-&gt;next 扫描后面：值相等就摘链 free 且 pp 不动，不等才 pp 前进。</p>", "starter": "#include <stdio.h>\n#include <stdlib.h>\nstruct Node { int v; struct Node *next; };\nint main(void) {\n    int n; scanf(\"%d\", &n);\n    /* TODO: 尾插建表，去重保序，输出并释放 */\n    return 0;\n}", "sol": {"explain": "<ul><li>第1步：尾插建表保持输入顺序。</li><li>第2步：cur 从 head 开始，它的值已定版；内层用 pp 扫 cur 之后所有结点。</li><li>第3步：(*pp)-&gt;v == cur-&gt;v 时先存 t=*pp，再 *pp=t-&gt;next 摘链，最后 free(t)；pp 不前进，因为新顶上来的结点还没查。</li><li>第4步：cur 前进一位重复，直到链尾；输出后整表释放。</li></ul>", "alt": "<h3>内存图示</h3><pre class=\"io\">[1]─▶[2]─▶[1]─▶[3]   cur=[1] 定版\n            ▲pp 摘掉第二个 [1]: *pp 改指 [3] 后 free</pre><p><b>踩坑</b>：删结点后 pp 还往前走会漏查顶上来的结点；先 free 再读 t-&gt;next 是 use-after-free，必须先摘链保存后继。</p>", "code": "#include <stdio.h>\n#include <stdlib.h>\nstruct Node { int v; struct Node *next; };\nint main(void) {\n    int n; scanf(\"%d\", &n);\n    struct Node *head = NULL, *tail = NULL;\n    for (int i = 0; i < n; i++) {\n        struct Node *nd = malloc(sizeof *nd);\n        scanf(\"%d\", &nd->v); nd->next = NULL;\n        if (!head) head = tail = nd;\n        else { tail->next = nd; tail = nd; }\n    }\n    for (struct Node *cur = head; cur; cur = cur->next) {\n        struct Node **pp = &cur->next;\n        while (*pp) {\n            if ((*pp)->v == cur->v) {\n                struct Node *t = *pp;\n                *pp = t->next;\n                free(t);\n            } else pp = &(*pp)->next;\n        }\n    }\n    int first = 1;\n    while (head) {\n        struct Node *t = head->next;\n        printf(\"%s%d\", first ? \"\" : \" \", head->v);\n        first = 0;\n        free(head); head = t;\n    }\n    printf(\"\\n\");\n    return 0;\n}"}},
+{"id": "P1065", "title": "综合：最长单词动态复制", "diff": 1, "tags": ["指针", "字符串", "动态内存", "综合"], "tokens": ["malloc"], "desc": "<p>输入一整行英文，用字符指针扫描找<b>最长单词</b>（同长取第一个），把它 <code>malloc</code> 复制到新内存后输出长度与单词，并 free。没有单词时只输出 0。</p>", "inFmt": "<p>一行字符串，长度 ≤ 200，只含字母与空格。</p>", "outFmt": "<p>一行「长度 单词」；无单词输出 0。</p>", "samples": [{"in": "a bb cccc dd", "out": "4 cccc"}], "tests": [{"in": "a bb cccc dd", "out": "4 cccc"}, {"in": "aa bb cc", "out": "2 aa"}, {"in": "hello", "out": "5 hello"}, {"in": "  i   love   pointers  ", "out": "8 pointers"}, {"in": "    ", "out": "0"}], "hint": "<p>扫描时记录最长单词的起点指针与长度；复制时 malloc(len+1)，memcpy 后手动补 \\0。</p>", "starter": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nint main(void) {\n    static char s[256];\n    if (!fgets(s, sizeof s, stdin)) return 0;\n    /* TODO: 找最长单词，malloc 复制后输出 */\n    return 0;\n}", "sol": {"explain": "<ul><li>第1步：p 跳空格、量单词长度（q 从 p 走到空格/\\0，长度 q-p）。</li><li>第2步：只在长度严格大于当前最长时更新起点与长度，同长不换，保证取第一个。</li><li>第3步：malloc(best+1)，memcpy 复制 best 个字符，末尾补 \\0。</li><li>第4步：打印后 free；无单词特判输出 0。</li></ul>", "alt": "<h3>内存图示</h3><pre class=\"io\">s: a _ b b _ c c c c _ d d\nbest 起点▲ 指向 cccc，len=4\n新内存: [c][c][c][c][\\0] ← malloc(5)</pre><p><b>踩坑</b>：malloc(len) 少了 \\0 的位置是期末最爱挖的坑；memcpy 不会自动补 \\0，必须手动封口。更新条件写 ≥ 会取到最后一个同长单词。</p>", "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nint main(void) {\n    static char s[256];\n    if (!fgets(s, sizeof s, stdin)) { printf(\"0\\n\"); return 0; }\n    char *p = s, *best = NULL;\n    int bestLen = 0;\n    while (*p) {\n        while (*p == ' ' || *p == '\\n') p++;\n        if (!*p) break;\n        char *q = p;\n        while (*q && *q != ' ' && *q != '\\n') q++;\n        if (q - p > bestLen) { bestLen = q - p; best = p; }\n        p = q;\n    }\n    if (!best) { printf(\"0\\n\"); return 0; }\n    char *copy = malloc(bestLen + 1);\n    memcpy(copy, best, bestLen);\n    copy[bestLen] = '\\0';\n    printf(\"%d %s\\n\", bestLen, copy);\n    free(copy);\n    return 0;\n}"}},
+{"id": "P1066", "title": "综合：结构体双模式排序", "diff": 2, "tags": ["指针", "结构体", "函数指针", "排序", "综合"], "tokens": ["qsort"], "desc": "<p>学生表两种排序模式：mode=0 按分数降序（同分姓名升序）；mode=1 按姓名升序（同名分数降序）。写两个比较函数，用<b>函数指针数组</b>按 mode 选择，交给 qsort。</p>", "inFmt": "<p>第一行 mode n（mode 为 0 或 1，1 ≤ n ≤ 100）；接下来 n 行姓名（无空格）与整数分数。</p>", "outFmt": "<p>n 行「姓名 分数」。</p>", "samples": [{"in": "0 4\nAnn 90\nBob 75\nCy 90\nDan 60", "out": "Ann 90\nCy 90\nBob 75\nDan 60"}], "tests": [{"in": "0 4\nAnn 90\nBob 75\nCy 90\nDan 60", "out": "Ann 90\nCy 90\nBob 75\nDan 60"}, {"in": "1 4\nAnn 90\nBob 75\nCy 90\nDan 60", "out": "Ann 90\nBob 75\nCy 90\nDan 60"}, {"in": "1 4\nCy 70\nAnn 80\nCy 90\nBob 60", "out": "Ann 80\nBob 60\nCy 90\nCy 70"}, {"in": "0 1\nSolo 42", "out": "Solo 42"}, {"in": "0 5\nE 60\nD 60\nC 70\nB 60\nA 70", "out": "A 70\nC 70\nB 60\nD 60\nE 60"}], "hint": "<p>比较函数先比主关键字，相等再比次关键字；分数差用 (y&gt;x)-(y&lt;x) 防溢出，别直接相减。</p>", "starter": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nstruct Stu { char name[32]; int sc; };\n/* TODO: 两个比较函数 + 函数指针数组选择 */\nint main(void) {\n    int mode, n; scanf(\"%d %d\", &mode, &n);\n    return 0;\n}", "sol": {"explain": "<ul><li>第1步：cmpScore 先比分数（降序），同分用 strcmp 比姓名（升序）。</li><li>第2步：cmpName 先 strcmp 姓名，同名比分数降序。</li><li>第3步：函数指针数组 cmps[2] 按 mode 取比较函数传给 qsort。</li><li>第4步：qsort 不稳定，所以次关键字必须写进比较函数，不能指望原顺序。</li></ul>", "alt": "<h3>内存图示</h3><pre class=\"io\">cmps ─▶ [cmpScore][cmpName]   mode 选一个\nqsort(a,n,sizeof,cmp)  cmp 收到的是元素地址</pre><p><b>踩坑</b>：比较函数参数是 const void*，要先转成 const struct Stu* 再用 -&gt;；返回 a-&gt;sc-b-&gt;sc 在极端分数下溢出，用三路比较 (x&gt;y)-(x&lt;y) 更稳。</p>", "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nstruct Stu { char name[32]; int sc; };\nint cmpScore(const void *pa, const void *pb) {\n    const struct Stu *a = pa, *b = pb;\n    if (a->sc != b->sc) return (b->sc > a->sc) - (b->sc < a->sc);\n    return strcmp(a->name, b->name);\n}\nint cmpName(const void *pa, const void *pb) {\n    const struct Stu *a = pa, *b = pb;\n    int c = strcmp(a->name, b->name);\n    if (c) return c;\n    return (b->sc > a->sc) - (b->sc < a->sc);\n}\nint main(void) {\n    int mode, n; scanf(\"%d %d\", &mode, &n);\n    static struct Stu a[100];\n    for (int i = 0; i < n; i++) scanf(\"%31s %d\", a[i].name, &a[i].sc);\n    int (*cmps[2])(const void *, const void *) = { cmpScore, cmpName };\n    qsort(a, n, sizeof a[0], cmps[mode]);\n    for (int i = 0; i < n; i++) printf(\"%s %d\\n\", a[i].name, a[i].sc);\n    return 0;\n}"}},
+{"id": "P1067", "title": "综合：单词频次统计", "diff": 1, "tags": ["指针", "结构体", "字符串", "综合"], "tokens": ["->"], "desc": "<p>输入 n 个单词，用<b>结构体数组</b>（单词+计数）统计频次：新单词追加一条，已有单词计数加一。按<b>首次出现顺序</b>输出每个单词与次数。大小写敏感。</p>", "inFmt": "<p>第一行 n（1 ≤ n ≤ 100）；第二行 n 个无空格单词。</p>", "outFmt": "<p>每行「单词 次数」，按首次出现顺序。</p>", "samples": [{"in": "6\ncat dog cat bird dog cat", "out": "cat 3\ndog 2\nbird 1"}], "tests": [{"in": "6\ncat dog cat bird dog cat", "out": "cat 3\ndog 2\nbird 1"}, {"in": "4\na b c d", "out": "a 1\nb 1\nc 1\nd 1"}, {"in": "3\nx x x", "out": "x 3"}, {"in": "1\nonly", "out": "only 1"}, {"in": "5\nApple apple Apple banana apple", "out": "Apple 2\napple 2\nbanana 1"}], "hint": "<p>每个单词先在已有条目里线性查找（strcmp），找到 cnt++，找不到在末尾新建条目 cnt=1。</p>", "starter": "#include <stdio.h>\n#include <string.h>\nstruct Ent { char w[32]; int cnt; };\nint main(void) {\n    int n; scanf(\"%d\", &n);\n    /* TODO: 结构体数组统计频次 */\n    return 0;\n}", "sol": {"explain": "<ul><li>第1步：条目数组 ents 与条目数 m 初始为 0。</li><li>第2步：读一个单词，用结构体指针遍历已有条目 strcmp 查找。</li><li>第3步：找到就 cnt++；找不到把单词 strcpy 到 ents[m]，cnt=1，m++。</li><li>第4步：按条目顺序输出，天然就是首次出现顺序。</li></ul>", "alt": "<h3>内存图示</h3><pre class=\"io\">ents: [cat|3][dog|2][bird|1]  m=3\n新单词先查表，查不到才在尾部开新条目</pre><p><b>踩坑</b>：strcmp 返回 0 才是相等，写成 if(strcmp(...)) 就反了；单词要用 strcpy 存进结构体，不能只存指针指向临时缓冲区（下次读入就覆盖了）。</p>", "code": "#include <stdio.h>\n#include <string.h>\nstruct Ent { char w[32]; int cnt; };\nint main(void) {\n    int n; scanf(\"%d\", &n);\n    static struct Ent ents[100];\n    int m = 0;\n    for (int i = 0; i < n; i++) {\n        char w[32]; scanf(\"%31s\", w);\n        struct Ent *hit = NULL;\n        for (int j = 0; j < m; j++)\n            if (strcmp(ents[j].w, w) == 0) { hit = &ents[j]; break; }\n        if (hit) hit->cnt++;\n        else { strcpy(ents[m].w, w); ents[m].cnt = 1; m++; }\n    }\n    for (int j = 0; j < m; j++) printf(\"%s %d\\n\", ents[j].w, ents[j].cnt);\n    return 0;\n}"}},
+{"id": "P1068", "title": "综合：矩阵鞍点（行指针）", "diff": 2, "tags": ["指针", "二维数组", "数组指针", "综合"], "tokens": ["(*"], "desc": "<p>用<b>数组指针</b> <code>int (*p)[20]</code> 访问矩阵，找鞍点：某元素是所在行的最大值、同时是所在列的最小值（允许并列）。按行优先输出第一个鞍点的行、列（0 起）与值；没有输出 -1。</p>", "inFmt": "<p>第一行 r c（1 ≤ r,c ≤ 20）；接下来 r 行，每行 c 个整数。</p>", "outFmt": "<p>一行「行 列 值」，或 -1。</p>", "samples": [{"in": "3 3\n1 2 3\n4 5 6\n7 8 9", "out": "0 2 3"}], "tests": [{"in": "3 3\n1 2 3\n4 5 6\n7 8 9", "out": "0 2 3"}, {"in": "2 2\n2 1\n1 2", "out": "-1"}, {"in": "1 1\n7", "out": "0 0 7"}, {"in": "1 5\n3 9 9 1 2", "out": "0 1 9"}, {"in": "3 2\n5 1\n3 2\n4 0", "out": "1 0 3"}], "hint": "<p>逐格检查：同行没有比它大的、同列没有比它小的，就是鞍点。p[i][j] 与 *(*(p+i)+j) 等价。</p>", "starter": "#include <stdio.h>\nint main(void) {\n    static int a[20][20];\n    int r, c; scanf(\"%d %d\", &r, &c);\n    int (*p)[20] = a;\n    /* TODO: 读入并用行指针找鞍点 */\n    return 0;\n}", "sol": {"explain": "<ul><li>第1步：p 是行指针，p[i] 是第 i 行，p[i][j] 取元素。</li><li>第2步：行优先逐格检查：扫同行确认无更大值，扫同列确认无更小值。</li><li>第3步：第一个满足的即答案（并列时行优先靠前）；全查完没有输出 -1。</li></ul>", "alt": "<h3>内存图示</h3><pre class=\"io\">p ─▶ 行0 [1][2][3]   p+1 跳一整行(20个int的步长按声明)\n     行1 [4][5][6]   鞍点[0][2]=3: 行最大、列最小</pre><p><b>踩坑</b>：int *p[20] 是指针数组、int (*p)[20] 才是行指针，括号不能省；列数写死 20 与数组第二维一致，步长才对。并列最大值时题目已定义取行优先第一个。</p>", "code": "#include <stdio.h>\nint main(void) {\n    static int a[20][20];\n    int r, c; scanf(\"%d %d\", &r, &c);\n    int (*p)[20] = a;\n    for (int i = 0; i < r; i++)\n        for (int j = 0; j < c; j++) scanf(\"%d\", &p[i][j]);\n    for (int i = 0; i < r; i++)\n        for (int j = 0; j < c; j++) {\n            int ok = 1;\n            for (int k = 0; k < c; k++) if (p[i][k] > p[i][j]) ok = 0;\n            for (int k = 0; k < r; k++) if (p[k][j] < p[i][j]) ok = 0;\n            if (ok) { printf(\"%d %d %d\\n\", i, j, p[i][j]); return 0; }\n        }\n    printf(\"-1\\n\");\n    return 0;\n}"}},
+{"id": "P1069", "title": "综合：回调 filter 筛偶数", "diff": 2, "tags": ["指针", "函数指针", "动态内存", "回调", "综合"], "tokens": ["(*", "malloc"], "desc": "<p>写通用筛选函数 <code>int filter(int *a, int n, int (*pred)(int), int **out)</code>：把满足谓词的元素复制到新 malloc 的数组，*out 指向它，返回个数。用它筛出所有偶数（负偶数也算），输出个数与元素，并 free。</p>", "inFmt": "<p>第一行 n（0 ≤ n ≤ 1000）；第二行 n 个整数。</p>", "outFmt": "<p>第一行偶数个数；第二行偶数，空格分隔（没有则第二行为空行）。</p>", "samples": [{"in": "6\n1 2 3 4 5 6", "out": "3\n2 4 6"}], "tests": [{"in": "6\n1 2 3 4 5 6", "out": "3\n2 4 6"}, {"in": "4\n1 3 5 7", "out": "0\n"}, {"in": "3\n2 4 6", "out": "3\n2 4 6"}, {"in": "0", "out": "0\n"}, {"in": "6\n-4 -3 0 1 2 -2", "out": "4\n-4 0 2 -2"}], "hint": "<p>filter 内部 malloc(n 个 int) 足够装下全部，逐个 pred(a[i]) 为真就存入；结果通过二级指针 out 带回。</p>", "starter": "#include <stdio.h>\n#include <stdlib.h>\nint isEven(int x) { return x % 2 == 0; }\n/* TODO: int filter(int *a, int n, int (*pred)(int), int **out) */\nint main(void) {\n    int n; scanf(\"%d\", &n);\n    return 0;\n}", "sol": {"explain": "<ul><li>第1步：谓词 isEven 判断 x%2==0，负数取模为 0 同样成立。</li><li>第2步：filter 按上限 n malloc 新数组，指针遍历 a，pred 为真就写入并计数。</li><li>第3步：*out=新数组把地址带回调用者——改 int* 就要传 int**。</li><li>第4步：main 打印后 free；n=0 时 malloc(0) 结果不确定，特判分配 1 个位置。</li></ul>", "alt": "<h3>内存图示</h3><pre class=\"io\">a ─▶[1][2][3][4][5][6]   pred 逐个问 isEven\nout─▶[2][4][6] 新 malloc，个数 3 返回</pre><p><b>踩坑</b>：filter 里直接给 out 赋值（out=buf）改的是副本，调用者拿不到；必须 *out=buf。返回局部数组地址同样是悬空指针，必须 malloc。</p>", "code": "#include <stdio.h>\n#include <stdlib.h>\nint isEven(int x) { return x % 2 == 0; }\nint filter(int *a, int n, int (*pred)(int), int **out) {\n    int *buf = malloc((n > 0 ? n : 1) * sizeof(int));\n    int m = 0;\n    for (int i = 0; i < n; i++)\n        if (pred(a[i])) buf[m++] = a[i];\n    *out = buf;\n    return m;\n}\nint main(void) {\n    int n; scanf(\"%d\", &n);\n    static int a[1000];\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    int *out = NULL;\n    int m = filter(a, n, isEven, &out);\n    printf(\"%d\\n\", m);\n    for (int i = 0; i < m; i++) printf(\"%s%d\", i ? \" \" : \"\", out[i]);\n    printf(\"\\n\");\n    free(out);\n    return 0;\n}"}},
+{"id": "P1070", "title": "综合：链表奇偶分拆", "diff": 2, "tags": ["指针", "链表", "综合"], "tokens": ["->"], "desc": "<p>尾插建链表后，<b>只改 next 指向</b>把结点分拆成奇数表与偶数表（各自保持原相对顺序，不新建结点），第一行输出奇数、第二行输出偶数（空表输出空行），最后释放两条表。负奇数也算奇数。</p>", "inFmt": "<p>第一行 n（0 ≤ n ≤ 1000）；第二行 n 个整数。</p>", "outFmt": "<p>两行：奇数一行、偶数一行，空格分隔。</p>", "samples": [{"in": "6\n1 2 3 4 5 6", "out": "1 3 5\n2 4 6"}], "tests": [{"in": "6\n1 2 3 4 5 6", "out": "1 3 5\n2 4 6"}, {"in": "4\n1 3 5 7", "out": "1 3 5 7\n"}, {"in": "3\n2 4 6", "out": "\n2 4 6"}, {"in": "0", "out": "\n"}, {"in": "6\n-3 -2 -1 0 1 2", "out": "-3 -1 1\n-2 0 2"}], "hint": "<p>用两个尾指针的地址（Node**）分别往奇/偶表尾部挂结点：先保存 next 再摘下当前结点。</p>", "starter": "#include <stdio.h>\n#include <stdlib.h>\nstruct Node { int v; struct Node *next; };\nint main(void) {\n    int n; scanf(\"%d\", &n);\n    /* TODO: 建表后奇偶分拆（只改指向），输出并释放 */\n    return 0;\n}", "sol": {"explain": "<ul><li>第1步：尾插建原表。</li><li>第2步：准备 odd/even 两条空表及各自的「尾槽位」二级指针。</li><li>第3步：逐个摘下原表结点（先存 next），按奇偶挂到对应表尾，结点 next 置 NULL。</li><li>第4步：分别遍历输出并释放两条表。</li></ul>", "alt": "<h3>内存图示</h3><pre class=\"io\">原表 [1]─▶[2]─▶[3]─▶[4]\n奇表 [1]─▶[3]   偶表 [2]─▶[4]  结点没复制，只改线</pre><p><b>踩坑</b>：摘结点前不存 next 就会断链找不回后面；挂到新表尾后忘记 next=NULL，表尾会拖着旧后继。负数判奇用 v%2!=0，不能写 v%2==1。</p>", "code": "#include <stdio.h>\n#include <stdlib.h>\nstruct Node { int v; struct Node *next; };\nvoid printFree(struct Node *h) {\n    int first = 1;\n    while (h) {\n        struct Node *t = h->next;\n        printf(\"%s%d\", first ? \"\" : \" \", h->v);\n        first = 0;\n        free(h); h = t;\n    }\n    printf(\"\\n\");\n}\nint main(void) {\n    int n; scanf(\"%d\", &n);\n    struct Node *head = NULL, *tail = NULL;\n    for (int i = 0; i < n; i++) {\n        struct Node *nd = malloc(sizeof *nd);\n        scanf(\"%d\", &nd->v); nd->next = NULL;\n        if (!head) head = tail = nd;\n        else { tail->next = nd; tail = nd; }\n    }\n    struct Node *odd = NULL, *even = NULL;\n    struct Node **oddTail = &odd, **evenTail = &even;\n    while (head) {\n        struct Node *nd = head;\n        head = head->next;\n        nd->next = NULL;\n        if (nd->v % 2 != 0) { *oddTail = nd; oddTail = &nd->next; }\n        else { *evenTail = nd; evenTail = &nd->next; }\n    }\n    printFree(odd);\n    printFree(even);\n    return 0;\n}"}},
+{"id": "P1071", "title": "综合：压缩连续重复字符", "diff": 1, "tags": ["指针", "字符串", "双指针", "综合"], "tokens": ["*"], "desc": "<p>输入无空格字符串，用<b>读写双指针原地</b>删去连续重复字符（每段只留一个），输出压缩后字符串与删去的字符个数。</p>", "inFmt": "<p>一行无空格字符串，长度 1 ≤ len ≤ 200。</p>", "outFmt": "<p>第一行压缩后字符串；第二行删去个数。</p>", "samples": [{"in": "aaabbbcc", "out": "abc\n5"}], "tests": [{"in": "aaabbbcc", "out": "abc\n5"}, {"in": "abcd", "out": "abcd\n0"}, {"in": "aaaa", "out": "a\n3"}, {"in": "x", "out": "x\n0"}, {"in": "aabbaa1122", "out": "aba12\n5"}], "hint": "<p>读指针 r 扫描，写指针 w 只在字符与上一个保留字符不同时写入；最后 *w=\\0 封口。</p>", "starter": "#include <stdio.h>\nint main(void) {\n    static char s[256];\n    scanf(\"%255s\", s);\n    /* TODO: 读写双指针原地压缩 */\n    return 0;\n}", "sol": {"explain": "<ul><li>第1步：r、w 都从 s 出发，第一个字符先保留。</li><li>第2步：r 前进，若 *r 与上一个保留字符 *(w-1) 不同，就 *w++=*r。</li><li>第3步：扫完 *w=\\0 封口，删去个数 = 原长 - (w-s)。</li></ul>", "alt": "<h3>内存图示</h3><pre class=\"io\">s: a a a b b b c c\nw▲ 写   r▲ 读，r 跑在前面，w 只写新字符\n结果: a b c \\0 ...</pre><p><b>踩坑</b>：比较对象是「上一个保留字符」而不是 r 的前一个原字符，两种写法的边界不同；忘记封口会把旧尾巴也打印出来。</p>", "code": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    static char s[256];\n    scanf(\"%255s\", s);\n    int oldLen = strlen(s);\n    char *r = s, *w = s;\n    while (*r) {\n        if (w == s || *r != *(w - 1)) *w++ = *r;\n        r++;\n    }\n    *w = '\\0';\n    printf(\"%s\\n%d\\n\", s, oldLen - (int)(w - s));\n    return 0;\n}"}},
+{"id": "P1072", "title": "综合：动态成绩表统计", "diff": 2, "tags": ["指针", "结构体", "动态内存", "排序", "综合"], "tokens": ["malloc", "->"], "desc": "<p>期末压轴综合：用 <code>malloc</code> 建学生结构体数组，指针遍历统计平均分（保留 2 位小数）、最高分学生（同分取先输入者）、及格（≥60）人数，再按分数降序（同分保持输入顺序）输出姓名序列，最后 free。</p>", "inFmt": "<p>第一行 n（1 ≤ n ≤ 100）；接下来 n 行姓名（无空格）与整数分数。</p>", "outFmt": "<p>四行：平均分、最高分姓名、及格人数、降序姓名（空格分隔）。</p>", "samples": [{"in": "3\nAnn 90\nBob 50\nCy 70", "out": "70.00\nAnn\n2\nAnn Cy Bob"}], "tests": [{"in": "3\nAnn 90\nBob 50\nCy 70", "out": "70.00\nAnn\n2\nAnn Cy Bob"}, {"in": "1\nSolo 59", "out": "59.00\nSolo\n0\nSolo"}, {"in": "4\nA 80\nB 80\nC 60\nD 100", "out": "80.00\nD\n4\nD A B C"}, {"in": "3\nA 10\nB 20\nC 30", "out": "20.00\nC\n0\nC B A"}, {"in": "4\nAnn 91\nBob 82\nCy 73\nDan 64", "out": "77.50\nAnn\n4\nAnn Bob Cy Dan"}], "hint": "<p>统计在排序前用指针遍历完成（最高分同分不换）；排序比较函数同分时比输入序号，保证稳定。</p>", "starter": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nstruct Stu { char name[32]; int sc; int idx; };\nint main(void) {\n    int n; scanf(\"%d\", &n);\n    /* TODO: malloc 结构体数组，统计 + 降序输出 + free */\n    return 0;\n}", "sol": {"explain": "<ul><li>第1步：malloc(n*sizeof(struct Stu))，读入时记录输入序号 idx。</li><li>第2步：结构体指针遍历求总分、及格数、最高分（严格大于才换人，同分取先来者）。</li><li>第3步：qsort 降序，比较函数同分时比 idx，保证同分保序。</li><li>第4步：按格式输出四行后 free 数组。</li></ul>", "alt": "<h3>内存图示</h3><pre class=\"io\">a ─▶ [Ann|90|0][Bob|50|1][Cy|70|2]  堆上一整块\np 遍历统计 → qsort 原地重排 → free(a)</pre><p><b>踩坑</b>：平均分要用 double 除法，sum/n 整数除法会截断；qsort 不稳定，同分保序必须靠 idx 次关键字；统计最高分若在排序后取，同分者可能已换位。</p>", "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nstruct Stu { char name[32]; int sc; int idx; };\nint cmp(const void *pa, const void *pb) {\n    const struct Stu *a = pa, *b = pb;\n    if (a->sc != b->sc) return (b->sc > a->sc) - (b->sc < a->sc);\n    return a->idx - b->idx;\n}\nint main(void) {\n    int n; scanf(\"%d\", &n);\n    struct Stu *a = malloc(n * sizeof(struct Stu));\n    for (int i = 0; i < n; i++) {\n        scanf(\"%31s %d\", a[i].name, &a[i].sc);\n        a[i].idx = i;\n    }\n    long long sum = 0;\n    int pass = 0;\n    struct Stu *best = a;\n    for (struct Stu *p = a; p < a + n; p++) {\n        sum += p->sc;\n        if (p->sc >= 60) pass++;\n        if (p->sc > best->sc) best = p;\n    }\n    printf(\"%.2f\\n%s\\n%d\\n\", (double)sum / n, best->name, pass);\n    qsort(a, n, sizeof a[0], cmp);\n    for (int i = 0; i < n; i++) printf(\"%s%s\", i ? \" \" : \"\", a[i].name);\n    printf(\"\\n\");\n    free(a);\n    return 0;\n}"}},
 ];
 
 /* 时间限制（毫秒/测试点），未标注的默认 1000ms */
@@ -1763,24 +1803,42 @@ const FEATURE_DEFS = [
   { key:'iotrace', name:'输入输出对照推演', desc:'题目页先预测样例输出再核对' },
   { key:'autoreview', name:'错题自动复盘讲解', desc:'题目页按错因标签生成针对性复盘' },
   { key:'custom', name:'自创题/导入题单', desc:'加载 localStorage 里的自创与导入题目' },
+  { key:'sprint', name:'期末冲刺模式', desc:'限时套卷：概念 10 题 + 编程 5 题，90 分钟交卷报告' },
 ];
-let featureFlags = {}; try { featureFlags = JSON.parse(store.get('ptroj_features') || '{}'); } catch(e){}
+let featureFlags = safeParse('ptroj_features', {}); if (!isPlainObj(featureFlags)) featureFlags = {};
 function featureOn(key){ return featureFlags[key] !== false; }
 function setFeature(key, on){ featureFlags[key] = !!on; try { store.set('ptroj_features', JSON.stringify(featureFlags)); } catch(e){} }
 
 /* —— 题库数据校验与合并（加题只加数据） —— */
+const RESERVED_IDS = { '__proto__':1, 'constructor':1, 'prototype':1 };
 function validateProblemData(p, existingIds){
   const errs = [];
-  if (!p || typeof p !== 'object') return ['不是对象'];
-  if (!p.id || !/^[A-Za-z0-9_-]{1,24}$/.test(p.id)) errs.push('id 须为 1-24 位字母/数字/_/-');
-  else if (existingIds && existingIds[p.id]) errs.push('id 与已有题目重复: ' + p.id);
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return ['不是对象'];
+  if (!p.id || typeof p.id !== 'string' || !/^[A-Za-z0-9_-]{1,24}$/.test(p.id)) errs.push('id 须为 1-24 位字母/数字/_/-');
+  else if (RESERVED_IDS[p.id]) errs.push('id 为保留字: ' + p.id);
+  else if (existingIds && Object.prototype.hasOwnProperty.call(existingIds, p.id)) errs.push('id 与已有题目重复: ' + p.id);
   if (!p.title || !String(p.title).trim()) errs.push('title 不能为空');
+  else if (String(p.title).length > 100) errs.push('title 过长（≤100 字）');
   if (!Array.isArray(p.tests) || !p.tests.length) errs.push('tests 至少 1 个测试点');
-  else p.tests.forEach((t, i) => { if (!t || typeof t.in !== 'string' || typeof t.out !== 'string') errs.push('tests[' + i + '] 须含字符串 in/out'); });
+  else if (p.tests.length > 20) errs.push('tests 至多 20 个测试点');
+  else p.tests.forEach((t, i) => {
+    if (!t || typeof t.in !== 'string' || typeof t.out !== 'string') errs.push('tests[' + i + '] 须含字符串 in/out');
+    else if (t.in.length > 10000 || t.out.length > 10000) errs.push('tests[' + i + '] in/out 过长（≤10000 字）');
+  });
+  /* samples 以前没校验：samples:[null] 会在启动合并时抛错、整站白屏，必须在这里拦住 */
+  if (p.samples != null && (!Array.isArray(p.samples) || p.samples.length > 5
+      || p.samples.some(t => !t || typeof t.in !== 'string' || typeof t.out !== 'string')))
+    errs.push('samples 须为至多 5 组字符串 in/out');
+  ['desc','inFmt','outFmt','hint','starter'].forEach(k => {
+    if (p[k] != null && (typeof p[k] !== 'string' || p[k].length > 50000)) errs.push(k + ' 须为 ≤50000 字的字符串');
+  });
   if (p.diff != null && [0,1,2].indexOf(p.diff) < 0) errs.push('diff 须为 0/1/2');
   return errs;
 }
 function normalizeProblemData(p){
+  const okSamples = (Array.isArray(p.samples) ? p.samples : [])
+    .filter(t => t && typeof t.in === 'string' && typeof t.out === 'string')
+    .slice(0, 5).map(t => ({ in:t.in, out:t.out }));
   const txt = s => '<p>' + esc(String(s == null ? '' : s)).replace(/\n/g, '<br>') + '</p>';
   const htmlOrTxt = s => (typeof s === 'string' && s.trim().charAt(0) === '<') ? s : txt(s);
   return {
@@ -1788,7 +1846,7 @@ function normalizeProblemData(p){
     tags: Array.isArray(p.tags) && p.tags.length ? p.tags.map(String) : ['指针', '自创'],
     tokens: Array.isArray(p.tokens) ? p.tokens.map(String) : [],
     desc: htmlOrTxt(p.desc || p.title), inFmt: htmlOrTxt(p.inFmt || '见题目描述'), outFmt: htmlOrTxt(p.outFmt || '见题目描述'),
-    samples: (Array.isArray(p.samples) && p.samples.length ? p.samples : [p.tests[0]]).map(t => ({ in:String(t.in), out:String(t.out) })),
+    samples: okSamples.length ? okSamples : [{ in:p.tests[0].in, out:p.tests[0].out }],
     tests: p.tests.map(t => ({ in:String(t.in), out:String(t.out) })),
     hint: htmlOrTxt(p.hint || '暂无提示，先想指针指向谁、谁被改。'),
     starter: typeof p.starter === 'string' && p.starter.trim() ? p.starter
@@ -1796,11 +1854,14 @@ function normalizeProblemData(p){
     sol: (p.sol && typeof p.sol === 'object')
       ? { explain: htmlOrTxt(p.sol.explain || '暂无题解。'), alt: p.sol.alt ? htmlOrTxt(p.sol.alt) : '', code: String(p.sol.code || p.starter || '') }
       : { explain: '<p>自创题暂无题解，可在导入 JSON 里补 sol.explain / sol.code。</p>', alt: '', code: String(p.starter || '') },
+    /* 自创题合并发生在内置题 tl 默认赋值之后，这里必须自己带 tl，否则题目页显示 NaN s */
+    tl: cleanNum(p.tl, 100, 10000, 1000),
     custom: true
   };
 }
 let customProblems = [];
-try { customProblems = JSON.parse(store.get('ptroj_custom_problems') || '[]'); if (!Array.isArray(customProblems)) customProblems = []; } catch(e){ customProblems = []; }
+customProblems = safeParse('ptroj_custom_problems', []);
+if (!Array.isArray(customProblems)) customProblems = [];
 const BUILTIN_IDS = {}; PROBLEMS.forEach(p => BUILTIN_IDS[p.id] = true);
 if (featureOn('custom')){
   const seen = Object.assign({}, BUILTIN_IDS);
@@ -1808,7 +1869,7 @@ if (featureOn('custom')){
     if (!validateProblemData(p, seen).length){ const np = normalizeProblemData(p); PROBLEMS.push(np); seen[np.id] = true; }
   });
 }
-function saveCustomProblems(){ try { store.set('ptroj_custom_problems', JSON.stringify(customProblems)); } catch(e){} }
+function saveCustomProblems(){ return store.set('ptroj_custom_problems', JSON.stringify(customProblems)); }
 window.PtrData = {
   builtinCount: Object.keys(BUILTIN_IDS).length,
   validate: validateProblemData,
@@ -1816,12 +1877,18 @@ window.PtrData = {
   addProblems(list){
     const seen = {}; PROBLEMS.forEach(p => seen[p.id] = true);
     let added = 0; const errors = [];
-    (Array.isArray(list) ? list : [list]).forEach((p, i) => {
+    const arr = Array.isArray(list) ? list : [list];
+    if (arr.length > 200) errors.push('一次至多导入 200 题，已忽略第 201 题起的 ' + (arr.length - 200) + ' 题');
+    arr.slice(0, 200).forEach((p, i) => {
       const errs = validateProblemData(p, seen);
       if (errs.length){ errors.push('第' + (i + 1) + '题 ' + ((p && p.id) || '?') + ': ' + errs.join('；')); return; }
       customProblems.push(p); seen[p.id] = true; added++;
     });
-    if (added) saveCustomProblems();
+    if (added && !saveCustomProblems()){
+      customProblems.splice(customProblems.length - added, added);
+      errors.push('浏览器存储空间不足，导入未保存（请先导出并清理旧数据）');
+      added = 0;
+    }
     return { added, errors };
   },
   removeCustom(id){ customProblems = customProblems.filter(p => p.id !== id); saveCustomProblems(); }
@@ -1848,6 +1915,7 @@ function renderPluginNav(){
   window.PtrPlugins.menuItems().forEach(p => {
     if (p.builtin) return;
     const a = document.createElement('a');
+    if (!/^#\//.test(p.menu.hash)) return;
     a.className = 'nlink'; a.href = p.menu.hash; a.textContent = p.menu.label; a.title = p.name;
     nav.insertBefore(a, nav.querySelector('.spacer'));
   });
@@ -2051,13 +2119,14 @@ LEARN.push({ nav:'导览', html: `
 <div class="card">
   <p style="margin:0 0 6px">已读：<b id="gd">0</b> / <span id="gt">16</span> 章 · 测验最好成绩：<b id="gb">未测</b></p>
   <a class="btn btn-sm" href="#/problems">去做题巩固 →</a>
+  <a class="btn btn-ghost btn-sm" href="#/sprint">期末冲刺套卷 →</a>
 </div>
 <div class="tip">建议节奏：看一章 → 立刻去题库做对应题（每章末尾标了推荐题目）。做完题回来翻速查表复习。</div>`,
 init(){
   $('gd').textContent = readSet.size;
   $('gt').textContent = LEARN.length;
   const best = store.get('ptroj_quiz');
-  $('gb').textContent = best ? (best + ' / 10') : '未测';
+  $('gb').textContent = best != null && best !== '' ? (Math.round(cleanNum(best, 0, 10, 0)) + ' / 10') : '未测';
 }});
 
 /* —— 1 内存与地址 —— */
@@ -2988,11 +3057,12 @@ function quizQ(){
     quizCatRecord(qOrder[qi], right);
     $('qwhy').innerHTML = '<div class="why"><b>'+(right ? '答对了' : '答错了')+'。</b> '+q.w+'</div>'
       + '<button class="btn" id="qnext">'+(qi+1 < QUIZ_N ? '下一题' : '看成绩')+'</button>';
-    $('qnext').onclick = () => { qi++; qi < QUIZ_N ? quizQ() : quizEnd(); };
+    $('qnext').onclick = ev => { ev.currentTarget.disabled = true; qi++; qi < QUIZ_N ? quizQ() : quizEnd(); };
   });
 }
+function quizBest(){ return Math.round(cleanNum(store.get('ptroj_quiz'), 0, QUIZ_N, 0)); }
 function quizEnd(){
-  const best = Math.max(qok, +(store.get('ptroj_quiz') || 0));
+  const best = Math.max(qok, quizBest());
   store.set('ptroj_quiz', best);
   const cmt = qok >= 9 ? '非常扎实，指针这关过了' : qok >= 7 ? '不错，错题看一遍讲解' : qok >= 5 ? '基础有了，回头翻翻错的那几章' : '建议从第 1 章再来一轮，每个演示都动手点一遍';
   let h = '<div class="card"><p style="margin:0">得分 <b style="font-size:26px;font-family:var(--mono)">'+qok+'</b> / 10　（最好成绩 '+best+'）</p>'
@@ -3016,10 +3086,55 @@ function quizEnd(){
 }
 /* ================= 本地数据 ================= */
 const APP = $('app');
-let solved = {}; try { solved = JSON.parse(store.get('ptroj_solved')||'{}'); } catch(e){}
-let subs = []; try { subs = JSON.parse(store.get('ptroj_subs')||'[]'); } catch(e){}
-let readSet = new Set(); try { readSet = new Set(JSON.parse(store.get('ptroj_read')||'[0]')); } catch(e){}
-let srs = {}; try { srs = JSON.parse(store.get('ptroj_srs')||'{}'); } catch(e){}
+/* 状态清洗：导入/旧版本/手改 localStorage 都可能写入类型不对的数据，
+   以前 subs={} 会让全站 subs.filter 崩溃。这里统一清洗成合法形状再用。 */
+function cleanSubs(v){
+  if (!Array.isArray(v)) return [];
+  const okV = { AC:1, WA:1, CE:1, RE:1, TLE:1 };
+  return v.filter(x => isPlainObj(x) && typeof x.pid === 'string').slice(0, 50).map(x => ({
+    ts: cleanNum(x.ts, 0, 4102444800000, 0), pid: x.pid.slice(0, 24),
+    v: okV[x.v] ? x.v : 'WA', score: Math.round(cleanNum(x.score, 0, 100, 0)),
+    pass: Math.round(cleanNum(x.pass, 0, 100, 0)), total: Math.round(cleanNum(x.total, 0, 100, 0)) }));
+}
+function cleanRead(v){
+  return new Set((Array.isArray(v) ? v : [0])
+    .map(x => Math.floor(Number(x))).filter(x => Number.isFinite(x) && x >= 0 && x < 100));
+}
+function cleanSrs(v){
+  const out = {};
+  if (isPlainObj(v)) Object.keys(v).forEach(k => {
+    const e = v[k];
+    if (isPlainObj(e)) out[k] = { stage: Math.round(cleanNum(e.stage, 0, 10, 0)),
+      due: cleanNum(e.due, 0, 4102444800000, 0), wrongs: Math.round(cleanNum(e.wrongs, 0, 100000, 0)) };
+  });
+  return out;
+}
+function cleanNotes(v){
+  const out = {};
+  if (isPlainObj(v)) Object.keys(v).forEach(k => {
+    const e = v[k];
+    if (!isPlainObj(e)) return;
+    out[k] = { tags: (Array.isArray(e.tags) ? e.tags : (typeof e.tags === 'string' && e.tags ? [e.tags] : []))
+        .filter(t => typeof t === 'string').slice(0, 20),
+      note: typeof e.note === 'string' ? e.note.slice(0, 5000) : '',
+      ts: cleanNum(e.ts, 0, 4102444800000, 0) };
+  });
+  return out;
+}
+function cleanQuizCat(v){
+  const out = {};
+  if (isPlainObj(v)) Object.keys(v).forEach(k => {
+    const e = v[k];
+    if (!isPlainObj(e)) return;
+    const total = Math.round(cleanNum(e.total, 0, 100000, 0));
+    if (total > 0) out[k] = { ok: Math.min(total, Math.round(cleanNum(e.ok, 0, 100000, 0))), total };
+  });
+  return out;
+}
+let solved = cleanBoolMap(safeParse('ptroj_solved', {}));
+let subs = cleanSubs(safeParse('ptroj_subs', []));
+let readSet = cleanRead(safeParse('ptroj_read', [0]));
+let srs = cleanSrs(safeParse('ptroj_srs', {}));
 const SRS_DAYS = [1, 3, 7, 21];
 function saveSrs(){ try{ store.set('ptroj_srs', JSON.stringify(srs)); }catch(e){} try { bumpStats(); } catch(e){} }
 function srsRecord(pid, ok){
@@ -3049,23 +3164,34 @@ if (!store.get('ptroj_srs') && subs.length){
 }
 const byId = {}; PROBLEMS.forEach(p => byId[p.id] = p);
 /* ================= 技能树 / 掌握度 / 收藏 / 复盘 / 概念类别（2026-12-20） ================= */
-/* 每题只归入一个主专题，8 个节点正好覆盖全部 60 道内置题，掌握度不重复计数 */
+/* 每题只归入一个主专题，8 个节点正好覆盖全部 72 道内置题，掌握度不重复计数 */
 const SKILL_NODES = [
   { key:'basic',  name:'基础',     learn:2,  desc:'& 取址、* 解引用、传址改本体', ids:['P1016','P1001','P1045','P1056'] },
-  { key:'array',  name:'数组',     learn:3,  desc:'指针遍历、双指针、行指针',     ids:['P1002','P1007','P1003','P1008','P1017','P1025','P1015','P1009','P1024','P1044','P1060'] },
-  { key:'string', name:'字符串',   learn:4,  desc:'char* 扫描、\\0 封口、双指针', ids:['P1004','P1006','P1005','P1014','P1026','P1022','P1011','P1042','P1043'] },
-  { key:'func',   name:'函数',     learn:5,  desc:'传址、返回指针、函数指针',     ids:['P1012','P1018','P1029','P1023','P1033','P1034','P1051','P1050','P1058'] },
+  { key:'array',  name:'数组',     learn:3,  desc:'指针遍历、双指针、行指针',     ids:['P1002','P1007','P1003','P1008','P1017','P1025','P1015','P1009','P1024','P1044','P1060','P1068'] },
+  { key:'string', name:'字符串',   learn:4,  desc:'char* 扫描、\\0 封口、双指针', ids:['P1004','P1006','P1005','P1014','P1026','P1022','P1011','P1042','P1043','P1062','P1065','P1071'] },
+  { key:'func',   name:'函数',     learn:5,  desc:'传址、返回指针、函数指针',     ids:['P1012','P1018','P1029','P1023','P1033','P1034','P1051','P1050','P1058','P1069'] },
   { key:'double', name:'二级指针', learn:7,  desc:'char**、指针数组、改指向',     ids:['P1013','P1019','P1027','P1031','P1032','P1052','P1053','P1057'] },
-  { key:'struct', name:'结构体',   learn:10, desc:'结构体指针与 ->',              ids:['P1020','P1035','P1036','P1049'] },
-  { key:'malloc', name:'动态内存', learn:8,  desc:'malloc / realloc / free',      ids:['P1010','P1021','P1028','P1037','P1038','P1054','P1055'] },
-  { key:'linked', name:'链表',     learn:10, desc:'结点、头插、遍历释放',         ids:['P1030','P1039','P1040','P1041','P1046','P1047','P1048','P1059'] },
+  { key:'struct', name:'结构体',   learn:10, desc:'结构体指针与 ->',              ids:['P1020','P1035','P1036','P1049','P1066','P1067','P1072'] },
+  { key:'malloc', name:'动态内存', learn:8,  desc:'malloc / realloc / free',      ids:['P1010','P1021','P1028','P1037','P1038','P1054','P1055','P1063'] },
+  { key:'linked', name:'链表',     learn:10, desc:'结点、头插、遍历释放',         ids:['P1030','P1039','P1040','P1041','P1046','P1047','P1048','P1059','P1061','P1064','P1070'] },
 ];
 const NODE_OF = {};
 SKILL_NODES.forEach(n => n.ids.forEach(id => NODE_OF[id] = n));
-let notes = {}; try { notes = JSON.parse(store.get('ptroj_notes') || '{}'); } catch(e){}
-let favs = {}; try { favs = JSON.parse(store.get('ptroj_favs') || '{}'); } catch(e){}
-let quizCat = {}; try { quizCat = JSON.parse(store.get('ptroj_quizcat') || '{}'); } catch(e){}
-let edFont = parseFloat(store.get('ptroj_edfont')) || 12.5;
+let notes = cleanNotes(safeParse('ptroj_notes', {}));
+let favs = cleanBoolMap(safeParse('ptroj_favs', {}));
+let quizCat = cleanQuizCat(safeParse('ptroj_quizcat', {}));
+let edFont = cleanNum(parseFloat(store.get('ptroj_edfont')), 11, 19, 12.5);
+/* 内嵌/导入数据载入后统一重读并清洗（loadEmbedded 调用） */
+function reloadStateFromStore(){
+  solved = cleanBoolMap(safeParse('ptroj_solved', {}));
+  subs = cleanSubs(safeParse('ptroj_subs', []));
+  srs = cleanSrs(safeParse('ptroj_srs', {}));
+  readSet = cleanRead(safeParse('ptroj_read', [0]));
+  notes = cleanNotes(safeParse('ptroj_notes', {}));
+  favs = cleanBoolMap(safeParse('ptroj_favs', {}));
+  quizCat = cleanQuizCat(safeParse('ptroj_quizcat', {}));
+  edFont = cleanNum(parseFloat(store.get('ptroj_edfont')), 11, 19, 12.5);
+}
 function saveNotes(){ try { store.set('ptroj_notes', JSON.stringify(notes)); } catch(e){} }
 function saveFavs(){ try { store.set('ptroj_favs', JSON.stringify(favs)); } catch(e){} }
 function saveQuizCat(){ try { store.set('ptroj_quizcat', JSON.stringify(quizCat)); } catch(e){} }
@@ -3245,9 +3371,10 @@ if (!store.get('ptroj_v3')){
   }
   try { store.set('ptroj_v3', '1'); } catch(e){}
 }
-function updateNav(){ $('navProg').textContent = '已解决 ' + Object.keys(solved).length + '/' + PROBLEMS.length; }
+function solvedCount(){ return PROBLEMS.filter(p => solved[p.id]).length; }
+function updateNav(){ $('navProg').textContent = '已解决 ' + solvedCount() + '/' + PROBLEMS.length; }
 function saveSolved(){ try{ store.set('ptroj_solved', JSON.stringify(solved)); }catch(e){} bumpStats(); updateNav(); }
-function saveSubs(){ try{ store.set('ptroj_subs', JSON.stringify(subs.slice(0,50))); }catch(e){} bumpStats(); }
+function saveSubs(){ subs = subs.slice(0, 50); store.set('ptroj_subs', JSON.stringify(subs)); bumpStats(); }
 function fmtTime(ts){
   const d = new Date(ts);
   const p = n => String(n).padStart(2,'0');
@@ -3257,9 +3384,10 @@ const NORM = s => String(s||'').replace(/\r/g,'').trim().split(/\s+/).filter(Boo
 
 /* ================= 在线编译引擎 ================= */
 const GB_IDS = ['cg142','cg143','cg141','cg134','cg133','cg132','cg124','cg114'];
-let gbId = store.get('ptroj_gb') || '';
+let gbId = store.get('ptroj_gb') || ''; if (GB_IDS.indexOf(gbId) < 0) gbId = '';
 const stripAnsi = s => String(s||'').replace(/\x1b\[[0-9;]*[A-Za-z]/g, '').replace(/[\x00-\x08\x0b-\x1f]/g, '');
 async function fetchT(url, opts, ms){
+  if (typeof AbortController === 'undefined') return fetch(url, opts);
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), ms || 30000);
   try { return await fetch(url, Object.assign({}, opts, { signal: ctl.signal })); }
@@ -3299,7 +3427,7 @@ async function gbRun(code, stdin){
     } catch(e){
       lastErr = e;
       /* 主机连不上（超时/断网）就不必再换编译器版本了，直接交给下一个通道 */
-      if (e && (e.name === 'AbortError' || e instanceof TypeError)) break;
+      if (e && (e.name === 'AbortError' || e.name === 'TypeError' || e.name === 'SyntaxError')) break;
     }
   }
   throw lastErr || new Error('Godbolt 不可达');
@@ -3308,7 +3436,9 @@ let pistonVer = null;
 async function pistonRun(code, stdin){
   if (!pistonVer){
     const r = await fetchT('https://emkc.org/api/v2/piston/runtimes', {}, 15000);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
     const l = await r.json();
+    if (!Array.isArray(l)) throw new Error('Piston runtimes 响应异常');
     const c = l.find(x => x.language === 'c' || (x.aliases||[]).indexOf('c') >= 0);
     pistonVer = c ? c.version : '10.2.0';
   }
@@ -3318,6 +3448,8 @@ async function pistonRun(code, stdin){
   }, 30000);
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json();
+  if (j.compile && j.compile.code !== 0)
+    return { ce:true, msg: stripAnsi(j.compile.output || j.compile.stderr || '编译失败') };
   if (!j.run) return { ce:true, msg:(j.compile && j.compile.output) || '编译失败' };
   if (j.run.code !== 0) return { re:true, exit:j.run.code, msg:j.run.stderr || '运行错误' };
   return { out:j.run.stdout || '', ms:null, exit:0 };
@@ -3330,6 +3462,8 @@ async function wandRun(code, stdin){
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json();
   const out = j.program_output || '';
+  if (j.compiler_error && !out)
+    return { ce:true, msg: stripAnsi(j.compiler_error) };
   if (j.status !== '0' && !out)
     return { ce:true, msg: stripAnsi(j.compiler_error || j.compiler_message || '编译失败') };
   if (j.status !== '0') return { re:true, msg: stripAnsi(j.program_error || ('退出码 ' + j.status)) };
@@ -3356,7 +3490,10 @@ async function localRun(code, stdin){
   return parseGb(await r.json());
 }
 const CHANNELS = [];
-if (location.protocol === 'http:' || location.protocol === 'https:')
+/* 手机代理只在局域网/本机/8666 端口时才存在；公网（如 GitHub Pages）先试它只会白等一个 404 */
+const _isLanHost = /^(localhost|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname)
+  || location.port === '8666';
+if ((location.protocol === 'http:' || location.protocol === 'https:') && _isLanHost)
   CHANNELS.push(['手机代理', localRun]);
 CHANNELS.push(['Godbolt', gbRun], ['Piston', pistonRun], ['Wandbox', wandRun]);
 async function runAny(code, stdin, onMsg){
@@ -3882,79 +4019,122 @@ window.AutoFix={analyze:afxAnalyze,html:autoFixHtml,rules:[],
   parseCompile:afxParseCompile,analyzeWA:afxAnalyzeWA,staticCheck:afxStaticCheck};
 })();
 
+/* 逐测试点判题（题目页与期末冲刺共用）。
+   onTest(i, r) 每点回调；shouldStop() 返回 true 时在下一点前停（取消/已离开页面）。
+   通道全失败时抛错，调用方负责降级提示，绝不把通道故障记成 WA。 */
+async function judgeProblemTests(p, src, onTest, shouldStop, chanMsg){
+  const n = p.tests.length;
+  let pass = 0, ce = null, lastCh = '', afxFail = null;
+  let hasTLE = false, hasRE = false;
+  for (let i = 0; i < n; i++){
+    if (shouldStop && shouldStop()) return { cancelled:true, pass, total:n, channel:lastCh };
+    const res = await runAny(src, p.tests[i].in, chanMsg);
+    lastCh = res.ch;
+    if (res.ce){
+      ce = res;
+      if (onTest) onTest(i, { st:'CE', ms:null,
+        note:String(res.msg).split('\n').slice(-2).join(' ').slice(0,140) });
+      break;
+    }
+    const got = res.out || '';
+    let st;
+    if (res.tle || (res.ms != null && res.ms > (p.tl || 1000))){ st = 'TLE'; hasTLE = true; }
+    else if (res.re){ st = 'RE'; hasRE = true; }
+    else if (NORM(got) === NORM(p.tests[i].out)){ st = 'AC'; pass++; }
+    else st = 'WA';
+    if (!afxFail && st !== 'AC')
+      afxFail = { st, exp:p.tests[i].out, got, input:p.tests[i].in, stderr:res.msg || '' };
+    if (onTest) onTest(i, { st, ms:res.ms,
+      note: st === 'TLE' ? '超出时间限制（限 ' + (p.tl || 1000) + 'ms）'
+          : st === 'RE' ? String(res.msg || '').slice(0,120) : '',
+      detail: st === 'AC' ? null : { in:p.tests[i].in, exp:p.tests[i].out, got } });
+  }
+  const verdict = ce ? 'CE' : (pass === n ? 'AC' : (hasTLE ? 'TLE' : (hasRE ? 'RE' : 'WA')));
+  return { cancelled:false, pass, total:n, verdict,
+    score: ce ? 0 : Math.round(pass / n * 100),
+    ceMsg: ce ? ce.msg : '', channel:lastCh, afxFail };
+}
+
+let _judging = false, _running = false;
 async function submitJudge(p){
-  const src = $('codeTa').value;
-  const box = $('judgeBox');
+  if (_judging) return; /* Ctrl+Enter 连按/双击不能并发两轮判题 */
+  const ta = $('codeTa'), box = $('judgeBox');
+  if (!ta || !box) return;
+  const src = ta.value;
   box.classList.remove('hidden');
   if (!src.trim()){ box.innerHTML = '<div class="jd-head">代码是空的，先写点东西吧</div>'; return; }
   const missing = (p.tokens||[]).filter(t => src.indexOf(t) < 0);
   const n = p.tests.length;
-  $('btnSubmit').disabled = true; $('btnRun').disabled = true;
+  const btnS = $('btnSubmit'), btnR = $('btnRun');
+  _judging = true;
+  if (btnS) btnS.disabled = true;
+  if (btnR) btnR.disabled = true;
   let cancelled = false;
   box.innerHTML = '<div class="jd-head"><span class="spin"></span><span id="jdStat">评测中 0/' + n + '</span>'
     + '<span id="jdChan" class="muted" style="font-weight:400"></span><span class="flex-sp"></span>'
     + '<button class="btn btn-ghost btn-sm" id="btnCancel">取消</button></div>'
     + '<div class="tp-list" id="tpList"></div><div id="jdTail"></div>';
-  $('btnCancel').onclick = () => { cancelled = true; $('jdChan').textContent = '正在取消…'; };
-  const chanMsg = m => { const el = $('jdChan'); if (el) el.textContent = m; };
-  const finishHead = text => {
-    const stat = $('jdStat'); if (stat) stat.textContent = text;
-    const spin = box.querySelector('.spin'); if (spin) spin.remove();
-    const chan = $('jdChan'); if (chan) chan.remove();
-    const cancel = $('btnCancel'); if (cancel) cancel.remove();
+  const statEl = $('jdStat'), chanEl = $('jdChan'), tailEl = $('jdTail');
+  const cancelBtn = $('btnCancel');
+  if (cancelBtn) cancelBtn.onclick = () => {
+    cancelled = true;
+    if (chanEl) chanEl.textContent = '正在取消…（当前测试点跑完即停）';
+    cancelBtn.disabled = true;
   };
-  let pass = 0, ce = null, lastCh = '', afxFail = null;
-  let hasTLE = false;
-  for (let i = 0; i < n; i++){
-    if (cancelled) break;
-    $('jdStat').textContent = '评测中 ' + (i+1) + '/' + n;
-    let res;
-    try { res = await runAny(src, p.tests[i].in, chanMsg); }
-    catch(e){
-      box.innerHTML = '<div class="jd-head">评测失败</div>'
+  const chanMsg = m => { if (chanEl && chanEl.isConnected) chanEl.textContent = m; };
+  const finishHead = text => {
+    if (statEl) statEl.textContent = text;
+    const spin = box.querySelector('.spin'); if (spin) spin.remove();
+    if (chanEl) chanEl.remove();
+    if (cancelBtn) cancelBtn.remove();
+  };
+  const done = () => {
+    _judging = false;
+    if (btnS) btnS.disabled = false;
+    if (btnR) btnR.disabled = false;
+  };
+  let r;
+  try {
+    r = await judgeProblemTests(p, src,
+      (i, tp) => {
+        if (statEl && statEl.isConnected) statEl.textContent = '评测中 ' + (i + 1) + '/' + n;
+        if (box.isConnected) appendTp(i, tp);
+      },
+      () => cancelled || !box.isConnected, chanMsg);
+  } catch(e){
+    /* 通道全失败降级：不记提交、不进错题本，代码草稿保留，可一键重试 */
+    if (box.isConnected){
+      box.innerHTML = '<div class="jd-head">评测通道暂时不可用</div>'
         + '<div class="console" style="border:none;background:none;padding:0">' + esc(e.message) + '</div>'
-        + '<p class="muted">提示：在线评测需要能访问 godbolt.org 的网络，可稍后重试；学习章节不受影响。</p>';
-      $('btnSubmit').disabled = false; $('btnRun').disabled = false;
-      return;
+        + '<p class="muted">这不是你的代码问题，本次不记录成绩、也不进错题本。代码与草稿都已保存；'
+        + '可检查网络/VPN 后重试，或先做概念测验与学习章节（离线可用）。</p>'
+        + '<div class="btns"><button class="btn btn-sm" id="btnJudgeRetry">重新评测</button>'
+        + '<a class="btn btn-ghost btn-sm" href="#/learn/14">先做概念测验</a></div>';
+      const rb = $('btnJudgeRetry');
+      if (rb) rb.onclick = () => submitJudge(p);
     }
-    lastCh = res.ch;
-    if (res.ce){
-      ce = res;
-      appendTp(i, { st:'CE', ms:null, note:String(res.msg).split('\n').slice(-2).join(' ').slice(0,140) });
-      break;
-    }
-    const got = res.out || '';
-    let st;
-    if (res.tle || (res.ms != null && res.ms > p.tl)){
-      st = 'TLE'; hasTLE = true;
-    }
-    else if (res.re) st = 'RE';
-    else if (NORM(got) === NORM(p.tests[i].out)){ st = 'AC'; pass++; }
-    else st = 'WA';
-    if (!afxFail && st !== 'AC') afxFail = { st:st, exp:p.tests[i].out, got:got, input:p.tests[i].in, stderr:res.msg || '' };
-    appendTp(i, { st, ms:res.ms,
-      note: st === 'TLE' ? '超出时间限制（限 ' + p.tl + 'ms）'
-          : st === 'RE' ? String(res.msg||'').slice(0,120) : '',
-      detail: st === 'AC' ? null : { in:p.tests[i].in, exp:p.tests[i].out, got } });
-  }
-  if (cancelled){
-    finishHead('已取消');
-    $('jdTail').innerHTML = '<p class="muted">评测已取消。代码和草稿都还在，网络恢复后重新提交即可。</p>';
-    $('btnSubmit').disabled = false; $('btnRun').disabled = false;
+    done();
     return;
   }
-  let vName, vCls, score;
-  if (ce){ vName = 'Compile Error'; vCls = 'v-CE'; score = 0; }
-  else if (pass === n){ vName = 'Accepted'; vCls = 'v-AC'; score = 100; }
-  else if (hasTLE){ vName = 'Time Limit Exceeded'; vCls = 'v-TLE'; score = Math.round(pass / n * 100); }
-  else { vName = 'Wrong Answer'; vCls = 'v-WA'; score = Math.round(pass / n * 100); }
+  if (r.cancelled){
+    if (box.isConnected){
+      finishHead('已取消');
+      if (tailEl) tailEl.innerHTML = '<p class="muted">评测已取消，本次不记录成绩。代码和草稿都还在，重新提交即可。</p>';
+    }
+    done();
+    return;
+  }
+  const pass = r.pass, score = r.score;
+  const vName = { AC:'Accepted', CE:'Compile Error', TLE:'Time Limit Exceeded',
+    RE:'Runtime Error', WA:'Wrong Answer' }[r.verdict];
+  const vCls = 'v-' + r.verdict;
   let tail = '<p style="margin:12px 0 6px"><span class="verdict ' + vCls + '">' + vName + '</span>'
     + '　得分 <b style="font-family:var(--mono)">' + score + '</b> / 100'
-    + '　<span class="muted">通过 ' + pass + '/' + n + ' 个测试点 · 通道 ' + lastCh + '</span></p>';
+    + '　<span class="muted">通过 ' + pass + '/' + n + ' 个测试点 · 通道 ' + esc(r.channel) + '</span></p>';
   if (missing.length)
     tail += '<div class="notice">代码中未检测到 <b>' + missing.map(esc).join('</b>、<b>') + '</b>：本题要求通过指针完成，请对照题意检查。</div>';
-  if (ce)
-    tail += '<div class="console" style="margin-top:8px">' + esc(ce.msg) + '</div>';
+  if (r.ceMsg)
+    tail += '<div class="console" style="margin-top:8px">' + esc(r.ceMsg) + '</div>';
   if (score === 100 && !solved[p.id]){
     solved[p.id] = true; saveSolved();
     const nextP = PROBLEMS[PROBLEMS.indexOf(p) + 1];
@@ -3963,50 +4143,64 @@ async function submitJudge(p){
         ? '<a class="btn" href="#/problem/' + nextP.id + '">下一题：' + nextP.id + ' ' + esc(nextP.title) + ' →</a>'
         : '<a class="btn" href="#/problems">回题库</a>') + '</div>';
   }
-  if (pass !== n) tail += autoFixHtml({ src:src, verdict: ce ? 'CE' : (afxFail ? afxFail.st : 'WA'), compile: ce ? ce.msg : '', exp: afxFail && afxFail.exp, got: afxFail && afxFail.got, input: afxFail && afxFail.input, stderr: afxFail && afxFail.stderr, pass:pass, total:n });
-  finishHead('评测完成 · 通过 ' + pass + '/' + n);
-  $('jdTail').innerHTML = tail;
-  subs.unshift({ ts: Date.now(), pid: p.id,
-    v: ce ? 'CE' : (pass === n ? 'AC' : (hasTLE ? 'TLE' : 'WA')), score, pass, total: n });
+  /* autoFixHtml 在纠错引擎 IIFE 内部，只能经 window.AutoFix.html 调用；
+     以前裸调用会在每次未 AC 提交时抛 ReferenceError，按钮卡死且不记录成绩 */
+  if (pass !== n && window.AutoFix) tail += window.AutoFix.html({ src, verdict:r.verdict, compile:r.ceMsg,
+    exp:r.afxFail && r.afxFail.exp, got:r.afxFail && r.afxFail.got,
+    input:r.afxFail && r.afxFail.input, stderr:r.afxFail && r.afxFail.stderr, pass, total:n });
+  if (box.isConnected){
+    finishHead('评测完成 · 通过 ' + pass + '/' + n);
+    if (tailEl) tailEl.innerHTML = tail;
+  }
+  subs.unshift({ ts: Date.now(), pid: p.id, v: r.verdict, score, pass, total: n });
   saveSubs();
-  srsRecord(p.id, pass === n && !ce);
-  $('btnSubmit').disabled = false; $('btnRun').disabled = false;
+  srsRecord(p.id, pass === n && r.verdict === 'AC');
+  done();
 }
 async function doRun(){
-  const src = $('codeTa').value, sin = $('stdinTa').value;
-  const box = $('runBox');
+  if (_running || _judging) return;
+  const ta = $('codeTa'), sinEl = $('stdinTa'), box = $('runBox');
+  if (!ta || !box) return;
+  const src = ta.value, sin = sinEl ? sinEl.value : '';
   box.classList.remove('hidden');
   if (!src.trim()){ box.textContent = '代码是空的，先写点东西吧'; return; }
   box.textContent = '运行中…';
-  $('btnRun').disabled = true;
+  const btnR = $('btnRun');
+  _running = true;
+  if (btnR) btnR.disabled = true;
   try {
-    const res = await runAny(src, sin, m => { box.textContent = m; });
-    if (res.ce){ box.textContent = '编译失败（' + res.ch + '）\n\n' + res.msg; }
-    else {
-      let s = '程序输出：\n' + (res.out || '(无输出)');
-      if (res.tle) s = '超出时限\n\n' + s;
-      if (res.re) s += '\n\n运行时错误：' + (res.msg || '') + '\n（退出码 ' + res.exit + '）';
-      s += '\n\n—— 耗时 ' + (res.ms != null ? res.ms + 'ms' : '-') + ' · 通道 ' + res.ch;
-      box.textContent = s;
+    const res = await runAny(src, sin, m => { if (box.isConnected) box.textContent = m; });
+    if (box.isConnected){
+      if (res.ce){ box.textContent = '编译失败（' + res.ch + '）\n\n' + res.msg; }
+      else {
+        let s = '程序输出：\n' + (res.out || '(无输出)');
+        if (res.tle) s = '超出时限\n\n' + s;
+        if (res.re) s += '\n\n运行时错误：' + (res.msg || '') + '\n（退出码 ' + res.exit + '）';
+        s += '\n\n—— 耗时 ' + (res.ms != null ? res.ms + 'ms' : '-') + ' · 通道 ' + res.ch;
+        box.textContent = s;
+      }
     }
   } catch(e){
-    box.textContent = '运行失败：' + e.message + '\n提示：需要能访问 godbolt.org 的网络。';
+    if (box.isConnected)
+      box.textContent = '运行通道暂时不可用：' + e.message
+        + '\n这不是代码问题。检查网络/VPN 后重试；学习章节与概念测验离线可用。';
   }
-  $('btnRun').disabled = false;
+  _running = false;
+  if (btnR) btnR.disabled = false;
 }
 
 /* ================= 页面 ================= */
 function viewHome(){
-  const nSolved = Object.keys(solved).length;
+  const nSolved = solvedCount();
   const best = store.get('ptroj_quiz');
   let recent = '';
   if (subs.length){
     recent = '<div class="card"><h3 style="margin-top:0">最近提交</h3>'
       + subs.slice(0,5).map(s => '<div style="display:flex;gap:10px;font-size:13.5px;padding:4px 0">'
         + '<span class="mono dim">' + fmtTime(s.ts) + '</span>'
-        + '<a href="#/problem/' + s.pid + '">' + s.pid + ' ' + (byId[s.pid] ? byId[s.pid].title : '') + '</a>'
-        + '<span class="tp-s st-' + s.v + '" style="min-width:auto">' + s.v + '</span>'
-        + '<span class="mono dim">' + s.score + ' 分</span></div>').join('') + '</div>';
+        + '<a href="#/problem/' + esc(s.pid) + '">' + esc(s.pid) + ' ' + (byId[s.pid] ? esc(byId[s.pid].title) : '') + '</a>'
+        + '<span class="tp-s st-' + esc(s.v) + '" style="min-width:auto">' + esc(s.v) + '</span>'
+        + '<span class="mono dim">' + esc(s.score) + ' 分</span></div>').join('') + '</div>';
   }
   APP.innerHTML = `
   <div class="hero">
@@ -4019,7 +4213,7 @@ function viewHome(){
   <div class="stats">
     <div class="stat"><b>` + nSolved + `<span style="font-size:14px;color:var(--text2)">/` + PROBLEMS.length + `</span></b><span>已解决题目</span></div>
     <div class="stat"><b>` + subs.length + `</b><span>累计提交</span></div>
-    <div class="stat"><b>` + (best ? esc(best) : '—') + `<span style="font-size:14px;color:var(--text2)">/10</span></b><span>测验最好成绩</span></div>
+    <div class="stat"><b>` + (best != null && best !== '' ? Math.round(cleanNum(best, 0, 10, 0)) : '—') + `<span style="font-size:14px;color:var(--text2)">/10</span></b><span>测验最好成绩</span></div>
   </div>
   <div class="cards3">
     <a class="card" href="#/learn" style="display:block">
@@ -4028,24 +4222,26 @@ function viewHome(){
     </a>
     <a class="card" href="#/problems" style="display:block">
       <h3 style="margin:0 0 6px">专项题库</h3>
-      <p class="muted" style="margin:0">从 swap 到行指针、动态数组，每题 4-5 个测试点，带提示与完整题解。</p>
+      <p class="muted" style="margin:0">从 swap 到行指针、动态数组与期末综合题，内置题每题 5 个测试点，带提示与完整题解。</p>
     </a>
     <a class="card" href="#/learn/14" style="display:block">
       <h3 style="margin:0 0 6px">测验 + 速查</h3>
       <p class="muted" style="margin:0">45 题池随机抽 10 题当场判分；速查表覆盖声明读法、常见坑与口诀。</p>
     </a>
-  </div>` + (featureOn('skilltree') ? skillTreeHtml() : '') + (featureOn('review') ? reviewCard() : '') + recent;
+  </div>
+  <div class="rec-banner"><b>期末冲刺</b><span>限时套卷：概念 10 题 + 编程 5 题，90 分钟，交卷出报告与弱项分析。</span>
+    <a class="btn btn-sm" href="#/sprint">开始冲刺 →</a></div>` + (featureOn('skilltree') ? skillTreeHtml() : '') + (featureOn('review') ? reviewCard() : '') + recent;
 }
 function reviewCard(){
   const due = srsDueList();
-  const total = Object.keys(srs).length;
+  const total = Object.keys(srs).filter(id => byId[id]).length;
   if (!total) return '';
   let h = '<div class="card"><h3 style="margin-top:0">错题复习（间隔 1/3/7/21 天）</h3>';
   if (due.length){
     h += '<p style="margin:0 0 8px">今日到期 <b>' + due.length + '</b> 道，错题本共 ' + total + ' 道。做对推进一轮，做错明天再来。</p>'
       + due.slice(0, 8).map(id => '<a class="chip" style="margin:0 6px 6px 0" href="#/problem/' + id + '">' + id + ' ' + esc(byId[id].title) + '</a>').join('');
   } else {
-    const next = Math.min(...Object.values(srs).map(e => e.due));
+    const next = Math.min(...Object.keys(srs).filter(id => byId[id]).map(id => srs[id].due));
     h += '<p style="margin:0">今日无到期错题。错题本共 ' + total + ' 道，下一批 ' + fmtTime(next) + ' 到期。</p>';
   }
   return h + '</div>';
@@ -4312,6 +4508,8 @@ function viewProblem(pid){
 }
 
 function viewLearn(i){
+  i = Math.floor(Number(i));
+  if (!Number.isFinite(i)) i = 0;
   i = Math.max(0, Math.min(LEARN.length - 1, i));
   readSet.add(i);
   try { store.set('ptroj_read', JSON.stringify([...readSet])); } catch(e){}
@@ -4346,7 +4544,7 @@ function viewLearn(i){
 }
 
 function viewStatus(){
-  let h = '<h1 class="pg-t">提交记录</h1>' + (featureOn('skilltree') ? skillTreeHtml() : '') + (featureOn('mastery') ? masteryHtml() : '') + (featureOn('quizcat') ? quizCatHtml() : '') + (featureOn('favs') ? favListHtml() : '') + (featureOn('notes') ? notesListHtml() : '');
+  let h = '<h1 class="pg-t">提交记录</h1>' + (featureOn('sprint') ? sprintHistoryHtml() : '') + (featureOn('skilltree') ? skillTreeHtml() : '') + (featureOn('mastery') ? masteryHtml() : '') + (featureOn('quizcat') ? quizCatHtml() : '') + (featureOn('favs') ? favListHtml() : '') + (featureOn('notes') ? notesListHtml() : '');
   if (!subs.length){
     h += '<div class="empty-state"><span class="es-ico" aria-hidden="true">📝</span><b>还没有提交记录</b>'
       + '<p>去题库写第一题吧，提交后这里会记录每次评测结果，错题自动进间隔复习。</p>'
@@ -4356,12 +4554,12 @@ function viewStatus(){
       + '<th scope="col">时间</th><th scope="col">题目</th><th scope="col">结果</th><th scope="col">得分</th><th scope="col">测试点</th></tr></thead><tbody>'
       + subs.map(s => '<tr>'
         + '<td class="mono dim">' + fmtTime(s.ts) + '</td>'
-        + '<td><a href="#/problem/' + s.pid + '">' + s.pid + ' ' + (byId[s.pid] ? esc(byId[s.pid].title) : '') + '</a></td>'
-        + '<td><span class="tp-s st-' + s.v + '" style="min-width:auto">' + s.v + '</span></td>'
-        + '<td class="mono">' + s.score + '</td>'
-        + '<td class="mono dim">' + s.pass + '/' + s.total + '</td></tr>').join('')
+        + '<td><a href="#/problem/' + esc(s.pid) + '">' + esc(s.pid) + ' ' + (byId[s.pid] ? esc(byId[s.pid].title) : '') + '</a></td>'
+        + '<td><span class="tp-s st-' + esc(s.v) + '" style="min-width:auto">' + esc(s.v) + '</span></td>'
+        + '<td class="mono">' + esc(s.score) + '</td>'
+        + '<td class="mono dim">' + esc(s.pass) + '/' + esc(s.total) + '</td></tr>').join('')
       + '</tbody></table></div>'
-      + '<div class="btns"><button class="btn btn-danger btn-sm" id="clrSubs">清空全部记录</button></div>';
+      + '<div class="btns"><button class="btn btn-danger btn-sm" id="clrSubs">清空提交 / 已解决 / 错题本</button></div>';
   }
   const srsIds = Object.keys(srs).filter(id => byId[id]).sort((a, b) => srs[a].due - srs[b].due);
   if (srsIds.length){
@@ -4381,7 +4579,7 @@ function viewStatus(){
   if (clr){
     let armed = false;
     clr.onclick = () => {
-      if (!armed){ armed = true; clr.textContent = '再点一次确认清空'; return; }
+      if (!armed){ armed = true; clr.textContent = '再点一次确认：提交、已解决、错题本都会清（笔记/收藏保留）'; return; }
       subs = []; solved = {}; srs = {}; saveSubs(); saveSolved(); saveSrs(); viewStatus();
     };
   }
@@ -4389,7 +4587,7 @@ function viewStatus(){
 
 /* ================= 路由 ================= */
 /* ================= 进度迁移（导出 / 导入 / 内嵌初始化） ================= */
-const STATE_KEYS = ['ptroj_solved','ptroj_subs','ptroj_read','ptroj_quiz','ptroj_theme','ptroj_srs','ptroj_v2','ptroj_notes','ptroj_favs','ptroj_quizcat','ptroj_edfont','ptroj_custom_problems','ptroj_features','ptroj_v3'];
+const STATE_KEYS = ['ptroj_solved','ptroj_subs','ptroj_read','ptroj_quiz','ptroj_theme','ptroj_srs','ptroj_v2','ptroj_notes','ptroj_favs','ptroj_quizcat','ptroj_edfont','ptroj_custom_problems','ptroj_features','ptroj_v3','ptroj_sprint','ptroj_sprint_session'];
 function collectState(){
   const st = {};
   STATE_KEYS.forEach(k => { const v = store.get(k); if (v != null) st[k] = v; });
@@ -4402,12 +4600,50 @@ function collectState(){
 }
 function applyStateText(txt){
   const o = JSON.parse(txt);
-  if (!o || o.app !== 'PtrOJ' || !o.data) throw new Error('不是有效的 PtrOJ 进度数据');
+  if (!isPlainObj(o) || o.app !== 'PtrOJ' || !isPlainObj(o.data))
+    throw new Error('不是有效的 PtrOJ 进度数据');
   const d = o.data;
-  STATE_KEYS.forEach(k => { if (d[k] != null) store.set(k, d[k]); });
-  if (d.ptroj_v3 == null){ try { localStorage.removeItem('ptroj_v3'); } catch(e){} }
-  if (d.drafts) Object.keys(d.drafts).forEach(id =>
-    store.set('ptroj_draft_' + id, d.drafts[id]));
+  /* 先全部校验再写入：以前 data 是字符串会假报成功、值是对象会存成 "[object Object]" 污染进度 */
+  const objKeys = ['ptroj_solved','ptroj_srs','ptroj_notes','ptroj_favs','ptroj_quizcat','ptroj_features','ptroj_sprint','ptroj_sprint_session'];
+  const arrKeys = ['ptroj_subs','ptroj_read','ptroj_custom_problems'];
+  const writes = [];
+  STATE_KEYS.forEach(k => {
+    if (d[k] == null) return;
+    if (typeof d[k] !== 'string') throw new Error(k + ' 应为字符串，导入已取消（现有进度未改动）');
+    if (objKeys.indexOf(k) >= 0 || arrKeys.indexOf(k) >= 0){
+      let v;
+      try { v = JSON.parse(d[k]); } catch(e){ throw new Error(k + ' 不是合法 JSON，导入已取消（现有进度未改动）'); }
+      if (objKeys.indexOf(k) >= 0 && !isPlainObj(v)) throw new Error(k + ' 格式不对，导入已取消（现有进度未改动）');
+      if (arrKeys.indexOf(k) >= 0 && !Array.isArray(v)) throw new Error(k + ' 格式不对，导入已取消（现有进度未改动）');
+      if (k === 'ptroj_custom_problems'){
+        /* 剔除不合格自创题，避免导入后启动合并崩溃 */
+        const seen = {}; let dropped = 0;
+        v = v.filter(p => {
+          if (validateProblemData(p, seen).length){ dropped++; return false; }
+          seen[p.id] = true; return true;
+        });
+        if (dropped) o.droppedCustom = dropped;
+        writes.push([k, JSON.stringify(v)]);
+        return;
+      }
+    }
+    if (k === 'ptroj_theme' && d[k] !== 'dark' && d[k] !== 'light')
+      throw new Error('ptroj_theme 格式不对，导入已取消（现有进度未改动）');
+    writes.push([k, d[k]]);
+  });
+  if (d.drafts != null){
+    if (!isPlainObj(d.drafts)) throw new Error('drafts 格式不对，导入已取消（现有进度未改动）');
+    const ids = Object.keys(d.drafts);
+    if (ids.length > 300) throw new Error('草稿数量过多，导入已取消（现有进度未改动）');
+    ids.forEach(id => {
+      if (!/^[A-Za-z0-9_-]{1,24}$/.test(id) || typeof d.drafts[id] !== 'string' || d.drafts[id].length > 100000)
+        throw new Error('草稿 ' + id + ' 格式不对，导入已取消（现有进度未改动）');
+      writes.push(['ptroj_draft_' + id, d.drafts[id]]);
+    });
+  }
+  for (const [k, v] of writes)
+    if (!store.set(k, v)) throw new Error('浏览器存储空间不足，导入可能不完整');
+  if (d.ptroj_v3 == null) store.remove('ptroj_v3');
   return o;
 }
 /* 页面内嵌了初始数据时，且本机还没有任何记录，则自动载入（用于「数据随文件走」） */
@@ -4416,14 +4652,7 @@ function loadEmbedded(){
   if (!el || store.get('ptroj_subs')) return;
   try {
     applyStateText(el.textContent);
-    solved = JSON.parse(store.get('ptroj_solved') || '{}');
-    subs = JSON.parse(store.get('ptroj_subs') || '[]');
-    srs = JSON.parse(store.get('ptroj_srs') || '{}');
-    readSet = new Set(JSON.parse(store.get('ptroj_read') || '[0]'));
-    notes = JSON.parse(store.get('ptroj_notes') || '{}');
-    favs = JSON.parse(store.get('ptroj_favs') || '{}');
-    quizCat = JSON.parse(store.get('ptroj_quizcat') || '{}');
-    edFont = parseFloat(store.get('ptroj_edfont')) || 12.5;
+    reloadStateFromStore();
   } catch(e){}
 }
 function stateSection(){
@@ -4453,7 +4682,7 @@ function bindState(){
   $('btnImport').onclick = () => {
     try {
       const o = applyStateText(ta.value);
-      msg.textContent = '导入成功，正在刷新…（时间：' + (o.time ? fmtTime(o.time) : '未知') + '）';
+      msg.textContent = '导入成功，正在刷新…（时间：' + (o.time ? fmtTime(o.time) : '未知') + '）' + (o.droppedCustom ? '；已剔除 ' + o.droppedCustom + ' 道不合格自创题' : '');
       setTimeout(() => location.reload(), 700);
     } catch(e){ msg.textContent = '导入失败：' + ((e && e.message) || e); }
   };
@@ -4506,7 +4735,7 @@ function viewExtend(){
 
   h += '<div class="card"><h3 style="margin-top:0">拓展指南</h3>'
     + '<h4>1. 加题（数据与呈现分离）</h4><p>内置题是源码里 <code>const PROBLEMS = [...]</code> 纯数据段，加题只加一条对象，不改呈现代码。字段：</p>'
-    + '<pre class="io">' + esc('{\n  "id": "P1061", "title": "新题", "diff": 1,\n  "tags": ["指针","字符串"], "tokens": ["*"],\n  "desc": "<p>题面 HTML</p>", "inFmt": "<p>输入</p>", "outFmt": "<p>输出</p>",\n  "samples": [{"in":"1 2","out":"3"}],\n  "tests": [{"in":"1 2","out":"3"}],\n  "hint": "<p>提示</p>", "starter": "#include <stdio.h>...",\n  "sol": {"explain":"<p>逐步讲解+内存图</p>","alt":"<p>踩坑</p>","code":"参考代码"}\n}') + '</pre>'
+    + '<pre class="io">' + esc('{\n  "id": "P1073", "title": "新题", "diff": 1,\n  "tags": ["指针","字符串"], "tokens": ["*"],\n  "desc": "<p>题面 HTML</p>", "inFmt": "<p>输入</p>", "outFmt": "<p>输出</p>",\n  "samples": [{"in":"1 2","out":"3"}],\n  "tests": [{"in":"1 2","out":"3"}],\n  "hint": "<p>提示</p>", "starter": "#include <stdio.h>...",\n  "sol": {"explain":"<p>逐步讲解+内存图</p>","alt":"<p>踩坑</p>","code":"参考代码"}\n}') + '</pre>'
     + '<p>不想改源码就用上方表单或 JSON 导入，自创题存 localStorage（ptroj_custom_problems），启动时校验合并，判题/收藏/笔记/导出都兼容。</p>'
     + '<h4>2. 写插件</h4><p>在浏览器控制台或自己的脚本里注册（菜单入口会自动出现在顶栏）：</p>'
     + '<pre class="io">' + esc("PtrPlugins.register({\n  id: 'my-plugin', name: '我的插件', desc: '说明',\n  menu: { label: '我的页', hash: '#/extend' },\n  init(api){ /* api: {store, esc, featureOn, problems(), data} */ }\n});\n// 程序化加题：PtrData.addProblems([{id:'U1',title:'t',tests:[{in:'1',out:'1'}]}])") + '</pre>'
@@ -4524,10 +4753,15 @@ function viewExtend(){
     }
   });
   $('exAdd').onclick = () => {
-    const tests = $('exTests').value.split(/^\s*---\s*$/m).map(block => {
+    const blocks = $('exTests').value.split(/^\s*---\s*$/m).filter(b => b.trim());
+    const tests = blocks.map(block => {
       const parts = block.split(/^\s*===\s*$/m);
       return parts.length === 2 ? { in: parts[0].replace(/^\n+|\n+$/g, ''), out: parts[1].replace(/^\n+|\n+$/g, '') } : null;
-    }).filter(Boolean);
+    });
+    if (!blocks.length || tests.some(t => !t)){
+      $('exMsg').textContent = '测试点格式不对：每组须恰好一行 === 分隔输入与输出，组间用一行 --- 分隔。';
+      return;
+    }
     const p = { id: $('exId').value.trim(), title: $('exTitle').value.trim(), diff: 1,
       tags: $('exTags').value.split(/[,，]/).map(s => s.trim()).filter(Boolean),
       desc: $('exDesc').value.trim(), tests,
@@ -4544,20 +4778,468 @@ function viewExtend(){
     location.reload();
   });
   $('impBtn').onclick = () => {
-    try {
-      const o = JSON.parse($('impTa').value);
-      const list = Array.isArray(o) ? o : (Array.isArray(o.problems) ? o.problems : [o]);
-      const r = window.PtrData.addProblems(list);
-      if (r.added){
-        try { sessionStorage.setItem('ptroj_flash', '题单导入成功 ' + r.added + ' 题' + (r.errors.length ? '；跳过：' + r.errors.join('；') : '') + '。'); } catch(e){}
-        location.reload();
-      } else $('impMsg').textContent = '没有导入任何题：' + r.errors.join('；');
-    } catch(e){ $('impMsg').textContent = 'JSON 解析失败：' + ((e && e.message) || e); }
+    let o;
+    try { o = JSON.parse($('impTa').value); }
+    catch(e){ $('impMsg').textContent = 'JSON 解析失败：' + ((e && e.message) || e); return; }
+    let list;
+    if (Array.isArray(o)) list = o;
+    else if (isPlainObj(o) && Array.isArray(o.problems)) list = o.problems;
+    else if (isPlainObj(o) && o.problems == null) list = [o];
+    else { $('impMsg').textContent = '题单格式不对：应为题目数组、{"problems":[...]} 或单题对象。'; return; }
+    if (!list.length){ $('impMsg').textContent = '题单是空的，没有可导入的题。'; return; }
+    const r = window.PtrData.addProblems(list);
+    if (r.added){
+      try { sessionStorage.setItem('ptroj_flash', '题单导入成功 ' + r.added + ' 题' + (r.errors.length ? '；跳过：' + r.errors.join('；') : '') + '。'); } catch(e){}
+      location.reload();
+    } else $('impMsg').textContent = '没有导入任何题：' + r.errors.join('；');
   };
   $('expBtn').onclick = () => {
     $('impTa').value = JSON.stringify(window.PtrData.listCustom(), null, 2);
     $('impMsg').textContent = '已生成我的题单 JSON，可复制保存/分享。';
   };
+}
+
+/* ================= 期末冲刺模式（第3轮） =================
+   限时套卷：概念 10 题 × 2 分 + 编程 5 题 × 16 分（按测试点比例）= 100 分，90 分钟。
+   抽题：概念按类别均衡；编程优先错题到期/未解决、专题分散、偏向综合题。
+   会话存 ptroj_sprint_session（刷新/切页可续考，deadline 为绝对时间），
+   历史存 ptroj_sprint。判题通道全失败时不记成绩，可重试判题。 */
+const SPRINT_MIN = 90, SPRINT_CONCEPT_N = 10, SPRINT_PROG_N = 5;
+let _sprintTimer = null, _sprintJudging = false;
+function sprintShuffle(a){
+  const x = a.slice();
+  for (let i = x.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [x[i], x[j]] = [x[j], x[i]];
+  }
+  return x;
+}
+function sprintPickConcept(){
+  const byCat = {};
+  QZ.forEach((q, i) => {
+    const c = QZ_CAT[i] || '其他';
+    (byCat[c] = byCat[c] || []).push(i);
+  });
+  const cats = sprintShuffle(Object.keys(byCat));
+  cats.forEach(c => { byCat[c] = sprintShuffle(byCat[c]); });
+  const out = [];
+  let round = 0;
+  while (out.length < Math.min(SPRINT_CONCEPT_N, QZ.length)){
+    let progressed = false;
+    for (const c of cats){
+      if (out.length >= SPRINT_CONCEPT_N) break;
+      if (byCat[c][round] != null){ out.push(byCat[c][round]); progressed = true; }
+    }
+    if (!progressed) break;
+    round++;
+  }
+  return out;
+}
+function sprintPickProblems(){
+  const now = Date.now();
+  const pool = PROBLEMS.filter(p => !p.custom);
+  const scored = pool.map(p => {
+    let tier = 2;
+    if (srs[p.id] && srs[p.id].due <= now) tier = 0;       /* 错题到期最优先 */
+    else if (!solved[p.id]) tier = 1;                        /* 其次未解决 */
+    const bonus = (p.tags || []).indexOf('综合') >= 0 ? -0.35 : 0;
+    return { p, key: tier + bonus + Math.random() * 0.9 };
+  }).sort((a, b) => a.key - b.key);
+  const picked = [], usedNode = {};
+  for (const { p } of scored){                              /* 第一遍：专题分散 */
+    if (picked.length >= SPRINT_PROG_N) break;
+    const node = NODE_OF[p.id] ? NODE_OF[p.id].key : p.id;
+    if (usedNode[node]) continue;
+    usedNode[node] = true; picked.push(p.id);
+  }
+  for (const { p } of scored){                              /* 不够再补 */
+    if (picked.length >= SPRINT_PROG_N) break;
+    if (picked.indexOf(p.id) < 0) picked.push(p.id);
+  }
+  return picked;
+}
+function sprintLoadSession(){
+  const v = safeParse('ptroj_sprint_session', null);
+  if (!isPlainObj(v)) return null;
+  if (!Array.isArray(v.concept) || !Array.isArray(v.problems)) return null;
+  const concept = v.concept.map(x => Math.floor(Number(x)))
+    .filter(x => Number.isFinite(x) && x >= 0 && x < QZ.length).slice(0, SPRINT_CONCEPT_N);
+  const problems = v.problems.filter(id => typeof id === 'string' && byId[id]).slice(0, SPRINT_PROG_N);
+  if (!concept.length || !problems.length) return null;
+  const answers = {};
+  if (isPlainObj(v.answers)) Object.keys(v.answers).forEach(k => {
+    const n = Math.floor(Number(v.answers[k]));
+    if (Number.isFinite(n) && n >= 0 && n <= 3) answers[k] = n;
+  });
+  const code = {};
+  if (isPlainObj(v.code)) problems.forEach(id => {
+    if (typeof v.code[id] === 'string') code[id] = v.code[id].slice(0, 100000);
+  });
+  return { v:1, startedAt: cleanNum(v.startedAt, 0, 4102444800000, Date.now()),
+    deadline: cleanNum(v.deadline, 0, 4102444800000, Date.now() + SPRINT_MIN * 60000),
+    concept, problems, answers, code,
+    submitted: !!v.submitted,
+    conceptRecorded: !!v.conceptRecorded, historyRecorded: !!v.historyRecorded,
+    result: isPlainObj(v.result) ? v.result : null };
+}
+function sprintSaveSession(sess){
+  if (sess) store.set('ptroj_sprint_session', JSON.stringify(sess));
+  else store.remove('ptroj_sprint_session');
+}
+function sprintLoadHistory(){
+  const v = safeParse('ptroj_sprint', null);
+  if (!isPlainObj(v)) return { best:null, count:0, last:null };
+  return { best: v.best == null ? null : Math.round(cleanNum(v.best, 0, 100, 0)),
+    count: Math.round(cleanNum(v.count, 0, 100000, 0)),
+    last: isPlainObj(v.last) ? { score: Math.round(cleanNum(v.last.score, 0, 100, 0)),
+      at: cleanNum(v.last.at, 0, 4102444800000, 0),
+      conceptOk: Math.round(cleanNum(v.last.conceptOk, 0, 10, 0)),
+      progPass: Math.round(cleanNum(v.last.progPass, 0, 25, 0)) } : null };
+}
+function sprintHistoryHtml(){
+  const h = sprintLoadHistory();
+  if (!h.count) return '';
+  return '<div class="card"><h3 style="margin-top:0">期末冲刺记录</h3>'
+    + '<p style="margin:0">已完成 <b>' + h.count + '</b> 套 · 最高分 <b>' + (h.best == null ? '—' : h.best) + '</b> / 100'
+    + (h.last ? ' · 最近一套 ' + h.last.score + ' 分（概念 ' + h.last.conceptOk + '/10，编程测试点 '
+      + h.last.progPass + '/25，' + fmtTime(h.last.at) + '）' : '')
+    + '　<a href="#/sprint">再来一套 →</a></p></div>';
+}
+function sprintFmtLeft(ms){
+  const sec = Math.max(0, Math.ceil(ms / 1000));
+  const m = Math.floor(sec / 60), s2 = sec % 60;
+  return String(m).padStart(2, '0') + ':' + String(s2).padStart(2, '0');
+}
+function viewSprint(){
+  if (!featureOn('sprint')){
+    APP.innerHTML = '<h1 class="pg-t">期末冲刺</h1><div class="empty-state">'
+      + '<span class="es-ico" aria-hidden="true">⏱️</span><b>冲刺模式已关闭</b>'
+      + '<p>在拓展页打开「期末冲刺模式」开关后即可使用。</p>'
+      + '<a class="btn btn-sm" href="#/extend">去拓展页打开</a></div>';
+    return;
+  }
+  const sess = sprintLoadSession();
+  if (!sess) return sprintIntro();
+  if (sess.submitted && sess.result) return sprintReport(sess);
+  return sprintExam(sess);
+}
+function sprintIntro(){
+  const h = sprintLoadHistory();
+  APP.innerHTML = '<h1 class="pg-t">期末冲刺 · 限时套卷</h1>'
+    + '<div class="card"><h3 style="margin-top:0">规则</h3><ul>'
+    + '<li><b>概念 10 题 × 2 分</b>：从 45 题池按类别均衡抽取，交卷后逐题讲解。</li>'
+    + '<li><b>编程 5 题 × 16 分</b>：优先你的到期错题与未解决题，专题分散、偏向综合题；按通过测试点比例给分。</li>'
+    + '<li><b>限时 ' + SPRINT_MIN + ' 分钟</b>，到时自动交卷。答题自动保存，刷新或切页回来可续考（计时不停）。</li>'
+    + '<li>编程题可运行样例自测（不计分）；交卷统一判全部测试点。判题通道故障时不记成绩，可重试。</li>'
+    + '<li>交卷报告含总分、用时、逐题结果与弱项分析；成绩同步进错题本与概念弱项统计。</li></ul>'
+    + (h.count ? '<p class="muted">已完成 ' + h.count + ' 套，最高分 ' + h.best + ' / 100'
+        + (h.last ? '，最近一套 ' + h.last.score + ' 分（' + fmtTime(h.last.at) + '）' : '') + '。</p>' : '')
+    + '<div class="btns"><button class="btn" id="spStart">开始一套（' + SPRINT_MIN + ' 分钟）</button>'
+    + '<a class="btn btn-ghost" href="#/learn/14">先热身：随堂测验</a></div></div>';
+  $('spStart').onclick = () => {
+    const now = Date.now();
+    const sess = { v:1, startedAt:now, deadline:now + SPRINT_MIN * 60000,
+      concept:sprintPickConcept(), problems:sprintPickProblems(),
+      answers:{}, code:{}, submitted:false, result:null };
+    sess.problems.forEach(id => { sess.code[id] = byId[id].starter; });
+    sprintSaveSession(sess);
+    viewSprint();
+  };
+}
+function sprintAnswered(sess){
+  const c = sess.concept.filter((_, i) => sess.answers[i] != null).length;
+  const p = sess.problems.filter(id =>
+    (sess.code[id] || '').trim() && sess.code[id] !== byId[id].starter).length;
+  return { c, p };
+}
+function sprintExam(sess){
+  const left0 = sess.deadline - Date.now();
+  let h = '<h1 class="pg-t">期末冲刺 · 作答中</h1>'
+    + '<div class="sp-bar"><span class="sp-timer' + (left0 < 600000 ? ' low' : '')
+    + '" id="spTimer" role="timer" aria-label="剩余时间">' + sprintFmtLeft(left0) + '</span>'
+    + '<span class="muted" id="spProg"></span><span class="flex-sp"></span>'
+    + '<span class="muted" id="spMsg" role="status" aria-live="polite"></span>'
+    + '<button class="btn btn-ghost btn-sm" id="spAbandon">放弃本套</button>'
+    + '<button class="btn btn-sm" id="spSubmit">交卷</button></div>'
+    + '<h2>一、概念题（10 题 × 2 分）</h2>';
+  sess.concept.forEach((qi, i) => {
+    const q = QZ[qi];
+    h += '<section class="card"><p style="margin:0 0 4px"><b>' + (i + 1) + '.</b> <code>'
+      + esc(q.q) + '</code> <span class="tag">' + esc(QZ_CAT[qi] || '其他') + '</span></p>'
+      + q.o.map((o, k) => '<button class="opt' + (sess.answers[i] === k ? ' sel' : '')
+        + '" data-spq="' + i + '" data-spo="' + k + '" aria-pressed="' + (sess.answers[i] === k) + '">'
+        + String.fromCharCode(65 + k) + '. ' + esc(o) + '</button>').join('')
+      + '</section>';
+  });
+  h += '<h2>二、编程题（5 题 × 16 分，按测试点比例）</h2>'
+    + '<p class="muted">可运行样例自测；正式判分在交卷时进行。代码自动保存。</p>';
+  sess.problems.forEach((id, i) => {
+    const p = byId[id];
+    const node = NODE_OF[id] ? NODE_OF[id].name : '综合';
+    h += '<details class="fold"' + (i === 0 ? ' open' : '') + '><summary>编程 ' + (i + 1) + ' · '
+      + id + ' ' + esc(p.title) + '（' + esc(node) + '）</summary><div class="fold-body">'
+      + p.desc + '<h3>输入格式</h3>' + p.inFmt + '<h3>输出格式</h3>' + p.outFmt
+      + p.samples.map((sm, k) => '<div class="smp"><div class="smp-h">样例输入 #' + (k + 1)
+        + '</div><pre class="io">' + esc(sm.in) + '</pre><div class="smp-h">样例输出 #' + (k + 1)
+        + '</div><pre class="io">' + esc(sm.out) + '</pre></div>').join('')
+      + '<label class="sr-only" for="spCode-' + id + '">' + id + ' 代码</label>'
+      + '<textarea class="sp-code" id="spCode-' + id + '" data-spcode="' + id
+      + '" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>'
+      + '<div class="btns"><button class="btn btn-ghost btn-sm" data-sprun="' + id + '">运行样例自测</button>'
+      + '<span class="muted">自测不计分、不记提交</span></div>'
+      + '<div class="console hidden" id="spOut-' + id + '" role="status" aria-live="polite"></div>'
+      + '</div></details>';
+  });
+  APP.innerHTML = h;
+  sess.problems.forEach(id => { $('spCode-' + id).value = sess.code[id] || byId[id].starter; });
+  const prog = () => {
+    const a = sprintAnswered(sess);
+    const el = $('spProg');
+    if (el) el.textContent = '概念已答 ' + a.c + '/10 · 编程已动笔 ' + a.p + '/5';
+  };
+  prog();
+  [...APP.querySelectorAll('[data-spq]')].forEach(b => b.onclick = () => {
+    sess.answers[b.dataset.spq] = +b.dataset.spo;
+    sprintSaveSession(sess);
+    [...APP.querySelectorAll('[data-spq="' + b.dataset.spq + '"]')].forEach(x => {
+      const on = x === b;
+      x.classList.toggle('sel', on);
+      x.setAttribute('aria-pressed', String(on));
+    });
+    prog();
+  });
+  const saveCode = debounce(() => { sprintSaveSession(sess); prog(); }, 400);
+  [...APP.querySelectorAll('[data-spcode]')].forEach(ta => {
+    ta.addEventListener('input', () => { sess.code[ta.dataset.spcode] = ta.value; saveCode(); });
+    ta.addEventListener('blur', () => { sess.code[ta.dataset.spcode] = ta.value; sprintSaveSession(sess); });
+  });
+  [...APP.querySelectorAll('[data-sprun]')].forEach(b => b.onclick = async () => {
+    const id = b.dataset.sprun, p = byId[id], out = $('spOut-' + id);
+    sess.code[id] = $('spCode-' + id).value;
+    sprintSaveSession(sess);
+    out.classList.remove('hidden');
+    out.textContent = '运行样例中…';
+    b.disabled = true;
+    try {
+      const res = await runAny(sess.code[id], p.samples[0].in,
+        m => { if (out.isConnected) out.textContent = m; });
+      if (out.isConnected){
+        if (res.ce) out.textContent = '编译失败（' + res.ch + '）\n\n' + res.msg;
+        else out.textContent = (NORM(res.out) === NORM(p.samples[0].out)
+            ? '✓ 样例通过' : '✗ 样例未通过')
+          + '\n你的输出：\n' + (res.out || '(无输出)')
+          + '\n期望输出：\n' + p.samples[0].out
+          + (res.re ? '\n运行时错误：' + (res.msg || '') : '')
+          + '\n—— 通道 ' + res.ch;
+      }
+    } catch(e){
+      if (out.isConnected) out.textContent = '自测通道暂时不可用：' + e.message
+        + '\n不影响作答，交卷时可重试判题。';
+    }
+    b.disabled = false;
+  });
+  let abandonArmed = false;
+  $('spAbandon').onclick = () => {
+    if (!abandonArmed){
+      abandonArmed = true;
+      $('spAbandon').textContent = '再点一次确认放弃（不记成绩）';
+      return;
+    }
+    sprintSaveSession(null);
+    viewSprint();
+  };
+  let submitArmed = false;
+  $('spSubmit').onclick = () => {
+    sess.problems.forEach(id => { sess.code[id] = $('spCode-' + id).value; });
+    const a = sprintAnswered(sess);
+    if (!submitArmed && (a.c < sess.concept.length || a.p < sess.problems.length)){
+      submitArmed = true;
+      $('spMsg').textContent = '还有概念 ' + (sess.concept.length - a.c) + ' 题未答、编程 '
+        + (sess.problems.length - a.p) + ' 题未动笔，再点一次确认交卷。';
+      $('spSubmit').textContent = '确认交卷';
+      return;
+    }
+    sprintSubmit(sess, false);
+  };
+  const tick = () => {
+    const left = sess.deadline - Date.now();
+    const el = $('spTimer');
+    if (el){
+      el.textContent = sprintFmtLeft(left);
+      el.classList.toggle('low', left < 600000);
+    }
+    if (left <= 0 && !_sprintJudging){
+      if (_sprintTimer){ clearInterval(_sprintTimer); _sprintTimer = null; }
+      sess.problems.forEach(id => {
+        const ta = $('spCode-' + id);
+        if (ta) sess.code[id] = ta.value;
+      });
+      sprintSubmit(sess, true);
+    }
+  };
+  if (_sprintTimer) clearInterval(_sprintTimer);
+  _sprintTimer = setInterval(tick, 1000);
+  if (left0 <= 0) tick();
+}
+async function sprintSubmit(sess, auto){
+  if (_sprintJudging) return;
+  _sprintJudging = true;
+  if (_sprintTimer){ clearInterval(_sprintTimer); _sprintTimer = null; }
+  sess.submitted = true;
+  const finishedAt = Math.min(Date.now(), sess.deadline + 60000);
+  let conceptOk = 0;
+  sess.concept.forEach((qi, i) => { if (sess.answers[i] === QZ[qi].a) conceptOk++; });
+  if (!sess.conceptRecorded){
+    sess.concept.forEach((qi, i) => quizCatRecord(qi, sess.answers[i] === QZ[qi].a));
+    sess.conceptRecorded = true;
+  }
+  const prev = (sess.result && Array.isArray(sess.result.prog)) ? sess.result.prog : [];
+  const prog = sess.problems.map(id => {
+    const old = prev.find(x => x.pid === id);
+    return old && old.verdict !== 'ERR' ? old
+      : { pid:id, pass:0, total:byId[id].tests.length, score:0, verdict:'ERR', error:'' };
+  });
+  sess.result = { conceptOk, conceptScore:conceptOk * 2, prog,
+    finishedAt, auto:!!auto, usedSec:Math.max(0, Math.round((finishedAt - sess.startedAt) / 1000)) };
+  sprintSaveSession(sess);
+  APP.innerHTML = '<h1 class="pg-t">期末冲刺 · 判题中</h1>'
+    + '<div class="card"><p style="margin:0"><span class="spin"></span> <span id="spJudgeStat">准备判题…</span></p>'
+    + '<p class="muted">概念题已判完（' + conceptOk + '/10）。编程题逐题逐测试点真实 GCC 评测，'
+    + '通道故障的题会标为待重试，不会误记为答错。</p></div>';
+  for (let i = 0; i < sess.problems.length; i++){
+    const id = sess.problems[i], p = byId[id];
+    if (prog[i].verdict !== 'ERR') continue;
+    const stat = $('spJudgeStat');
+    const src = sess.code[id] || '';
+    if (!src.trim() || src === p.starter){
+      prog[i] = { pid:id, pass:0, total:p.tests.length, score:0, verdict:'WA', error:'未作答' };
+      sprintRecordProg(prog[i]);
+      continue;
+    }
+    try {
+      const r = await judgeProblemTests(p, src,
+        (ti) => { const el = $('spJudgeStat');
+          if (el) el.textContent = '判编程 ' + (i + 1) + '/5（' + id + '）测试点 ' + (ti + 1) + '/' + p.tests.length; },
+        null,
+        m => { const el = $('spJudgeStat');
+          if (el) el.textContent = '判编程 ' + (i + 1) + '/5（' + id + '）：' + m; });
+      prog[i] = { pid:id, pass:r.pass, total:r.total,
+        score:Math.round(r.pass / r.total * 16), verdict:r.verdict,
+        error:r.ceMsg ? String(r.ceMsg).split('\n').slice(-2).join(' ').slice(0, 200) : '' };
+      sprintRecordProg(prog[i]);
+    } catch(e){
+      prog[i] = { pid:id, pass:0, total:p.tests.length, score:0, verdict:'ERR',
+        error:String(e.message || e).slice(0, 300) };
+    }
+    sess.result.prog = prog;
+    sprintSaveSession(sess);
+    if (stat && !stat.isConnected) break; /* 用户切走：已判结果已保存，回来可重试剩余 */
+  }
+  sess.result.score = sess.result.conceptScore
+    + prog.reduce((a, x) => a + (x.verdict === 'ERR' ? 0 : x.score), 0);
+  sess.result.pending = prog.some(x => x.verdict === 'ERR');
+  if (!sess.result.pending && !sess.historyRecorded){
+    const h = sprintLoadHistory();
+    h.count++;
+    h.best = h.best == null ? sess.result.score : Math.max(h.best, sess.result.score);
+    h.last = { score:sess.result.score, at:Date.now(), conceptOk,
+      progPass:prog.reduce((a, x) => a + x.pass, 0) };
+    store.set('ptroj_sprint', JSON.stringify(h));
+    sess.historyRecorded = true;
+  }
+  sprintSaveSession(sess);
+  _sprintJudging = false;
+  if ((location.hash || '').indexOf('#/sprint') === 0) sprintReport(sess);
+}
+function sprintRecordProg(r){
+  subs.unshift({ ts:Date.now(), pid:r.pid, v:r.verdict,
+    score:Math.round(r.pass / r.total * 100), pass:r.pass, total:r.total });
+  saveSubs();
+  if (r.verdict === 'AC' && !solved[r.pid]){ solved[r.pid] = true; saveSolved(); }
+  srsRecord(r.pid, r.verdict === 'AC');
+}
+function sprintReport(sess){
+  const r = sess.result;
+  const progPass = r.prog.reduce((a, x) => a + x.pass, 0);
+  const progTotal = r.prog.reduce((a, x) => a + x.total, 0);
+  const grade = r.pending ? '判题未完成'
+    : r.score >= 90 ? '优秀，期末稳了' : r.score >= 80 ? '良好，补齐弱项即可'
+    : r.score >= 60 ? '及格线以上，弱项要专项练' : '还没过线，按弱项逐个回炉';
+  const wrongCats = {};
+  sess.concept.forEach((qi, i) => {
+    if (sess.answers[i] !== QZ[qi].a){
+      const c = QZ_CAT[qi] || '其他';
+      wrongCats[c] = (wrongCats[c] || 0) + 1;
+    }
+  });
+  const weakNodes = {};
+  r.prog.forEach(x => {
+    if (x.verdict !== 'ERR' && x.pass < x.total){
+      const node = NODE_OF[x.pid];
+      const name = node ? node.name : '综合';
+      weakNodes[name] = (weakNodes[name] || 0) + (x.total - x.pass);
+    }
+  });
+  let h = '<h1 class="pg-t">期末冲刺 · 交卷报告</h1>'
+    + '<div class="stats">'
+    + '<div class="stat"><b>' + (r.pending ? '待定' : r.score) + '<span style="font-size:14px;color:var(--text2)">/100</span></b><span>总分 · ' + grade + '</span></div>'
+    + '<div class="stat"><b>' + r.conceptOk + '<span style="font-size:14px;color:var(--text2)">/10</span></b><span>概念题（' + r.conceptScore + ' 分）</span></div>'
+    + '<div class="stat"><b>' + progPass + '<span style="font-size:14px;color:var(--text2)">/' + progTotal + '</span></b><span>编程测试点</span></div>'
+    + '</div>'
+    + '<p class="muted">用时 ' + Math.floor(r.usedSec / 60) + ' 分 ' + (r.usedSec % 60) + ' 秒'
+    + (r.auto ? '（到时自动交卷）' : '') + ' · 交卷于 ' + fmtTime(r.finishedAt) + '</p>';
+  if (r.pending)
+    h += '<div class="notice"><b>有编程题因判题通道故障未判分</b>（不算答错、不记成绩）。'
+      + '检查网络/VPN 后点「重试判题」，只重判未判的题。</div>';
+  h += '<div class="card"><h3 style="margin-top:0">弱项分析</h3>';
+  const wc = Object.keys(wrongCats).sort((a, b) => wrongCats[b] - wrongCats[a]);
+  const wn = Object.keys(weakNodes).sort((a, b) => weakNodes[b] - weakNodes[a]);
+  if (!wc.length && !wn.length && !r.pending)
+    h += '<p style="margin:0">本套无明显弱项，保持手感即可。</p>';
+  if (wc.length)
+    h += '<p style="margin:0 0 6px">概念弱项：' + wc.map(c =>
+      '<span class="tag">' + esc(c) + ' 错 ' + wrongCats[c] + '</span>').join('')
+      + ' 建议回看' + wc.map(c => '<a href="#/learn/'
+        + (QZ_CAT_LEARN[c] == null ? 15 : QZ_CAT_LEARN[c]) + '">「' + esc(c) + '」手册章</a>').join('、') + '。</p>';
+  if (wn.length)
+    h += '<p style="margin:0">编程弱项专题：' + wn.map(n =>
+      '<span class="tag">' + esc(n) + '</span>').join('')
+      + ' 下面未满分的题已进错题本，按 1/3/7/21 天复习。</p>';
+  h += '</div>';
+  h += '<h2>编程题结果</h2><div class="card table-card" style="padding:4px 12px;overflow-x:auto">'
+    + '<table class="tbl"><thead><tr><th scope="col">题目</th><th scope="col">结果</th>'
+    + '<th scope="col">测试点</th><th scope="col">得分</th><th scope="col">复盘</th></tr></thead><tbody>'
+    + r.prog.map(x => '<tr><td><a href="#/problem/' + esc(x.pid) + '">' + esc(x.pid) + ' '
+      + esc(byId[x.pid] ? byId[x.pid].title : '') + '</a>'
+      + (x.error ? '<div class="muted">' + esc(x.error) + '</div>' : '') + '</td>'
+      + '<td>' + (x.verdict === 'ERR' ? '<span class="tp-s st-CE" style="min-width:auto">待重试</span>'
+        : '<span class="tp-s st-' + esc(x.verdict) + '" style="min-width:auto">' + esc(x.verdict) + '</span>') + '</td>'
+      + '<td class="mono">' + x.pass + '/' + x.total + '</td>'
+      + '<td class="mono">' + (x.verdict === 'ERR' ? '—' : x.score) + ' / 16</td>'
+      + '<td><a href="#/problem/' + esc(x.pid) + '">看题解复盘</a></td></tr>').join('')
+    + '</tbody></table></div>';
+  h += '<h2>概念题逐题讲解</h2>';
+  sess.concept.forEach((qi, i) => {
+    const q = QZ[qi], mine = sess.answers[i], right = mine === q.a;
+    h += '<section class="card"><p style="margin:0 0 4px"><b>' + (i + 1) + '.</b> <code>'
+      + esc(q.q) + '</code> <span class="tag">' + esc(QZ_CAT[qi] || '其他') + '</span> '
+      + (right ? '<span class="tp-s st-AC" style="min-width:auto">答对 +2</span>'
+               : '<span class="tp-s st-WA" style="min-width:auto">'
+                 + (mine == null ? '未答' : '答错') + ' +0</span>') + '</p>'
+      + q.o.map((o, k) => '<button class="opt' + (k === q.a ? ' right' : (k === mine ? ' wrong' : ' dim'))
+        + '" disabled>' + String.fromCharCode(65 + k) + '. ' + esc(o)
+        + (k === q.a ? ' ✓' : (k === mine ? '（你的选择）' : '')) + '</button>').join('')
+      + '<div class="why">' + q.w + '</div></section>';
+  });
+  h += '<div class="btns">'
+    + (r.pending ? '<button class="btn" id="spRetry">重试判题</button>' : '')
+    + '<button class="btn' + (r.pending ? ' btn-ghost' : '') + '" id="spAgain">再来一套</button>'
+    + '<a class="btn btn-ghost" href="#/status">看记录与掌握度</a>'
+    + '<a class="btn btn-ghost" href="#/problems">回题库</a></div>';
+  APP.innerHTML = h;
+  const retry = $('spRetry');
+  if (retry) retry.onclick = () => sprintSubmit(sess, false);
+  $('spAgain').onclick = () => { sprintSaveSession(null); viewSprint(); };
 }
 
 /* 现有功能模块化登记 */
@@ -4572,6 +5254,7 @@ function viewExtend(){
   { id:'iotrace', name:'输入输出对照推演', desc:'先预测样例输出再核对', builtin:true },
   { id:'autoreview', name:'错题自动复盘讲解', desc:'按错因标签生成针对性复盘与同类题推荐', builtin:true },
   { id:'autofix', name:'提交自动纠错', desc:'提交错误时自动分析：编译报错中文化/WA模式/指针坑静态检测，分级提示', builtin:true },
+  { id:'sprint', name:'期末冲刺模式', desc:'限时套卷概念10+编程5，90分钟，交卷报告与弱项分析', menu:{ label:'期末冲刺', hash:'#/sprint' }, builtin:true },
   { id:'custom', name:'自创题/题单导入', desc:'表单加题、JSON 题单导入导出、校验合并', menu:{ label:'拓展', hash:'#/extend' }, builtin:true },
 ].forEach(p => window.PtrPlugins.register(p));
 renderPluginNav();
@@ -4593,8 +5276,14 @@ function viewNotFound(what){
 }
 let _firstRoute = true;
 function route(){
-  const h = (location.hash || '#/').replace(/^#/, '');
-  const parts = h.split('/').filter(Boolean);
+  const raw = location.hash || '#/';
+  /* 跳到主要内容等页内锚点（#app）不是路由，不能把当前页冲成 404 */
+  if (raw && raw.charAt(1) !== '/') return;
+  if (typeof _sprintTimer !== 'undefined' && _sprintTimer){ clearInterval(_sprintTimer); _sprintTimer = null; }
+  const h = raw.replace(/^#/, '').split('?')[0];
+  const parts = h.split('/').filter(Boolean).map(x => {
+    try { return decodeURIComponent(x); } catch(e){ return x; }
+  });
   window.scrollTo(0, 0);
   if (!parts.length){ setNav('home'); viewHome(); }
   else if (parts[0] === 'problems'){ setNav('problems'); viewProblems(); }
@@ -4603,6 +5292,7 @@ function route(){
   else if (parts[0] === 'learn'){ setNav('learn'); viewLearn(+(parts[1] || 0)); }
   else if (parts[0] === 'status'){ setNav('status'); viewStatus(); }
   else if (parts[0] === 'extend'){ setNav('extend'); viewExtend(); }
+  else if (parts[0] === 'sprint'){ setNav('sprint'); viewSprint(); }
   else { setNav('home'); viewNotFound('这个页面'); }
   /* SPA 路由后把焦点移到页面标题，键盘/读屏用户不迷路（首屏不抢焦点） */
   if (!_firstRoute){
@@ -4638,8 +5328,8 @@ function setTheme(t, save){
 }
 $('themeBtn').onclick = () =>
   setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
-setTheme(store.get('ptroj_theme')
-  || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'), false);
+setTheme(['dark','light'].indexOf(store.get('ptroj_theme')) >= 0 ? store.get('ptroj_theme')
+  : (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'), false);
 updateNav();
 route();
 </script>
