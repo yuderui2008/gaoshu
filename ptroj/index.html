@@ -671,6 +671,19 @@ svg path.ar{stroke:var(--c4b)}
 pre.code::-webkit-scrollbar-thumb,pre.io::-webkit-scrollbar-thumb,
 .console::-webkit-scrollbar-thumb,.table-card::-webkit-scrollbar-thumb{
   background:linear-gradient(90deg,var(--c2b),var(--c4b))}
+
+/* 自动纠错面板 */
+.afx-panel{margin:12px 0;padding:12px 14px;border:1px solid var(--amber,#d97706);border-left:4px solid var(--amber,#d97706);border-radius:var(--radius,12px);background:color-mix(in srgb,var(--amber,#d97706) 7%,var(--surface,#fff))}
+.afx-head{font-weight:750;margin-bottom:6px}
+.afx-lv{font-size:13px;font-weight:700;opacity:.85;margin:6px 0 2px}
+.afx-list{margin:4px 0 8px;padding-left:20px}
+.afx-list li{margin:6px 0}
+.afx-d{font-size:13.5px;opacity:.88;margin-top:2px}
+.afx-go{margin-left:6px;vertical-align:middle}
+.afx-more{margin:8px 0}
+.afx-more summary{cursor:pointer;font-weight:650}
+.afx-check{list-style:none;padding-left:2px}
+.afx-note{margin:8px 0 0;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -3088,6 +3101,334 @@ function appendTp(idx, r){
   div.onclick = () => div.classList.toggle('open');
   list.appendChild(div);
 }
+
+/* ================= 自动纠错（规则引擎，静态站无后端） =================
+   提交未 AC 时自动分析：编译报错中文化 / WA 输出模式 / RE·TLE 原因 /
+   代码静态坑检测。分级提示：L1 先定位，L2 给改法方向，L3 自查清单，
+   不直接给答案。可拓展：window.AutoFix.rules.push(fn) 追加自定义规则，
+   fn(ctx) 返回 {level:1|2|3,title,detail,line} 或数组。 */
+(function(){
+'use strict';
+function afxLines(src){return String(src||'').split('\n')}
+function afxStrip(src){ /* 去注释/字符串但保留行数，供静态检查 */
+  return String(src||'')
+    .replace(/\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g,' '))
+    .replace(/\/\/[^\n]*/g,m=>' '.repeat(m.length))
+    .replace(/"(?:\\.|[^"\\\n])*"/g,m=>' '.repeat(m.length))
+    .replace(/'(?:\\.|[^'\\\n])'/g,m=>' '.repeat(m.length));
+}
+function afxLineOf(src,idx){return String(src).slice(0,idx).split('\n').length}
+
+/* ---- 1. 编译错误解析：gcc/g++ 报错 -> 中文 + 行号 + 改法 ---- */
+var AFX_CE_RULES=[
+ [/expected ';'/,'这一行（或上一行）末尾少了分号 ;','C/C++ 每条语句以 ; 结尾；报错行常是下一行，先看上一行末尾。结构体/类定义结束的 } 后也要加 ;'],
+ [/expected '}'/,'花括号没配平：少了一个 }','从报错处往上数 { 和 }；常见于 if/for/函数体漏关，或多写了一个 {'],
+ [/expected '\)'/,'小括号没配平：少了一个 )','检查这一行的函数调用/条件括号，数一下左右括号个数'],
+ [/expected '\]'/,'中括号没配平：少了一个 ]','检查数组下标的 [ ] 是否成对'],
+ [/expected ',' or ';'|expected ',' before/,'这里少了逗号或分号','多半是变量声明/参数列表里漏了逗号，或上一句漏了分号'],
+ [/expected primary-expression/,'这里缺了一个表达式','常见于运算符后面直接跟了 ; 或 )，或把 = 写成了 == 之外的位置'],
+ [/expected unqualified-id|expected identifier/,'这里不该出现这个词','可能把关键字当变量名，或上一行括号/分号没收尾'],
+ [/stray '([^']+)'/,'代码里混入了非法字符（常是中文标点）','把中文的 ；，（）“” 换成英文半角符号；从文档复制代码最容易带进来'],
+ [/missing terminating " character/,'字符串少了结尾的双引号 "','检查这一行的 "..." 是否闭合，换行不能直接写在字符串里，要用 \\n'],
+ [/missing terminating ' character/,'字符少了结尾的单引号','单个字符用 \'a\'，字符串用 "abc"，别混用'],
+ [/['‘](cout|cin|endl|string|vector|sort|pair|map|set|queue|stack|priority_queue|sort|reverse|swap|min|max)['’] was not declared/,'用了标准库名字但没引入','加上 #include <bits/stdc++.h> 和 using namespace std;，或写 std:: 前缀'],
+ [/['‘](printf|scanf|puts|gets|strlen|strcpy|strcmp|malloc|free|abs)['’] was not declared|implicit declaration of function ['‘](\w+)/,'用了库函数但没包含头文件','printf/scanf 加 <stdio.h>，strlen/strcpy 加 <string.h>，malloc/free 加 <stdlib.h>，C++ 可用 <bits/stdc++.h>'],
+ [/['‘](\w+)['’] was not declared|undeclared identifier ['‘]?(\w+)|use of undeclared identifier ['‘](\w+)/,'这个名字没声明就用了','检查：①拼写/大小写 ②变量是否先声明 ③函数是否在调用前声明/定义 ④是否漏了头文件或 std:: 前缀'],
+ [/no matching function for call to ['‘]([^'’]+)/,'函数调用和定义对不上（参数个数/类型不匹配）','对照函数定义数参数：个数、顺序、类型；传指针的地方别传值，传值的地方别多加 &'],
+ [/cannot convert ['‘]([^'’]+)['’] to ['‘]([^'’]+)|invalid conversion from ['‘]([^'’]+)['’] to ['‘]([^'’]+)|no viable conversion/,'类型对不上，编译器没法自动转换','常见：把指针赋给 int、把 int* 传给 int 参数、把数组名当单个元素用。看清两边类型，必要时改声明或加 * / &'],
+ [/invalid operands of types|invalid operands to binary/,'运算符两边的类型不能这样运算','常见：指针和指针相加、字符串用 + 拼接（C 语言不行）、结构体直接比较'],
+ [/array subscript is not an integer/,'数组下标不是整数','下标里放了浮点数或指针；检查 a[i] 里的 i 类型'],
+ [/subscripted value is neither array nor pointer/,'对不是数组/指针的东西用了下标 []','检查变量声明：它是不是少写了 [] 或 *'],
+ [/redefinition of ['‘](\w+)|redeclaration of ['‘](\w+)/,'重复定义了同名变量/函数','同一作用域里名字只能定义一次；改名或删掉多余那份'],
+ [/conflicting types for ['‘](\w+)|conflicting declaration/,'前后声明的类型不一致','函数声明与定义、或两次声明的类型要完全一致'],
+ [/['‘]main['’] must return ['‘]int|return type of ['‘]main|['‘]main['’] should return/,'main 函数写法不对','写成 int main() { ... return 0; }，不要写 void main()'],
+ [/control reaches end of non-void function|no return statement in function returning non-void/,'函数说好要返回值，但有的路径没 return','检查每个分支末尾都有 return，特别是 if/else 两边'],
+ [/comparison between signed and unsigned|sign-compare/,'有符号和无符号数在比较（警告）','size()/strlen() 返回无符号，和 int 比较前先转成 int，或把变量改成 long long'],
+ [/format ['‘]%(\w)['’] expects|format specifies type/,'printf/scanf 的格式符和变量类型对不上','%d 配 int、%lld 配 long long、%lf 配 double（scanf）、%f 配 float/double（printf）、%s 配 char 数组'],
+ [/too few arguments|too many arguments/,'函数参数个数不对','数一下定义里几个参数、调用时传了几个'],
+ [/lvalue required as (left operand of assignment|increment operand|decrement operand)/,'等号左边不是能被赋值的东西','常见把 a+b=5、或把 == 写反方向；左边必须是变量/数组元素/*指针'],
+ [/increment of read-only|assignment of read-only/,'想修改 const 常量','const 修饰的变量/指针指向不能改；检查是不是把 const 写错了位置'],
+ [/dereferencing pointer to incomplete type|invalid use of incomplete type/,'解引用了还没定义完整的结构体指针','先把 struct 定义写在前面，再用 -> 访问成员'],
+ [/request for member ['‘](\w+)['’] in something not a structure|base operand of ['‘]->['’] has non-pointer type|request for member .* in ['‘](\w+)['’], which is of non-class type/,'. 和 -> 用反了','变量本身用 .成员，指针用 ->成员（等价于 (*p).成员）'],
+ [/['‘](\w+)['’] is not a member of|no member named ['‘](\w+)/,'结构体/类里没有这个成员','检查成员名拼写，或是不是用错了变量'],
+ [/expected ['‘]?;['‘]? before ['‘](\w+)/,'这个词前面少了分号','多半上一句漏了 ;，编译器读到这里才发现'],
+ [/unterminated comment/,'块注释没写结尾','补上块注释的结束标记，或改用 // 行注释'],
+ [/['‘]#include['’] expects|fatal error: ([^:]+): No such file/,'头文件写错或不存在','检查 #include <...> 拼写；万能头是 <bits/stdc++.h>（仅 g++）'],
+ [/undefined reference to ['‘]([^'’]+)/,'链接错误：函数只有声明没有定义','检查函数是否只写了声明没写函数体，或名字拼写不一致'],
+ [/multiple definition of ['‘](\w+)/,'同一个函数/变量定义了多次','删掉重复的那份定义'],
+ [/cannot bind non-const lvalue reference|invalid initialization of reference/,'引用绑定不上','函数参数是 int& 时，传进去的必须是变量本身，不能是表达式或常量'],
+ [/['‘]break['’] not within|break statement not within loop/,'break 写在了循环/switch 外面','把 break 移进循环体，或改用 return/标志变量'],
+ [/['‘]continue['’] not within/,'continue 写在了循环外面','continue 只能用在 for/while 循环体里'],
+ [/case label|duplicate case/,'switch 的 case 有问题','case 后面要是常量表达式，且不能重复；别忘了 break'],
+ [/narrowing conversion/,'数值范围装不下（窄化转换）','把大类型赋给小类型前先确认范围，或改用 long long'],
+ [/['‘](\w+)['’] may be used uninitialized|is used uninitialized/,'变量可能没初始化就用了（警告）','声明时顺手赋初值，如 int ans=0; 累加/计数变量尤其要'],
+ [/array is too large|size of array .* is too large|exceeds maximum object size/,'数组开得太大了','检查数组大小有没有多写一个 0；大数组放全局或用 vector'],
+ [/variable length array|VLA/,'用了变长数组（部分编译器不支持）','数组大小写常量，或改用 vector'],
+ [/ISO C\+\+ forbids|does not name a type/,'写法不符合 C++ 规范或类型名写错','检查类型名拼写；C 语言的隐式 int 等写法在 C++ 里不允许'],
+ [/expected constructor, destructor, or type conversion/,'这一行编译器完全看不懂','多半是上一行括号/分号没收尾，或把函数定义写进了 main 里面'],
+ [/['‘]else['’] without a previous ['‘]if/,'else 没有对应的 if','检查 if 后面是不是多加了分号 if(...); 把 else 晾在外面了'],
+ [/suggest parentheses around assignment used as truth value/,'条件里用了 = 赋值（警告）','判断相等要写 ==；if(a=1) 永远为真']
+];
+function afxParseCompile(msg,src){
+  var out=[],seen={},lines=afxLines(src),text=String(msg||'');
+  var re=/(?:^|\n)[^\n:]*?:(\d+)(?::\d+)?:\s*(?:fatal\s+)?(error|warning):\s*([^\n]+)/g,m;
+  while((m=re.exec(text))&&out.length<4){
+    var line=parseInt(m[1],10),raw=m[3].trim(),hit=null;
+    for(var i=0;i<AFX_CE_RULES.length;i++){if(AFX_CE_RULES[i][0].test(raw)){hit=AFX_CE_RULES[i];break}}
+    var key=line+'|'+(hit?hit[1]:raw.slice(0,40));
+    if(seen[key])continue;seen[key]=1;
+    out.push({level:1,line:line,
+      title:'第 '+line+' 行'+(m[2]==='warning'?'警告':'编译错误')+'：'+(hit?hit[1]:'编译器报错（原文见下）'),
+      detail:(hit?hit[2]+'。':'')+'报错原文：'+raw+(lines[line-1]?'；该行代码：'+lines[line-1].trim():'')});
+  }
+  if(!out.length&&text.trim()){
+    var first=text.split('\n').filter(function(s){return /error/i.test(s)})[0]||text.split('\n')[0];
+    out.push({level:1,title:'编译没通过，先看第一条报错',detail:'原文：'+String(first).trim()+'。从上往下修，第一条往往是根源，后面的常是连锁反应。'});
+  }
+  return out;
+}
+
+/* ---- 2. WA 输出模式分析 ---- */
+function afxTokens(s){return String(s||'').trim().split(/\s+/).filter(Boolean)}
+function afxAnalyzeWA(exp,got,pass,total){
+  var out=[],E=afxTokens(exp),G=afxTokens(got);
+  if(!G.length){out.push({level:1,title:'没有任何输出',detail:'程序跑完了但没打印东西：检查输出语句有没有执行到、是不是提前 return、循环条件一开始就为假、或输出被条件挡住了。'});return out}
+  if(E.join(' ')===G.join(' ')){
+    out.push({level:1,title:'内容对了，格式不对',detail:'数字/单词都对，但空格、换行位置和期望不同。对照题面输出格式：每行几个、行末要不要空格、最后要不要换行。'});return out;
+  }
+  var sameLen=E.length===G.length;
+  var sorted=function(a){return a.slice().sort().join(' ')};
+  if(sameLen&&sorted(E)===sorted(G)){
+    out.push({level:1,title:'元素都对，顺序不对',detail:'输出的集合和期望一样但排列不同：检查排序方向（升序/降序）、遍历顺序（正序/逆序）、或输出时下标写反。'});return out;
+  }
+  var num=function(a){return a.every(function(x){return /^-?\d+(\.\d+)?$/.test(x)})};
+  if(sameLen&&num(E)&&num(G)){
+    var diffs=E.map(function(x,i){return parseFloat(G[i])-parseFloat(x)});
+    var nz=diffs.filter(function(d){return d!==0});
+    if(nz.length&&nz.every(function(d){return d===nz[0]})&&Math.abs(nz[0])===1){
+      out.push({level:1,title:'每个数都差了 1',detail:'典型的边界差一：循环少跑/多跑一轮、下标从 0 还是 1 开始、计数初值、或 < 写成了 <=（反之亦然）。拿最小样例手推一遍循环次数。'});return out;
+    }
+    var neg=G.some(function(x,i){return parseFloat(x)<0&&parseFloat(E[i])>1000000});
+    if(neg){out.push({level:1,title:'疑似 int 溢出',detail:'期望是很大的正数，你的输出变负数了：中间结果超过 int 范围（约 2.1e9）。把相关变量和乘法改成 long long，注意乘法要先转类型再乘。'});return out}
+    if(nz.length===1){
+      out.push({level:1,title:'只有一个数不对（第 '+(diffs.indexOf(nz[0])+1)+' 个）',detail:'其余都对，问题集中在某一个位置：检查首尾元素、边界下标、特殊值（0/负数/最大值）的处理。'});return out;
+    }
+    var close=E.every(function(x,i){return Math.abs(parseFloat(G[i])-parseFloat(x))<=Math.max(0.01,Math.abs(parseFloat(x))*0.001)});
+    if(close){out.push({level:1,title:'数值很接近，差在精度/格式',detail:'检查小数位数（printf("%.2f")）、整数除法截断（a/b 先转 double）、或四舍五入方式。'});return out}
+  }
+  if(G.length<E.length){
+    out.push({level:1,title:'输出少了（期望 '+E.length+' 个，你输出 '+G.length+' 个）',detail:'循环次数不够、提前 break/return、或最后一组数据没处理。检查循环上界和读入是否把全部数据读完。'});
+  }else if(G.length>E.length){
+    out.push({level:1,title:'输出多了（期望 '+E.length+' 个，你输出 '+G.length+' 个）',detail:'循环多跑了、重复输出、或把调试信息（中间变量）也打印了。删掉调试输出，检查循环上界。'});
+  }else{
+    var firstDiff=E.findIndex(function(x,i){return x!==G[i]});
+    out.push({level:2,title:'从第 '+(firstDiff+1)+' 个输出开始对不上',detail:'期望「'+E[firstDiff]+'」，你输出「'+G[firstDiff]+'」。前面都对说明大方向没错，拿这个测试点的输入手推到这一步，看哪一步算偏了。'});
+  }
+  if(pass>0&&total>1)out.push({level:2,title:'已通过 '+pass+'/'+total+' 个点，是边界数据没过',detail:'算法大体对，挂在特殊数据上：试 n=1、空/全同、最大值、负数、并列、首尾元素这几类，自己造一组小数据验证。'});
+  if(pass===0&&total>1)out.push({level:2,title:'一个点都没过，先查读入和输出',detail:'先用样例输入在本地跑：读入个数/格式对不对、输出格式对不对、是不是把题意理解反了（升序降序、从 0 还是 1 编号）。'});
+  return out;
+}
+
+/* ---- 3. 代码静态检查：常见坑 ---- */
+function afxStaticCheck(src){
+  var out=[],code=afxStrip(src),lines=afxLines(code);
+  function add(level,idx,title,detail){out.push({level:level,line:afxLineOf(code,idx),title:title,detail:detail})}
+  var m;
+  /* 条件里单个 = */
+  var reCond=/\b(if|while)\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g;
+  while((m=reCond.exec(code))){
+    var cond=m[2];
+    if(/(?<![=!<>+\-*/%&|^])=(?![=])/.test(cond)&&!/^\s*(int|long|char|double|float|auto|bool)\b/.test(cond))
+      add(1,m.index,'第 '+afxLineOf(code,m.index)+' 行：条件里用了单个 =（赋值）','判断相等要写 ==。单个 = 会先赋值再判断，几乎永远为真，是最常见的 WA 来源。');
+    if(/(?<![&])&(?![&])/.test(cond)||/(?<![|])\|(?![|])/.test(cond))
+      add(2,m.index,'第 '+afxLineOf(code,m.index)+' 行：条件里用了单个 & 或 |','逻辑与/或是 && 和 ||；单个 & | 是位运算，不会短路，还可能算错优先级。');
+    if(/\w\s*<\s*\w+\s*<\s*\w/.test(cond))
+      add(2,m.index,'第 '+afxLineOf(code,m.index)+' 行：连写比较 a<b<c','C/C++ 里 a<b 先算成 0/1 再和 c 比，结果不是数学上的区间判断。改写成 a<b && b<c。');
+  }
+  /* if/for/while 后多余分号 */
+  var reSemi=/\b(if|for|while)\s*\((?:[^()]|\([^()]*\))*\)\s*;/g;
+  while((m=reSemi.exec(code)))add(1,m.index,'第 '+afxLineOf(code,m.index)+' 行：'+m[1]+' 后面多了个分号','分号让循环/判断体变成空语句，后面的 { } 变成无条件执行。删掉这个 ;');
+  /* scanf 漏 & */
+  var reScan=/\b(scanf|scanf_s)\s*\(([^;]*?)\)\s*;/g;
+  while((m=reScan.exec(code))){
+    var args=m[2].split(',').slice(1);
+    args.forEach(function(a){
+      a=a.trim();
+      if(/^[A-Za-z_]\w*$/.test(a)&&!/^(stdin|stdout)$/.test(a))
+        add(1,m.index,'第 '+afxLineOf(code,m.index)+' 行：scanf 的参数 '+a+' 可能漏了 &','scanf 要传变量地址：scanf("%d",&'+a+')。只有字符数组名本身不用加 &。漏 & 轻则读不进、重则段错误。');
+    });
+  }
+  /* gets / strcpy */
+  if(/\bgets\s*\(/.test(code))add(2,code.search(/\bgets\s*\(/),'用了 gets()','gets 不检查长度容易溢出，改用 fgets(buf,sizeof buf,stdin) 或 scanf("%s",buf)。');
+  /* 数组越界嫌疑：for i<=n 访问 a[i] */
+  var reLoop=/for\s*\(\s*(?:int\s+)?(\w+)\s*=\s*0\s*;\s*\1\s*<=\s*(\w+)\s*;/g;
+  while((m=reLoop.exec(code))){
+    var body=code.slice(m.index,m.index+400);
+    if(new RegExp('\\[\\s*'+m[1]+'\\s*\\]').test(body))
+      add(2,m.index,'第 '+afxLineOf(code,m.index)+' 行：循环 i<='+m[2]+' 又访问 a[i]，疑似越界一位','数组下标 0..'+m[2]+'-1 共 '+m[2]+' 个；i<='+m[2]+' 会多跑一轮读到 a['+m[2]+']。确认题意是 0 起还是 1 起编号。');
+  }
+  /* 未初始化累加 */
+  var reDecl=/\b(?:int|long long|long|double|float)\s+([A-Za-z_]\w*)\s*;/g;
+  while((m=reDecl.exec(code))){
+    var v=m[1],rest=code.slice(m.index+m[0].length);
+    var use=new RegExp('\\b'+v+'\\s*(\\+\\+|--|\\+=|-=|\\*=)').exec(rest);
+    var assign=new RegExp('\\b'+v+'\\s*=(?!=)').exec(rest);
+    if(use&&(!assign||use.index<assign.index))
+      add(1,m.index,'第 '+afxLineOf(code,m.index)+' 行：'+v+' 没初始化就累加/自增','局部变量初值是随机的。声明时写成 '+v+'=0（求最值时赋极值）。');
+  }
+  /* malloc 不判空直接用 */
+  var reMalloc=/(\w+)\s*=\s*(?:\([^)]*\)\s*)?(?:malloc|calloc)\s*\(/g;
+  while((m=reMalloc.exec(code))){
+    var after=code.slice(m.index,m.index+500);
+    if(!new RegExp('if\\s*\\(\\s*!?\\s*'+m[1]+'\\b').test(after)&&new RegExp('[*\\[]\\s*'+m[1]+'\\b|\\b'+m[1]+'\\s*(->|\\[)').test(after))
+      add(2,m.index,'第 '+afxLineOf(code,m.index)+' 行：malloc 结果没判空就用','分配失败返回 NULL，直接解引用会段错误。加上 if(!'+m[1]+') return 处理。');
+  }
+  /* free 后再用 / 重复 free */
+  var reFree=/\bfree\s*\(\s*(\w+)\s*\)/g,freed={};
+  while((m=reFree.exec(code))){
+    if(freed[m[1]])add(1,m.index,'第 '+afxLineOf(code,m.index)+' 行：'+m[1]+' 被 free 了两次','重复释放会崩。free 后立刻 '+m[1]+'=NULL，并确认每条路径只释放一次。');
+    freed[m[1]]=m.index;
+    var rest2=code.slice(m.index+m[0].length,m.index+m[0].length+600);
+    if(new RegExp('(\\*\\s*'+m[1]+'\\b|\\b'+m[1]+'\\s*(->|\\[))').test(rest2)&&!new RegExp('\\b'+m[1]+'\\s*=').test(rest2.split(/\n/)[0]))
+      add(1,m.index,'第 '+afxLineOf(code,m.index)+' 行：free('+m[1]+') 之后还在用它（野指针）','释放后内存不属于你了。free 后置 NULL，后面不要再读它指向的内容。');
+  }
+  /* 返回局部变量地址 */
+  var reRet=/return\s+&\s*(\w+)\s*;/g;
+  while((m=reRet.exec(code))){
+    var decl=new RegExp('\\b(?:int|char|double|float|long|struct\\s+\\w+)\\s+'+m[1]+'\\b(?!\\s*\\*)').test(code.slice(0,m.index));
+    if(decl)add(1,m.index,'第 '+afxLineOf(code,m.index)+' 行：返回了局部变量 '+m[1]+' 的地址','函数返回后局部变量就销毁了，指针变成野指针。用 static、malloc，或让调用方传缓冲区进来。');
+  }
+  /* 大数组放局部 */
+  var reBig=/\b(?:int|long long|double|char)\s+\w+\s*\[\s*(\d{6,})\s*\]/g;
+  while((m=reBig.exec(code))){
+    var before=code.slice(0,m.index);
+    if((before.match(/\{/g)||[]).length>(before.match(/\}/g)||[]).length)
+      add(2,m.index,'第 '+afxLineOf(code,m.index)+' 行：大数组开在函数内部','局部大数组容易爆栈（段错误）。把大数组移到全局，或用 static / vector。');
+  }
+  /* 浮点 == 比较 */
+  var reFloatEq=/\b(\w*(?:double|float|ans|sum|avg|res|x|y)\w*)\s*==\s*[\d.]/gi;
+  while((m=reFloatEq.exec(code)))add(2,m.index,'第 '+afxLineOf(code,m.index)+' 行：浮点数用 == 比较','浮点有误差，改成 fabs(a-b)<1e-9 判断相等。');
+  /* void main */
+  if(/\bvoid\s+main\s*\(/.test(code))add(1,code.search(/\bvoid\s+main\s*\(/),'写了 void main()','标准写法是 int main()，最后 return 0;');
+  /* 单引号字符串 */
+  var rawLines=afxLines(src);
+  rawLines.forEach(function(ln,i){
+    var mm=ln.match(/'[^'\\]{2,}'/);
+    if(mm&&!/^\s*\/\//.test(ln))out.push({level:2,line:i+1,title:'第 '+(i+1)+' 行：单引号里塞了多个字符 '+mm[0],detail:'单引号只能放一个字符 \'a\'；字符串要用双引号 "abc"。'});
+  });
+  /* 递归无明显出口 */
+  var reFn=/\b(?:int|long long|void|double|bool)\s+(\w+)\s*\([^)]*\)\s*\{/g;
+  while((m=reFn.exec(code))){
+    if(m[1]==='main')continue;
+    var body2=code.slice(m.index,m.index+1200);
+    var calls=(body2.match(new RegExp('\\b'+m[1]+'\\s*\\(','g'))||[]).length;
+    if(calls>1&&!/if\s*\([^)]*\)\s*(return|\{[^}]*return)/.test(body2))
+      add(2,m.index,'函数 '+m[1]+' 递归但没看到出口判断','递归必须有基线条件先 return，否则无限递归爆栈。检查最前面有没有 if(边界) return ...;');
+  }
+  /* 除法/取模分母未判零（仅提示级） */
+  var reDiv=/[\/%]\s*\(?\s*([A-Za-z_]\w*)\b/g,divSeen={};
+  while((m=reDiv.exec(code))){
+    if(divSeen[m[1]])continue;divSeen[m[1]]=1;
+    if(!new RegExp('if\\s*\\([^)]*\\b'+m[1]+'\\s*(!=|==|>|<)').test(code))
+      add(3,m.index,'第 '+afxLineOf(code,m.index)+' 行：除数/模数 '+m[1]+' 没判零','若 '+m[1]+' 可能为 0 会运行时错误。确认数据范围，或先 if('+m[1]+'==0) 特判。');
+  }
+  /* 去重 + 限量：L1 优先 */
+  var seen2={},uniq=[];
+  out.sort(function(a,b){return a.level-b.level});
+  out.forEach(function(it){var k=it.title;if(!seen2[k]){seen2[k]=1;uniq.push(it)}});
+  return uniq.slice(0,6);
+}
+
+/* ---- 4. RE / TLE ---- */
+function afxAnalyzeRE(msg,src){
+  var out=[],t=String(msg||'');
+  if(/segmentation|segfault|SIGSEGV|signal 11/i.test(t))
+    out.push({level:1,title:'段错误（非法内存访问）',detail:'最常见三件套：①数组下标越界 ②解引用 NULL/野指针 ③递归太深爆栈。先在最小输入上跑，逐步缩小范围；检查所有 a[i] 的 i 和所有 *p 的 p。'});
+  else if(/floating point|SIGFPE|division by zero|signal 8/i.test(t))
+    out.push({level:1,title:'除以零（或对零取模）',detail:'找代码里所有 / 和 %，确认分母在当前数据下不会是 0，必要时特判。'});
+  else if(/abort|SIGABRT|stack smashing|heap-buffer|double free|invalid pointer/i.test(t))
+    out.push({level:1,title:'内存被写坏了',detail:'多半是数组越界写、重复 free、或 free 了不是 malloc 来的指针。检查写入下标范围和每块内存的释放次数。'});
+  else if(/stack overflow|SIGSEGV/i.test(t))
+    out.push({level:1,title:'疑似爆栈',detail:'递归层数太深或局部大数组。给递归加出口/改迭代，大数组移全局。'});
+  else
+    out.push({level:1,title:'运行时错误',detail:'程序中途崩了：优先查数组越界、空指针解引用、除零、递归出口。用最小输入复现，再二分定位到哪一行。'});
+  return out;
+}
+function afxAnalyzeTLE(src){
+  var out=[{level:1,title:'超时：要么死循环，要么复杂度太高',detail:'先拿小数据跑看能不能结束：不能结束是死循环（循环变量没更新/条件永远真）；能结束但慢是算法复杂度问题，想想能不能降一层循环、用预处理/二分/哈希。'}];
+  var code=afxStrip(src),m;
+  var reWhile=/while\s*\(([^)]*)\)/g;
+  while((m=reWhile.exec(code))){
+    var v=(m[1].match(/\b([A-Za-z_]\w*)\b/)||[])[1];
+    if(v&&v!=='true'&&v!=='1'){
+      var body=code.slice(m.index,m.index+500);
+      if(!new RegExp('\\b'+v+'\\s*(\\+\\+|--|\\+=|-=|=)').test(body.slice(m[0].length)))
+        out.push({level:2,line:afxLineOf(code,m.index),title:'第 '+afxLineOf(code,m.index)+' 行：while 条件变量 '+v+' 在循环体里好像没被修改',detail:'条件不变就会死循环。确认循环体里有让 '+v+' 变化（或 break）的语句。'});
+    }
+  }
+  var loops=(code.match(/\b(for|while)\s*\(/g)||[]).length;
+  if(loops>=3)out.push({level:3,title:'代码里有 '+loops+' 个循环，检查嵌套层数',detail:'三层嵌套在 n=1000 时就是 1e9 级别。估一下最内层总执行次数，超过约 1e8 就要优化算法。'});
+  return out;
+}
+
+/* ---- 汇总 + 面板 ---- */
+var AFX_CHECKLIST={
+  CE:['只看第一条报错，修完再编译，后面的常是连锁反应','报错行没问题就看上一行（分号/括号常在上一行漏）','中文标点全部换成英文半角'],
+  WA:['用样例输入手推一遍，逐步对中间结果','造边界数据：n=1、全同、最大值、负数、并列','检查读入：个数、格式、是否读到文件尾','检查输出：顺序、空格、换行、小数位'],
+  RE:['最小输入复现，再逐步加数据定位','逐个检查数组下标范围和指针是否为空','所有 / 和 % 的分母判零','递归出口和层数'],
+  TLE:['小数据先确认能结束（排除死循环）','估最内层循环总次数','想预处理/二分/双指针/哈希降复杂度']
+};
+function afxAnalyze(o){
+  o=o||{};
+  var items=[];
+  if(o.verdict==='CE')items=items.concat(afxParseCompile(o.compile,o.src));
+  else if(o.verdict==='WA')items=items.concat(afxAnalyzeWA(o.exp,o.got,o.pass,o.total));
+  else if(o.verdict==='RE')items=items.concat(afxAnalyzeRE((o.stderr||'')+' '+(o.compile||''),o.src));
+  else if(o.verdict==='TLE')items=items.concat(afxAnalyzeTLE(o.src));
+  if(o.verdict&&o.verdict!=='AC')items=items.concat(afxStaticCheck(o.src));
+  (window.AutoFix.rules||[]).forEach(function(fn){
+    try{var r=fn(o);if(r)items=items.concat(Array.isArray(r)?r:[r])}catch(e){}
+  });
+  var seen={},uniq=[];
+  items.forEach(function(it){if(it&&it.title&&!seen[it.title]){seen[it.title]=1;uniq.push(it)}});
+  uniq.sort(function(a,b){return (a.level||2)-(b.level||2)});
+  return uniq.slice(0,8);
+}
+function afxItemHtml(it){
+  return '<li><b>'+esc(it.title)+'</b>'+(it.detail?'<div class="afx-d">'+esc(it.detail)+'</div>':'')
+    +(it.line?' <button type="button" class="btn btn-ghost btn-sm afx-go" onclick="autoFixGoto('+it.line+')">定位第 '+it.line+' 行</button>':'')
+    +'</li>';
+}
+function autoFixHtml(o){
+  if(!o||!o.verdict||o.verdict==='AC')return '';
+  var items=afxAnalyze(o);
+  var l1=items.filter(function(i){return (i.level||2)===1});
+  var l2=items.filter(function(i){return (i.level||2)===2});
+  var l3=items.filter(function(i){return (i.level||2)===3});
+  var head={CE:'编译没过，我帮你翻译了报错',WA:'答案不对，自动分析如下',RE:'程序崩了，可能原因如下',TLE:'超时了，排查方向如下'}[o.verdict]||'自动纠错分析';
+  var h='<div class="afx-panel" role="region" aria-label="自动纠错"><div class="afx-head">🔧 自动纠错 · '+esc(head)+'</div>';
+  if(l1.length)h+='<div class="afx-lv">先看这里（最可能的原因）</div><ul class="afx-list">'+l1.map(afxItemHtml).join('')+'</ul>';
+  else if(!l2.length)h+='<p class="muted" style="margin:6px 0">规则引擎没定位到明确原因，按下面清单自查，或点开测试点对照输入/期望/实际。</p>';
+  if(l2.length)h+='<details class="afx-more"><summary>展开更多排查方向（'+l2.length+' 条）</summary><ul class="afx-list">'+l2.map(afxItemHtml).join('')+'</ul></details>';
+  var checks=(AFX_CHECKLIST[o.verdict]||[]).concat(l3.map(function(i){return i.title+(i.detail?'：'+i.detail:'')}));
+  if(checks.length)h+='<details class="afx-more"><summary>自查清单（逐项打勾再提交）</summary><ul class="afx-list afx-check">'
+    +checks.map(function(c){return '<li><label><input type="checkbox"> '+esc(c)+'</label></li>'}).join('')+'</ul></details>';
+  h+='<p class="muted afx-note">提示分级给出、不直接给答案；改完一处再提交，别一次全改。</p></div>';
+  return h;
+}
+window.autoFixGoto=function(line){
+  var ta=document.getElementById('codeTa');if(!ta)return;
+  var lines=ta.value.split('\n'),pos=0;
+  for(var i=0;i<Math.min(line-1,lines.length);i++)pos+=lines[i].length+1;
+  ta.focus();ta.setSelectionRange(pos,pos+(lines[line-1]||'').length);
+  var lh=parseFloat(getComputedStyle(ta).lineHeight)||20;
+  ta.scrollTop=Math.max(0,(line-3)*lh);
+  ta.scrollIntoView({behavior:'smooth',block:'center'});
+};
+window.AutoFix={analyze:afxAnalyze,html:autoFixHtml,rules:[],
+  parseCompile:afxParseCompile,analyzeWA:afxAnalyzeWA,staticCheck:afxStaticCheck};
+})();
+
 async function submitJudge(p){
   const src = $('codeTa').value;
   const box = $('judgeBox');
@@ -3103,7 +3444,7 @@ async function submitJudge(p){
     + '<div class="tp-list" id="tpList"></div><div id="jdTail"></div>';
   $('btnCancel').onclick = () => { cancelled = true; $('jdChan').textContent = '正在取消…'; };
   const chanMsg = m => { const el = $('jdChan'); if (el) el.textContent = m; };
-  let pass = 0, ce = null, lastCh = '';
+  let pass = 0, ce = null, lastCh = '', afxFail = null;
   let hasTLE = false;
   for (let i = 0; i < n; i++){
     if (cancelled) break;
@@ -3131,6 +3472,7 @@ async function submitJudge(p){
     else if (res.re) st = 'RE';
     else if (NORM(got) === NORM(p.tests[i].out)){ st = 'AC'; pass++; }
     else st = 'WA';
+    if (!afxFail && st !== 'AC') afxFail = { st:st, exp:p.tests[i].out, got:got, input:p.tests[i].in, stderr:res.msg || '' };
     appendTp(i, { st, ms:res.ms,
       note: st === 'TLE' ? '超出时间限制（限 ' + p.tl + 'ms）'
           : st === 'RE' ? String(res.msg||'').slice(0,120) : '',
@@ -3161,6 +3503,7 @@ async function submitJudge(p){
         ? '<a class="btn" href="#/problem/' + nextP.id + '">下一题：' + nextP.id + ' ' + esc(nextP.title) + ' →</a>'
         : '<a class="btn" href="#/problems">回题库</a>') + '</div>';
   }
+  if (pass !== n) tail += autoFixHtml({ src:src, verdict: ce ? 'CE' : (afxFail ? afxFail.st : 'WA'), compile: ce ? ce.msg : '', exp: afxFail && afxFail.exp, got: afxFail && afxFail.got, input: afxFail && afxFail.input, stderr: afxFail && afxFail.stderr, pass:pass, total:n });
   $('jdTail').innerHTML = tail;
   subs.unshift({ ts: Date.now(), pid: p.id,
     v: ce ? 'CE' : (pass === n ? 'AC' : (hasTLE ? 'TLE' : 'WA')), score, pass, total: n });
@@ -3696,6 +4039,7 @@ function viewExtend(){
   { id:'favs', name:'收藏', desc:'收藏题目集中复习', builtin:true },
   { id:'iotrace', name:'输入输出对照推演', desc:'先预测样例输出再核对', builtin:true },
   { id:'autoreview', name:'错题自动复盘讲解', desc:'按错因标签生成针对性复盘与同类题推荐', builtin:true },
+  { id:'autofix', name:'提交自动纠错', desc:'提交错误时自动分析：编译报错中文化/WA模式/指针坑静态检测，分级提示', builtin:true },
   { id:'custom', name:'自创题/题单导入', desc:'表单加题、JSON 题单导入导出、校验合并', menu:{ label:'拓展', hash:'#/extend' }, builtin:true },
 ].forEach(p => window.PtrPlugins.register(p));
 renderPluginNav();
