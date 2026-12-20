@@ -288,6 +288,15 @@ int main(void) {
     <li>把<b>地址</b>传进去（<code>&amp;a</code>、<code>&amp;b</code>），函数里 <code>*x</code> 就是 <code>a</code> 本身，<code>*y</code> 就是 <code>b</code> 本身。</li>
     <li>经典三步：把 <code>*x</code> 存进临时变量 → <code>*x = *y</code> → <code>*y = t</code>。</li>
     <li>这就是"传值拿副本，传址改本体"的最小示例，后面很多题都靠这一招。</li></ul>`,
+  alt:`<h3>逐步拆解 + 你踩过的坑</h3>
+${code(`void swap(int *x, int *y) {
+    int t;      /* 1. 备一个"普通 int"当中转站 */
+    t = *x;     /* 2. 顺着地址 x 找到本体，把值抄给 t */
+    *x = *y;    /* 3. 把 y 那边的值写进 x 本体 */
+    *y = t;     /* 4. 中转站里的旧值给 y */
+}`)}
+<p><b>坑 1</b>：<code>int *t = *x;</code> 是错的（很多人第一次都这么写）——t 声明成了"存地址的变量"，却拿它存了一个值，之后 <code>*t</code> 会把这个值当地址去解引用，段错误。<b>中转站存的是值，就声明成 int t</b>。</p>
+<p><b>坑 2</b>：在 main 里直接交换三个变量也算"会做"，但这题要求函数里完成——就是为了体会：不传地址，函数里改的只是副本；传了地址，<code>*x</code> 才是 a 本人。</p>`,
   code:`#include <stdio.h>
 
 void swap(int *x, int *y) {
@@ -336,6 +345,16 @@ int main(void) {
     <li>用指针 <code>p</code> 从 <code>a+1</code> 走到 <code>a+n-1</code>：<code>for (int *p = a + 1; p &lt; a + n; p++)</code>。</li>
     <li><code>*p &lt; *mn</code> 就更新最小，<code>*p &gt; *mx</code> 就更新最大。</li>
     <li>复杂度 O(n)，一次遍历同时求出两个值。</li></ul>`,
+  alt:`<h3>两个最常见的错误（都真实发生过）</h3>
+${code(`/* 错 1：mn、mx 没赋初值就比较 */
+int mn, mx;                 /* 里面是随机垃圾值 */
+minmax(a, n, &mn, &mx);     /* 第一次比较在跟垃圾比 */
+
+/* 错 2：循环里写 *a 而不是 *p */
+for (int *p = a; p < a + n; p++)
+    *mn = (*mn < *a) ? *mn : *a;    /* *a 永远是 a[0]！ */`)}
+<p>修正：<code>*mn = *mx = a[0];</code> 先给起点（连等号：两个都拿到 a[0]）；循环里 <code>p</code> 走到哪就读 <code>*p</code>。三目写法 <code>(*mn &lt; *p) ? *mn : *p</code> 和 <code>if (*p &lt; *mn) *mn = *p;</code> 完全等价，选顺眼的。</p>
+<p><b>"带回"的本质</b>：函数里写 <code>*mn = ...</code> 就是直接改 main 里 mn 变量的内存——指针参数是函数往回递结果的唯一正规通道。</p>`,
   code:`#include <stdio.h>
 
 void minmax(int *a, int n, int *mn, int *mx) {
@@ -385,6 +404,24 @@ int main(void) {
     <li>只要 <code>l &lt; r</code> 就交换 <code>*l</code>、<code>*r</code>，然后两头各进一步。</li>
     <li>相遇或交叉时停止：n 为奇数时中间元素恰好在正中，无需处理。</li>
     <li>原地完成，空间 O(1)，时间 O(n)。</li></ul>`,
+  alt:`<h3>为什么必须"只走一半"</h3>
+${code(`/* 错误版：整趟跑，边覆盖边读，后半段的原始值被提前毁掉 */
+for (int i = 0; i < n; i++)
+    *(a + i) = *(a + n - 1 - i);
+/* 1 2 3 4 5 → 5 4 3 4 5  ✗ */`)}
+<p>正确做法两个，本质一样（都只处理一半，交换时先存后写）：</p>
+${code(`/* 双指针相向走（本题要练的） */
+int *l = a, *r = a + n - 1;
+while (l < r) {
+    int t = *l; *l = *r; *r = t;
+    l++; r--;
+}
+
+/* 下标版：只循环一半 */
+for (int i = 0; i < n / 2; i++) {
+    int t = a[i]; a[i] = a[n-1-i]; a[n-1-i] = t;
+}`)}
+<p>奇数个元素时正中间那个不用动：l 和 r 相遇即停，它正好被跳过。</p>`,
   code:`#include <stdio.h>
 
 int main(void) {
@@ -474,6 +511,14 @@ int main(void) {
     <li><code>while ((*d++ = *s++))</code> 是字符串复制的惯用法：把 <code>*s</code> 赋给 <code>*d</code>，赋值表达式的值就是 <code>*s</code>；复制到 <code>'\\0'</code> 时值为 0，循环结束——而且 <code>'\\0'</code> 已被复制。</li>
     <li>拼第二段前要 <code>d--</code>：退回到第一个串的 <code>'\\0'</code> 位置，用第二个串覆盖它。</li>
     <li>目标缓冲区开 2010，防止两个 1000 长度的串溢出。</li></ul>`,
+  alt:`<h3>可读版（先把惯用法拆开写）</h3>
+${code(`char *p = d;              /* 笔：d 的写入位置 */
+const char *q = a;        /* 眼：源字符串 */
+while (*q) { *p = *q; p++; q++; }   /* 抄 a（不抄 '\\0'） */
+q = b;
+while (*q) { *p = *q; p++; q++; }   /* 接 b */
+*p = '\\0';                          /* 手动补结尾 */`)}
+<p><code>p</code> 始终指向 d 的下一个空位，<code>q</code> 指向源正读到的字符。因为用 <code>while (*q)</code> 判断，<code>'\\0'</code> 不会被抄，所以两段之间不用回退，最后统一补结尾。这段写熟了再回头看惯用法。</p>`,
   code:`#include <stdio.h>
 
 int main(void) {
@@ -516,6 +561,11 @@ int main(void) {
     <li><code>for (const char *p = s; *p; p++)</code> 是指针遍历字符串的固定开场。</li>
     <li>字符常量 <code>'0'</code> 到 <code>'9'</code> 在 ASCII 表里连续，所以一个区间判断就能覆盖所有数字。</li>
     <li>本题也可以写成 <code>if (*p &gt;= 48 &amp;&amp; *p &lt;= 57)</code>，但用字符常量可读性更好。</li></ul>`,
+  alt:`<h3>字符和数字的区别（高频坑）</h3>
+${code(`if (*p >= '0' && *p <= '9') cnt++;   /* 对：比较"字符" */
+if (*p >= 0  && *p <= 9)    cnt++;   /* 错：这是数值 0~9，
+                                        而字符 '0' 的码值是 48 */`)}
+<p>内存里字符就是整数：<code>'0'</code>=48，<code>'9'</code>=57，且在 ASCII 表里连续，所以一个区间判断覆盖全部数字。<code>*p != '\\0'</code> 可以简写成 <code>*p</code>——'\\0' 就是 0，非 0 即真。顺带：本题遍历写成 <code>for (const char *p = s; *p; p++)</code> 是字符串题的标准起手式，后面 P1011 还会用到。</p>`,
   code:`#include <stdio.h>
 
 int main(void) {
@@ -553,6 +603,11 @@ int main(void) {
     <li>指针遍历：<code>p</code> 从 <code>a</code> 到 <code>a + n - 1</code>，累加 <code>*p</code>。</li>
     <li><b>易错点</b>：<code>sum / n</code> 是整数除法，3/2 得 1；必须 <code>(double)sum / n</code> 先转成浮点。</li>
     <li><code>%.2f</code> 保留两位小数（自动四舍五入）。</li></ul>`,
+  alt:`<h3>平均值那个整除大坑</h3>
+${code(`printf("%d %.2f\\n", sum, sum / n);         /* 错：整数除法 */
+printf("%d %.2f\\n", sum, (double)sum / n);  /* 对：先转浮点 */`)}
+<p><code>sum</code> 和 <code>n</code> 都是 int，<code>3 / 2</code> 直接得 1，小数被砍掉——C 的整数除法不四舍五入、直接截断。<code>(double)sum / n</code> 先把一边变成浮点，整个除法就按浮点算了。</p>
+<p>读入也可以直接用指针：<code>scanf("%d", p)</code>——p 本身就是元素的地址，不用再写 &amp;a[i]。对比一下：scanf 需要"往哪写"，就传谁的地址。</p>`,
   code:`#include <stdio.h>
 
 int main(void) {
@@ -596,6 +651,14 @@ int main(void) {
     <li>冒泡：每轮把当前最大值"冒"到末尾，共 n−1 轮；第 i 轮内层只需比到 <code>n-1-i</code>。</li>
     <li>相邻比较 <code>a[j] &gt; a[j+1]</code> 成立就交换——交换通过指针函数完成，体会 <code>&amp;a[j]</code> 这种"元素地址"的用法。</li>
     <li>可加优化：一轮里没发生交换就提前结束（本题数据小，不加也过）。</li></ul>`,
+  alt:`<h3>一轮一轮看冒泡在干嘛（n=5 的第一轮）</h3>
+${code(`5 4 3 2 1
+ → 5>4 换  → 4 5 3 2 1
+ → 5>3 换  → 4 3 5 2 1
+ → 5>2 换  → 4 3 2 5 1
+ → 5>1 换  → 4 3 2 1 5    最大值 5 "冒"到末尾`)}
+<p>所以外层 n-1 轮；第 i 轮结束时末尾 i 个已就位，内层只需比到 <code>n-1-i</code>。想优化可加 flag：本轮一次都没交换说明已有序，直接 break——对几乎有序的数据能省一大半时间。</p>
+<p>本题真正的指针考点：<code>swap(&amp;a[j], &amp;a[j+1])</code>——<b>对数组元素取地址再传指针</b>，a[j] 的地址就是 a+j，两种写法等价。</p>`,
   code:`#include <stdio.h>
 
 void swap(int *x, int *y) {
@@ -644,6 +707,12 @@ int main(void) {
     <li><code>(*p)[j]</code>：先解引用得到"这一行"（一个 <code>int[4]</code>），再取第 j 个。</li>
     <li><code>p++</code> 步长是一整行（4 个 int = 16 字节），这正是数组指针和普通 <code>int *</code> 的本质区别。</li>
     <li>循环终止条件 <code>p &lt; m + 3</code>：m+3 是第 3 行（不存在的那一行）的位置，合法比较、不可解引用。</li></ul>`,
+  alt:`<h3>(*p)[j] 到底是什么</h3>
+${code(`int (*p)[4] = m;
+p       → 第 0 行的地址（一次 ++ 跳 16 字节 = 4 个 int）
+*p      → 第 0 行本身（类型 int[4]，表达式里退化为首元素地址）
+(*p)[j] → 第 0 行的第 j 个元素`)}
+<p>常见错误是把行指针当普通指针混用：<code>int *q = m;</code> 地址碰巧相同能跑，但 <code>q++</code> 只跳 4 字节（一个元素），<code>p++</code> 跳一整行 16 字节——<b>步长由"指向的类型"决定</b>，这正是行指针存在的意义。</p>`,
   code:`#include <stdio.h>
 
 int main(void) {
@@ -685,6 +754,13 @@ int main(void) {
     <li><b>必须判空</b>：申请失败返回 NULL，直接用会崩。</li>
     <li>之后 <code>p[i]</code> 完全等价 <code>*(p+i)</code>，当数组用即可。</li>
     <li>用完 <code>free</code> 归还，并 <code>p = NULL</code> 防止悬空指针；求和用 <code>long long</code> 防溢出。</li></ul>`,
+  alt:`<h3>malloc 全流程，每一行都别省</h3>
+${code(`int *p = malloc(n * sizeof(int));
+if (p == NULL) return 1;   /* 申请失败必须检查 */
+/* ... p[i] 当普通数组用 ... */
+free(p);        /* 用完归还，否则内存泄漏 */
+p = NULL;       /* 防止悬空指针再被误用 */`)}
+<p>三个高频坑：① <code>malloc(n)</code> 漏了 <code>sizeof(int)</code>，只拿到 n <b>字节</b>，写第 2 个元素就越界；② 不判 NULL，内存不够时直接崩；③ free 两次 / free 后继续用，都是未定义行为（学习手册第 8 章的堆演示可以玩一遍加深印象）。</p>`,
   code:`#include <stdio.h>
 #include <stdlib.h>
 
@@ -729,6 +805,11 @@ int main(void) {
     <li>双指针相向而行，<code>while (l &lt; r)</code>：出现一对不相等立即判负，<code>break</code>。</li>
     <li>长度为 1 时 <code>l == r</code>，循环不执行，直接是回文。</li>
     <li>只比较一半，时间 O(L)，比复制再反转省一半工作量。</li></ul>`,
+  alt:`<h3>右指针怎么"知道"末尾在哪</h3>
+${code(`char *r = s;
+while (*r) r++;   /* 先走到 '\\0' 的位置 */
+r--;              /* 退一步：指向最后一个真正的字符 */`)}
+<p>这两步是字符串题的标准起手式——字符串自己不带长度，末尾只能靠 <code>'\\0'</code> 定位（和 P1004 的 <code>p - s</code> 是亲戚）。之后 <code>l &lt; r</code> 夹逼即可。用下标 i、j 也能写（j = 长度-1），但本题练的就是指针定位与移动。</p>`,
   code:`#include <stdio.h>
 
 int main(void) {
@@ -776,6 +857,12 @@ int main(void) {
     <li>只有三个数，不需要排序算法，三次比较即可：<code>a&gt;b</code> 换、<code>a&gt;c</code> 换、<code>b&gt;c</code> 换。</li>
     <li>前两步做完后 a 一定是三者最小，第三步再理顺 b、c。</li>
     <li>相等元素不影响逻辑（<code>&gt;</code> 不成立就不换，天然稳定）。</li></ul>`,
+  alt:`<h3>三次比较的决策过程（代入 3 1 2）</h3>
+${code(`a=3 b=1 c=2
+if (a > b) swap → 1 3 2     a 已 ≤ b
+if (a > c) 跳过 → 1 3 2     a=1 ≤ c=2，a 已是最小
+if (b > c) swap → 1 2 3     b、c 归位 ✓`)}
+<p>只比较两次是不够的：比如只比 a&gt;b 和 b&gt;c，a 和 c 的大小关系没人管。<b>选择排序思想的最小示例</b>：第一轮让 a 成为最小，第二轮让 b 成为次小，剩下 c 自然最大。</p>`,
   code:`#include <stdio.h>
 
 void swap(int *x, int *y) {
@@ -819,6 +906,12 @@ int main(void) {
     <li><code>char *names[13]</code> 是"装 12+1 个 <code>char *</code> 的数组"，每个元素指向一个字符串常量，字符串本体零拷贝。</li>
     <li>下标 0 放 <code>""</code> 占位，让下标即月份，代码里不用写 <code>m-1</code>，这是指针数组常用的"哨兵"技巧。</li>
     <li>对比 <code>char names[13][10]</code>（二维字符数组）：指针数组更省内存（只存地址），但字符串本身不可修改。</li></ul>`,
+  alt:`<h3>指针数组在内存里长什么样</h3>
+${code(`names[0] ──→ ""          （下标 0 占位）
+names[1] ──→ "January"   字符串本体在只读数据区
+names[2] ──→ "February"
+   ...        每个格子只存一个地址（8 字节）`)}
+<p>数组里存的不是文字，是 13 个地址；文字本体在别处。所以排序字符串时"交换指针"只动名片不动正文——快。下标 0 放 <code>""</code> 占位有两个好处：下标直接等于月份号（不用 m-1），而且万一传错 0 也不会崩（空串打印为空）。</p>`,
   code:`#include <stdio.h>
 
 int main(void) {
@@ -829,6 +922,130 @@ int main(void) {
     scanf("%d", &m);
     if (m >= 1 && m <= 12)
         printf("%s\\n", names[m]);
+    return 0;
+}` } },
+
+{ id:'P1014', title:'手写 strcmp', diff:1, tags:['指针','字符串'], tokens:['*'],
+  desc:`<p>不使用 <code>&lt;string.h&gt;</code>，用<b>指针</b>实现字符串比较函数 <code>my_strcmp</code>，行为和标准库 strcmp 一致：</p>
+<ul>
+  <li>若 s1 == s2，返回 <code>0</code></li>
+  <li>若 s1 &lt; s2（字典序），返回 <b>负数</b>（本题约定输出 <code>-1</code>）</li>
+  <li>若 s1 &gt; s2，返回 <b>正数</b>（本题约定输出 <code>1</code>）</li>
+</ul>
+<p>比较规则：从第一个字符逐位比较，遇到第一处不同的字符就按 ASCII 码大小决定结果；若一直相同则先到结尾（<code>'\\0'</code>）的那个串更小。</p>`,
+  inFmt:`<p>两行，各一个不含空格的字符串，长度 1 ≤ L ≤ 1000。</p>`,
+  outFmt:`<p>一行，一个整数：<code>-1</code>、<code>0</code> 或 <code>1</code>。</p>`,
+  samples:[{ in:'abc\nabd', out:'-1' }],
+  tests:[
+    { in:'abc\nabc', out:'0' },
+    { in:'abc\nabd', out:'-1' },
+    { in:'abd\nabc', out:'1' },
+    { in:'abc\nabcd', out:'-1' },
+    { in:'abc\nab', out:'1' },
+    { in:'A\na', out:'-1' } ],
+  hint:`<p>两个指针 p、q 从各自串首出发，循环 <code>while (*p &amp;&amp; *p == *q) { p++; q++; }</code> 走到第一处不同或某个串结尾。然后比较 <code>*p</code> 和 <code>*q</code>：谁小返回 -1 / 1，相等（同时为 0）返回 0。</p>`,
+  starter:`#include <stdio.h>
+
+int my_strcmp(const char *s1, const char *s2) {
+    /* TODO: 用指针逐位比较，返回 -1 / 0 / 1 */
+}
+
+int main(void) {
+    char a[1005], b[1005];
+    scanf("%1004s %1004s", a, b);
+    printf("%d\\n", my_strcmp(a, b));
+    return 0;
+}`,
+  sol:{ explain:`<ul>
+    <li>两个指针 <code>p</code>、<code>q</code> 分别指向两个串的当前位置，一起向后走，直到「遇到不同字符」或「某个串到了结尾」。</li>
+    <li>循环条件 <code>*p &amp;&amp; *p == *q</code> 的两层含义：当前字符相同就继续；当前字符是 <code>'\\0'</code>（值为 0）说明到结尾了，停下。</li>
+    <li>停下来后直接比较 <code>*p</code> 与 <code>*q</code>：若 <code>*p &lt; *q</code> 返回 -1，大于返回 1，相等（都是 0）返回 0。</li>
+    <li>注意 <code>'\\0'</code> 的码值是 0，比任何可打印字符都小——所以短串「先到结尾」天然排在长串前面，这正是 strcmp 的字典序规则。</li></ul>`,
+  alt:`<h3>逐步拆解 + 为什么这样写</h3>
+${code(`int my_strcmp(const char *s1, const char *s2) {
+    const char *p = s1, *q = s2;   /* 两个"眼"各盯一个串 */
+    while (*p && *p == *q) {       /* 字符相同且没到结尾 → 继续 */
+        p++;
+        q++;
+    }
+    /* 现在 p、q 指向第一处不同的字符（或某个 '\\0'） */
+    if (*p < *q) return -1;
+    if (*p > *q) return 1;
+    return 0;                      /* 两边都是 '\\0' → 完全相同 */
+}`)}
+<p><b>坑 1</b>：写成 <code>while (*p == *q) { p++; q++; }</code> 漏了 <code>*p &amp;&amp;</code>——当两个串完全相同时，会在 <code>'\\0'</code> 处无限循环（<code>'\\0' == '\\0'</code> 永远成立），指针越界。</p>
+<p><b>坑 2</b>：返回差值 <code>*p - *q</code> 也合法（strcmp 只要求「负/零/正」），但本题约定输出 -1/0/1，所以老老实实用比较判断。</p>
+<p>P1004 的 <code>while (*p)</code> 在这里升级成 <code>*p &amp;&amp; *p == *q</code>——同一个「走到结尾」的套路，加了「逐位相同」的条件。</p>`,
+  code:`#include <stdio.h>
+
+int my_strcmp(const char *s1, const char *s2) {
+    const char *p = s1, *q = s2;
+    while (*p && *p == *q) {
+        p++;
+        q++;
+    }
+    if (*p < *q) return -1;
+    if (*p > *q) return 1;
+    return 0;
+}
+
+int main(void) {
+    char a[1005], b[1005];
+    scanf("%1004s %1004s", a, b);
+    printf("%d\\n", my_strcmp(a, b));
+    return 0;
+}` } },
+
+{ id:'P1015', title:'指针区间求和', diff:2, tags:['指针','数组','指针运算'], tokens:['*'],
+  desc:`<p>输入 n 个整数，再输入两个下标 l、r（0 ≤ l ≤ r ≤ n）。用<b>指针</b>求出区间 <code>[l, r)</code> 内的元素个数与总和。</p>
+<p>要求：区间内元素个数必须由<b>两个指针相减</b>得到（<code>q - p</code>），元素访问也用指针完成。</p>`,
+  inFmt:`<p>第一行一个整数 n（1 ≤ n ≤ 1000）；第二行 n 个整数（绝对值 ≤ 10⁶）；第三行两个整数 l、r（0 ≤ l ≤ r ≤ n）。</p>`,
+  outFmt:`<p>一行：<code>count sum</code>，区间元素个数与总和，空格分隔。</p>`,
+  samples:[{ in:'5\n1 2 3 4 5\n1 4', out:'3 9' }],
+  tests:[
+    { in:'5\n1 2 3 4 5\n1 4', out:'3 9' },
+    { in:'5\n1 2 3 4 5\n0 5', out:'5 15' },
+    { in:'5\n1 2 3 4 5\n2 2', out:'0 0' },
+    { in:'4\n-1 -2 -3 -4\n0 2', out:'2 -3' },
+    { in:'3\n10 20 30\n1 3', out:'2 50' } ],
+  hint:`<p><code>int *p = a + l, *q = a + r;</code> 则 <code>q - p</code> 就是区间元素个数（指针相减按元素计，不是字节）。求和用 <code>for (int *t = p; t &lt; q; t++) sum += *t;</code>。</p>`,
+  starter:`#include <stdio.h>
+
+int main(void) {
+    int n, a[1000];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) scanf("%d", &a[i]);
+    int l, r;
+    scanf("%d %d", &l, &r);
+    /* TODO: 用两个指针相减求个数，用指针遍历求区间和 */
+    return 0;
+}`,
+  sol:{ explain:`<ul>
+    <li><code>a + l</code> 是第 l 个元素的地址，<code>a + r</code> 是第 r 个元素的地址（r 可以等于 n，指向末尾后一位，合法）。</li>
+    <li><b>同一数组内</b>两指针相减得到的是<b>元素个数</b>：<code>q - p = r - l</code>，编译器自动除以了元素大小（int 是 4 字节），不用自己算字节。</li>
+    <li>遍历区间用第三个指针 <code>t</code> 从 <code>p</code> 走到 <code>q</code>（<code>t &lt; q</code>），累加 <code>*t</code>。</li>
+    <li>l == r 时 p == q，个数为 0，循环一次都不进，和为 0——边界天然正确。</li></ul>`,
+  alt:`<h3>指针相减的语义（和 P1004 的 p - s 一脉相承）</h3>
+${code(`int *p = a + l, *q = a + r;
+int cnt = q - p;   /* 元素个数，等价于 r - l */
+int sum = 0;
+for (int *t = p; t < q; t++) sum += *t;
+printf("%d %d\\n", cnt, sum);`)}
+<p>为什么 <code>a + n</code> 合法？数组末尾后一位的地址是合法的「哨兵」位置——可以拿来做比较、相减，只是<b>不能解引用</b>（那里没有元素）。本题 r 可以等于 n，正是靠这一点。</p>
+<p><b>坑</b>：只有指向<b>同一数组</b>的指针才能相减。两个不同数组的指针相减是未定义行为，编译器不一定报错，结果却毫无意义。</p>`,
+  code:`#include <stdio.h>
+
+int main(void) {
+    int n, a[1000];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) scanf("%d", &a[i]);
+    int l, r;
+    scanf("%d %d", &l, &r);
+    int *p = a + l, *q = a + r;
+    int cnt = q - p;
+    int sum = 0;
+    for (int *t = p; t < q; t++) sum += *t;
+    printf("%d %d\\n", cnt, sum);
     return 0;
 }` } },
 
@@ -2038,6 +2255,7 @@ function viewProblem(pid){
       <details class="fold"><summary>查看提示</summary><div class="fold-body">` + p.hint + `</div></details>
       <details class="fold sol"><summary>查看题解（建议先自己写）</summary><div class="fold-body">
         ` + p.sol.explain + `
+        ` + (p.sol.alt || '') + `
         <h3>参考代码</h3>
         <pre class="code">` + hl(p.sol.code) + `</pre>
         <button class="btn btn-ghost btn-sm" id="loadSol">把参考代码载入编辑器</button>
@@ -2141,6 +2359,8 @@ function viewStatus(){
       + '<div class="btns"><button class="btn btn-danger btn-sm" id="clrSubs">清空全部记录</button></div>';
   }
   APP.innerHTML = h;
+  APP.insertAdjacentHTML('beforeend', stateSection());
+  bindState();
   const clr = $('clrSubs');
   if (clr){
     let armed = false;
@@ -2152,6 +2372,72 @@ function viewStatus(){
 }
 
 /* ================= 路由 ================= */
+/* ================= 进度迁移（导出 / 导入 / 内嵌初始化） ================= */
+const STATE_KEYS = ['ptroj_solved','ptroj_subs','ptroj_read','ptroj_quiz','ptroj_theme'];
+function collectState(){
+  const st = {};
+  STATE_KEYS.forEach(k => { const v = store.get(k); if (v != null) st[k] = v; });
+  st.drafts = {};
+  PROBLEMS.forEach(p => {
+    const v = store.get('ptroj_draft_' + p.id);
+    if (v != null) st.drafts[p.id] = v;
+  });
+  return { v:1, app:'PtrOJ', time:Date.now(), data:st };
+}
+function applyStateText(txt){
+  const o = JSON.parse(txt);
+  if (!o || o.app !== 'PtrOJ' || !o.data) throw new Error('不是有效的 PtrOJ 进度数据');
+  const d = o.data;
+  STATE_KEYS.forEach(k => { if (d[k] != null) store.set(k, d[k]); });
+  if (d.drafts) Object.keys(d.drafts).forEach(id =>
+    store.set('ptroj_draft_' + id, d.drafts[id]));
+  return o;
+}
+/* 页面内嵌了初始数据时，且本机还没有任何记录，则自动载入（用于「数据随文件走」） */
+function loadEmbedded(){
+  const el = document.getElementById('embeddedState');
+  if (!el || store.get('ptroj_subs')) return;
+  try {
+    applyStateText(el.textContent);
+    solved = JSON.parse(store.get('ptroj_solved') || '{}');
+    subs = JSON.parse(store.get('ptroj_subs') || '[]');
+    readSet = new Set(JSON.parse(store.get('ptroj_read') || '[0]'));
+  } catch(e){}
+}
+function stateSection(){
+  return '<details class="fold" id="migrate"><summary>进度迁移（导出 / 导入）</summary><div class="fold-body">'
+    + '<p class="muted" style="margin:0 0 8px">进度、草稿、提交记录默认只存在当前浏览器。换网址/换电脑时用下面的导出码带走：'
+    + '在旧网址复制导出码 → 在新网址粘贴导入，数据就完整过来了。</p>'
+    + '<div class="btns"><button class="btn btn-sm" id="btnExport">导出进度</button>'
+    + '<button class="btn btn-ghost btn-sm" id="btnCopy">复制导出码</button>'
+    + '<button class="btn btn-ghost btn-sm" id="btnImport">导入进度</button></div>'
+    + '<textarea id="stateTa" spellcheck="false" style="width:100%;min-height:96px;margin-top:10px;'
+    + 'border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--surface2);'
+    + 'color:var(--text);font:12px/1.6 var(--mono)" placeholder="点「导出进度」生成导出码；或把导出码粘贴到这里再点「导入进度」"></textarea>'
+    + '<div id="stateMsg" class="muted" style="margin-top:6px"></div></div></details>';
+}
+function bindState(){
+  const ta = $('stateTa'), msg = $('stateMsg');
+  $('btnExport').onclick = () => {
+    ta.value = JSON.stringify(collectState());
+    msg.textContent = '导出码已生成（' + ta.value.length + ' 字符），点「复制导出码」或手动全选复制。';
+  };
+  $('btnCopy').onclick = () => {
+    if (!ta.value) ta.value = JSON.stringify(collectState());
+    ta.select();
+    try { document.execCommand('copy'); msg.textContent = '已复制到剪贴板。'; }
+    catch(e){ msg.textContent = '自动复制失败，请手动全选复制文本框内容。'; }
+  };
+  $('btnImport').onclick = () => {
+    try {
+      const o = applyStateText(ta.value);
+      msg.textContent = '导入成功，正在刷新…（时间：' + (o.time ? fmtTime(o.time) : '未知') + '）';
+      setTimeout(() => location.reload(), 700);
+    } catch(e){ msg.textContent = '导入失败：' + ((e && e.message) || e); }
+  };
+}
+loadEmbedded();
+
 function setNav(name){
   document.querySelectorAll('#topnav .nlink').forEach(a =>
     a.classList.toggle('on', a.dataset.nav === name));
