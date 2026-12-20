@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>蓝桥杯复习 · C/C++ 大学 A 组</title>
-<meta name="description" content="蓝桥杯 C/C++ 大学 A 组复习站：章节学习、130 道在线判题、模拟考试、模板闪卡、算法动画。">
+<meta name="description" content="蓝桥杯 C/C++ 大学 A 组复习站：章节学习、150 道在线判题、模拟考试、模板闪卡、算法动画。">
 <style>
 :root{
   --bg:#f4f6fb; --surface:#ffffff; --surface2:#f1f5f9; --text:#1e293b; --text2:#64748b;
@@ -803,7 +803,7 @@ customLists=customLists.filter(l=>l&&typeof l.name==='string'&&Array.isArray(l.i
  {id:'paths',name:'学习路径 / 掌握度',desc:'三条题单路线、专题掌握度看板、下一题推荐',menu:{label:'路径',hash:'#/paths'},route:'paths'},
  {id:'cards',name:'模板闪卡',desc:'算法模板翻卡记忆',menu:{label:'闪卡',hash:'#/cards'},route:'cards'},
  {id:'anim',name:'算法动画',desc:'排序/搜索/DP 等算法可视化',menu:{label:'动画',hash:'#/anim'},route:'anim'},
- {id:'exam',name:'模拟考试',desc:'5 填空 + 5 编程限时交卷',menu:{label:'模拟考',hash:'#/exam'},route:'exam'},
+ {id:'exam',name:'模拟省赛',desc:'全真/弱项/随机组卷，赛后报告与历史对比',menu:{label:'模拟考',hash:'#/exam'},route:'exam'},
  {id:'explain',name:'题目讲解',desc:'题目页逐步讲解、常见踩坑、复杂度与举一反三'},
  {id:'sample-trace',name:'样例逐步推演',desc:'题目页样例输入/输出对照表，可逐步高亮'},
  {id:'self-check',name:'提交前自检 + 复杂度估算',desc:'编辑器下方静态检查清单与循环嵌套复杂度估算'},
@@ -1090,7 +1090,7 @@ function progressPayload(){
     wrong:Object.keys(wrong),srs:srs,
     done:Object.keys(done).filter(k=>done[k]),
     subsCount:subs.length,subs:subs.slice(0,30),
-    activity:activity,exam:exam,
+    activity:activity,exam:exam,examHistory:examHistory().slice(-20),
     fav:Object.keys(fav),notes:notes,customProblems:customProblems,customLists:customLists};
 }
 function makeProgressCode(){
@@ -1138,6 +1138,11 @@ function importProgressCode(code){
     if(!prev||(n.updated||0)>=(prev.updated||0))notes[id]={cause:String(n.cause||'').slice(0,40),
       trigger:String(n.trigger||'').slice(0,120),note:String(n.note||'').slice(0,2000),
       redo:String(n.redo||'').slice(0,10),updated:+n.updated||Date.now()}});
+  if(Array.isArray(o.examHistory)){
+    const hist=examHistory();const seenH=new Set(hist.map(h=>h.at+'|'+h.total));
+    o.examHistory.forEach(h=>{if(h&&typeof h.at==='number'&&typeof h.total==='number'&&!seenH.has(h.at+'|'+h.total))hist.push(h)});
+    hist.sort((a,b)=>a.at-b.at);store.set('examHistory',hist.slice(-50));
+  }
   store.set('judge',judge);store.set('wrong',wrong);store.set('srs',srs);store.set('done',done);
   store.set('subs',subs);store.set('activity',activity);
   store.set('fav',fav);store.set('notes',notes);updateNav();
@@ -1755,12 +1760,141 @@ async function submitJudge(p){
 let examTimer=null;
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const normAns=s=>String(s||'').trim().replace(/,/g,'').replace(/\s+/g,'');
-function newExam(mins){
-  const pick=(diff,n)=>shuffle(PROBLEMS.filter(p=>p.difficulty===diff)).slice(0,n);
-  let probs=[...pick('简单',2),...pick('中等',2),...pick('较难',1)];
-  if(probs.length<5)probs=[...probs,...shuffle(PROBLEMS.filter(p=>!probs.includes(p)))].slice(0,5);
-  return {startedAt:Date.now(),mins,fillIds:shuffle(FILL).slice(0,5).map(f=>f.id),
-    probIds:shuffle(probs).map(p=>p.id),fillAns:{},codes:{},scores:{},finished:false};
+/* 模拟省赛强化（2026-12-20）：三种组卷模式 + 赛后报告 + 历史对比。
+   新增 localStorage key：lq_examHistory（历史成绩，兼容旧 lq_exam 单卷结构；
+   旧卷缺少 mode/firstJudgeAt 等新字段时报告自动降级显示）。 */
+const EXAM_MODES={real:'全真模拟',weak:'弱项强化',random:'随机组卷'};
+function examHistory(){const h=store.get('examHistory',[]);return Array.isArray(h)?h:[]}
+function pickExamFills(){
+  /* 填空尽量覆盖不同专题，贴近省赛填空分布 */
+  const pool=shuffle(FILL),picked=[],seenTopic=new Set();
+  for(const f of pool){if(picked.length>=5)break;if(!seenTopic.has(f.topic)){seenTopic.add(f.topic);picked.push(f)}}
+  for(const f of pool){if(picked.length>=5)break;if(!picked.includes(f))picked.push(f)}
+  return picked.map(f=>f.id);
+}
+function pickExamProblems(mode){
+  const pool=PROBLEMS.filter(p=>!p.custom);
+  if(mode==='random'){
+    const pick=(diff,n)=>shuffle(pool.filter(p=>p.difficulty===diff)).slice(0,n);
+    let probs=[...pick('简单',2),...pick('中等',2),...pick('较难',1)];
+    if(probs.length<5)probs=[...probs,...shuffle(pool.filter(p=>!probs.includes(p)))].slice(0,5);
+    return shuffle(probs);
+  }
+  /* 全真/弱项：难度梯度 简单1+中等2+较难1+困难1，专题组尽量不重复，未 AC 优先 */
+  const weakRank={};
+  if(mode==='weak'){
+    masteryStats().slice().sort((a,b)=>{
+      const ra=a.attempted?a.ac/a.attempted:-1,rb=b.attempted?b.ac/b.attempted:-1;
+      return ra-rb;
+    }).forEach((m,i)=>weakRank[m.g]=i);
+  }
+  const chosen=[],usedGroups=new Set();
+  const score=p=>{
+    let sc=0;
+    if(judge[p.id]&&judge[p.id].ac)sc+=10;          /* 已 AC 降权 */
+    if(usedGroups.has(groupOf(p)))sc+=4;            /* 专题重复降权 */
+    if(mode==='weak'){
+      sc+=(weakRank[groupOf(p)]??4);                /* 弱组优先 */
+      if(wrong[p.id])sc-=3;                         /* 错题优先 */
+    }
+    return sc;
+  };
+  for(const [diff,count] of [['简单',1],['中等',2],['较难',1],['困难',1]]){
+    for(let i=0;i<count;i++){
+      const cands=shuffle(pool.filter(p=>p.difficulty===diff&&!chosen.includes(p)))
+        .sort((a,b)=>score(a)-score(b));
+      if(cands.length){chosen.push(cands[0]);usedGroups.add(groupOf(cands[0]))}
+    }
+  }
+  if(chosen.length<5){
+    for(const p of shuffle(pool.filter(p=>!chosen.includes(p)))){
+      if(chosen.length>=5)break;chosen.push(p);
+    }
+  }
+  /* 按难度梯度呈现：先易后难，贴近省赛卷面顺序 */
+  return chosen.sort((a,b)=>(DIFF_ORDER[a.difficulty]??1)-(DIFF_ORDER[b.difficulty]??1));
+}
+function newExam(mins,mode){
+  mode=EXAM_MODES[mode]?mode:'real';
+  return {startedAt:Date.now(),mins,mode,fillIds:pickExamFills(),
+    probIds:pickExamProblems(mode).map(p=>p.id),fillAns:{},codes:{},scores:{},
+    firstJudgeAt:{},judgeCount:{},finished:false};
+}
+function examReportHtml(ex){
+  const sc=examScore(ex);
+  const usedMins=Math.max(0,Math.round(((ex.finishedAt||Date.now())-ex.startedAt)/60000));
+  const modeName=EXAM_MODES[ex.mode]||'模拟考试';
+  /* 题型分布：填空按专题、编程按难度与专题组 */
+  const fillByTopic={};
+  sc.fillDetail.forEach(d=>{const t=d.f.topic||'其他';
+    fillByTopic[t]=fillByTopic[t]||{n:0,ok:0};fillByTopic[t].n++;if(d.ok)fillByTopic[t].ok++;});
+  const progByDiff={},progByGroup={};
+  sc.progDetail.forEach(d=>{
+    const df=d.p.difficulty,g=groupOf(d.p);
+    progByDiff[df]=progByDiff[df]||{n:0,pts:0};progByDiff[df].n++;progByDiff[df].pts+=d.pts;
+    progByGroup[g]=progByGroup[g]||{n:0,pts:0};progByGroup[g].n++;progByGroup[g].pts+=d.pts;
+  });
+  const distRow=(label,n,pts,full)=>'<tr><td>'+esc(label)+'</td><td>'+n+' 题</td><td>'+pts+' / '+full+' 分</td>'
+    +'<td><div class="progress" style="min-width:90px;margin-top:0"><i style="width:'+(full?Math.round(pts/full*100):0)+'%"></i></div></td></tr>';
+  let dist='<div class="tblwrap"><table class="tbl"><thead><tr><th>分布</th><th>题量</th><th>得分</th><th>得分率</th></tr></thead><tbody>';
+  Object.entries(fillByTopic).forEach(([t,v])=>{dist+=distRow('填空 · '+t,v.n,v.ok*10,v.n*10)});
+  ['简单','中等','较难','困难'].forEach(df=>{const v=progByDiff[df];if(v)dist+=distRow('编程 · '+df,v.n,v.pts,v.n*20)});
+  GROUP_ORDER.forEach(g=>{const v=progByGroup[g];if(v)dist+=distRow('专题 · '+g,v.n,v.pts,v.n*20)});
+  dist+='</tbody></table></div>';
+  /* 失分归因与策略建议 */
+  const unjudged=sc.progDetail.filter(d=>!d.s);
+  const partial=sc.progDetail.filter(d=>d.s&&d.pts>0&&d.pts<20);
+  const zeroJudged=sc.progDetail.filter(d=>d.s&&d.pts===0);
+  const easyLost=sc.progDetail.filter(d=>d.p.difficulty==='简单'&&d.pts<20);
+  const tips=[];
+  if(unjudged.length)tips.push('有 '+unjudged.length+' 道编程题未评测（按 0 分计）：考场上先把每题都写出能跑的版本并评测一次，部分分也是分；时间分配上给最后 15 分钟留检查。');
+  if(easyLost.length)tips.push('简单题未拿满（'+easyLost.map(d=>d.p.title).join('、')+'）：省赛简单题是保底分，优先稳住模拟/边界/long long 这类细节。');
+  if(partial.length)tips.push(partial.length+' 道题拿到部分分：说明思路对但有测试点挂，通常是边界或溢出；复盘时逐题看讲解的「常见踩坑」再重做。');
+  if(zeroJudged.length)tips.push(zeroJudged.length+' 道题评测 0 分：先确认是读题/格式问题还是算法问题，错因记到题目页复盘笔记里。');
+  if(sc.fill<30)tips.push('填空得分 '+sc.fill+'/50 偏低：填空每题 10 分性价比最高，平时用下方填空练习区刷手感，考场先做填空。');
+  if(sc.total>=120)tips.push('总分 120+ 已是省赛强势区间：保持手感，重点补专题分布里得分率最低的一组。');
+  if(!tips.length)tips.push('发挥均衡。下一步看专题分布里得分率最低的一组，针对性刷同组未 AC 题。');
+  /* 推荐补题：失分题同专题组未 AC 题 */
+  const recs=[],recSeen=new Set(ex.probIds);
+  sc.progDetail.filter(d=>d.pts<20).forEach(d=>{
+    PROBLEMS.filter(p=>!p.custom&&groupOf(p)===groupOf(d.p)&&!(judge[p.id]&&judge[p.id].ac)&&!recSeen.has(p.id))
+      .slice(0,2).forEach(p=>{if(recs.length<6){recSeen.add(p.id);recs.push(p)}});
+  });
+  /* 历史对比 */
+  const hist=examHistory();
+  let histHtml='';
+  if(hist.length){
+    const best=Math.max(...hist.map(h=>h.total));
+    const avg=Math.round(hist.reduce((a,h)=>a+h.total,0)/hist.length);
+    const prev=hist.length>1?hist[hist.length-2]:null;
+    histHtml='<h3>历史成绩（共 '+hist.length+' 次 · 最高 '+best+' · 平均 '+avg
+      +(prev?' · 较上次 '+(sc.total-prev.total>=0?'+':'')+(sc.total-prev.total):'')+'）</h3>'
+      +'<div class="tblwrap"><table class="tbl"><thead><tr><th>日期</th><th>模式</th><th>总分</th><th>填空</th><th>编程</th><th>用时</th></tr></thead><tbody>'
+      +hist.slice(-10).reverse().map(h=>'<tr><td>'+new Date(h.at).toLocaleDateString()+'</td><td>'+esc(EXAM_MODES[h.mode]||'模拟')+'</td>'
+        +'<td><b>'+h.total+'</b> / 150</td><td>'+h.fill+' / 50</td><td>'+h.prog+' / 100</td><td>'+h.usedMins+' 分钟</td></tr>').join('')
+      +'</tbody></table></div>';
+  }
+  return '<div class="card"><h3 style="margin-top:0">🏁 赛后报告 · '+modeName+'：'+sc.total+' / 150</h3>'
+    +'<p class="muted">填空 '+sc.fill+'/50 · 编程 '+sc.prog+'/100 · 用时 '+usedMins+' 分钟（设定 '+(ex.mins||240)+' 分钟）</p>'
+    +'<h3>题型分布分析</h3>'+dist
+    +'<h3>失分归因与策略</h3><ul class="explain-ol">'+tips.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'
+    +(recs.length?'<h3>推荐补题（失分专题同组未 AC）</h3><div class="row" style="flex-wrap:wrap">'
+      +recs.map(p=>'<a class="chip" href="#/problem/'+p.id+'">'+esc(p.title)+' · '+esc(p.difficulty)+'</a>').join('')+'</div>':'')
+    +histHtml
+    +'<h3>填空详情</h3>'
+    +sc.fillDetail.map(d=>'<div class="due-it"><span class="'+(d.ok?'st-AC':'st-WA')+'">'+(d.ok?'✓':'✗')+'</span><span>'+esc(d.f.q)+'</span>'
+      +'<span class="muted">你的答案：'+esc(d.given||'(空)')+' · 正确答案：'+esc(d.f.ans)+'</span></div>'
+      +'<p class="muted" style="margin:0 0 8px 22px">'+esc(d.f.why)+'</p>').join('')
+    +'<h3>编程详情</h3>'
+    +sc.progDetail.map(d=>{
+      const fj=ex.firstJudgeAt&&ex.firstJudgeAt[d.p.id];
+      const when=fj?' · 首次评测在开考后 '+Math.max(0,Math.round((fj-ex.startedAt)/60000))+' 分钟':'';
+      const jc=ex.judgeCount&&ex.judgeCount[d.p.id]?' · 评测 '+ex.judgeCount[d.p.id]+' 次':'';
+      return '<div class="due-it"><a href="#/problem/'+d.p.id+'">'+esc(d.p.title)+'</a>'
+        +'<span class="tag">'+esc(d.p.difficulty)+'</span><span class="tag">'+esc(groupOf(d.p))+'</span>'
+        +'<span class="muted">'+(d.s?d.s.pass+'/'+d.s.total+' 测试点':'未评测')+' · '+d.pts+'/20 分'+when+jc+'</span></div>';
+    }).join('')
+    +'</div>';
 }
 function examScore(ex){
   let fill=0;const fillDetail=ex.fillIds.map(id=>{const f=FILL.find(x=>x.id===id);
@@ -1773,20 +1907,13 @@ function viewExam(){
   let ex=store.get('exam',null);
   if(!ex||ex.finished){
     let result='';
-    if(ex&&ex.finished){
-      const sc=examScore(ex);
-      result='<div class="card"><h3 style="margin-top:0">上次成绩：'+sc.total+' / 150</h3>'
-        +'<p class="muted">填空 '+sc.fill+'/50 · 编程 '+sc.prog+'/100 · 用时 '+Math.round((ex.finishedAt-ex.startedAt)/60000)+' 分钟</p>'
-        +sc.fillDetail.map(d=>'<div class="due-it"><span class="'+(d.ok?'st-AC':'st-WA')+'">'+(d.ok?'✓':'✗')+'</span><span>'+esc(d.f.q)+'</span>'
-          +'<span class="muted">你的答案：'+esc(d.given||'(空)')+' · 正确答案：'+esc(d.f.ans)+'</span></div>'
-          +'<p class="muted" style="margin:0 0 8px 22px">'+esc(d.f.why)+'</p>').join('')
-        +sc.progDetail.map(d=>'<div class="due-it"><a href="#/problem/'+d.p.id+'">'+esc(d.p.title)+'</a>'
-          +'<span class="muted">'+(d.s?d.s.pass+'/'+d.s.total+' 测试点':'未评测')+' · '+d.pts+'/20 分</span></div>').join('')
-        +'</div>';
-    }
-    APP.innerHTML='<h1 class="pg-t">模拟考试</h1>'
-      +'<div class="card"><p style="margin-top:0">仿省赛结构：<b>5 道填空（每题 10 分）+ 5 道编程（每题 20 分，按测试点比例给部分分）</b>，满分 150。编程题在考场内逐题评测，交卷后出分并给填空解析。刷新页面不丢卷。</p>'
-      +'<div class="row"><label>时长 <select id="examMins"><option value="240">4 小时（全真）</option>'
+    if(ex&&ex.finished)result=examReportHtml(ex);
+    APP.innerHTML='<h1 class="pg-t">模拟省赛</h1>'
+      +'<div class="card"><p style="margin-top:0">仿省赛结构：<b>5 道填空（每题 10 分）+ 5 道编程（每题 20 分，按测试点比例给部分分）</b>，满分 150。编程题在考场内逐题评测，交卷后生成<b>赛后报告</b>（题型分布分析、失分归因、推荐补题、历史对比）。刷新页面不丢卷。</p>'
+      +'<p class="muted">组卷模式：<b>全真模拟</b>＝难度梯度（简单1+中等2+较难1+困难1）、专题不重复、未 AC 优先、填空覆盖不同专题；<b>弱项强化</b>＝按掌握度优先抽弱专题组与错题；<b>随机组卷</b>＝旧版随机抽题。</p>'
+      +'<div class="row"><label>模式 <select id="examMode"><option value="real">全真模拟（推荐）</option>'
+      +'<option value="weak">弱项强化</option><option value="random">随机组卷</option></select></label>'
+      +'<label>时长 <select id="examMins"><option value="240">4 小时（全真）</option>'
       +'<option value="120">2 小时</option><option value="60">1 小时（速练）</option></select></label>'
       +'<button class="btn" id="examStart">开始考试</button></div></div>'
       +result
@@ -1796,7 +1923,7 @@ function viewExam(){
         +'<div class="row"><input class="fill-in" id="fill-'+f.id+'" placeholder="填入答案">'
         +'<button class="btn btn-ghost btn-sm" data-fill="'+f.id+'">判题</button>'
         +'<span id="fillr-'+f.id+'"></span></div></div>').join('');
-    $('examStart').onclick=()=>{ex=newExam(+$('examMins').value);store.set('exam',ex);viewExam()};
+    $('examStart').onclick=()=>{ex=newExam(+$('examMins').value,$('examMode').value);store.set('exam',ex);viewExam()};
     APP.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>{
       const f=FILL.find(x=>x.id===b.dataset.fill),given=$('fill-'+f.id).value;
       const ok=normAns(given)===normAns(f.ans);
@@ -1810,8 +1937,9 @@ function viewExam(){
   const remainMs=ex.startedAt+ex.mins*60000-Date.now();
   APP.innerHTML='<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">'
     +'<h1 class="pg-t" style="margin:0">模拟考试进行中</h1><span class="timer" id="examTimer"></span>'
-    +'<span class="muted">填空 5×10 + 编程 5×20 = 150 分</span><span class="flex-sp"></span>'
+    +'<span class="muted">'+(EXAM_MODES[ex.mode]||'模拟考试')+' · 填空 5×10 + 编程 5×20 = 150 分</span><span class="flex-sp"></span>'
     +'<button class="btn btn-danger" id="examSubmit">交卷</button></div>'
+    +'<div class="card"><p style="margin:0" class="muted">⏱ 时间策略（按 '+ex.mins+' 分钟折算）：填空建议 ≤'+Math.round(ex.mins/6)+' 分钟先拿稳；编程按难度梯度推进，简单题速通、中等题主攻、较难题抢部分分、困难题最后；每题先写能跑的版本评测一次再优化，最后 15 分钟留检查与补评测。</p></div>'
     +'<h2>一、填空题（每题 10 分）</h2>'
     +ex.fillIds.map((id,i)=>{const f=FILL.find(x=>x.id===id);
       return '<div class="card"><p style="margin-top:0"><b>'+(i+1)+'.</b> '+esc(f.q)+' <span class="tag">'+esc(f.topic)+'</span></p>'
@@ -1848,14 +1976,26 @@ function viewExam(){
         if(NORM(r.stdout)===NORM(t.expected))pass++;else verdict=verdict||'WA';
       }
       const v=pass===p.tests.length?'AC':(verdict||'WA');
-      ex.scores[pid]={pass,total:p.tests.length};save();
+      ex.scores[pid]={pass,total:p.tests.length};
+      ex.firstJudgeAt=ex.firstJudgeAt||{};ex.judgeCount=ex.judgeCount||{};
+      if(!ex.firstJudgeAt[pid])ex.firstJudgeAt[pid]=Date.now();
+      ex.judgeCount[pid]=(ex.judgeCount[pid]||0)+1;
+      save();
       applyResult(p,v,pass,p.tests.length);saveSnapshot(p,v,pass,p.tests.length,code);
       out.innerHTML='<b class="st-'+v+'">'+v+'</b> '+pass+'/'+p.tests.length+' 测试点 ≈ '+Math.round(20*pass/p.tests.length)+' 分';
     }catch(e){out.innerHTML='<span class="st-WA">评测失败：Judge0 连不上，稍后重试。</span>'}
     b.disabled=false;
   });
   const finish=()=>{
-    ex.finished=true;ex.finishedAt=Date.now();save();bumpActivity();
+    ex.finished=true;ex.finishedAt=Date.now();
+    if(!ex._histSaved){
+      ex._histSaved=true;
+      try{const sc=examScore(ex);const hist=examHistory();
+        hist.push({at:ex.finishedAt,mode:ex.mode||'random',total:sc.total,fill:sc.fill,prog:sc.prog,
+          mins:ex.mins,usedMins:Math.max(0,Math.round((ex.finishedAt-ex.startedAt)/60000))});
+        store.set('examHistory',hist.slice(-50));}catch(e){}
+    }
+    save();bumpActivity();
     if(examTimer){clearInterval(examTimer);examTimer=null}
     viewExam();window.scrollTo(0,0);
   };
@@ -2161,7 +2301,7 @@ function groupOf(p){
   if(/图论|BFS|DFS|搜索|并查集/.test(t))return '图论与搜索';
   if(/数论|数学|博弈|高精度/.test(t))return '数论与数学';
   if(/字符串/.test(t))return '字符串';
-  if(/前缀和|滑动窗口|排序/.test(t))return '数组技巧';
+  if(/前缀和|滑动窗口|排序|差分/.test(t))return '数组技巧';
   if(/二分|贪心/.test(t))return '二分与贪心';
   if(/数据结构|栈|哈希|堆/.test(t))return '数据结构';
   return '基础与模拟';
