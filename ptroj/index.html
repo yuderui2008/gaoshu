@@ -982,6 +982,123 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--surface2);
 }
 @media(prefers-reduced-motion:reduce){#kbdToast{transition:none}}
 
+
+/* ============================================================
+   视觉打磨层 v5（2026-12-20）ptroj-visual-polish-v5
+   只改样式：降噪背景、排版节奏、卡片质感、深色分层、
+   移动端防溢出/防 iOS 聚焦缩放、无障碍偏好适配。
+   功能 / 题库 / localStorage / 导出导入均未改动。
+   ============================================================ */
+/* —— 基础排版：标题均衡换行、正文 pretty、数字等宽、长词不断版 —— */
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',
+  'Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif;
+  font-feature-settings:"kern" 1,"liga" 1;overflow-wrap:break-word}
+h1,h2,h3,h4,.hero h1,.p-head h1{text-wrap:balance}
+p,li,.muted,.fold-body,.stmt{text-wrap:pretty}
+.stat b,.pill,.tp-ms,.jd-score,.sp-timer,.skill-ring b,.skill-ring-big b{
+  font-variant-numeric:tabular-nums lining-nums}
+code,pre.code,.hl-layer,#codeTa{font-variant-ligatures:none}
+img,svg,video{max-width:100%}
+main{min-height:calc(100dvh - 150px)}
+/* —— 背景降噪：花纹保留但压低存在感，正文更简洁明了 —— */
+body::after{opacity:.5}
+[data-theme="dark"] body::after{opacity:.38}
+.hero::before{opacity:.75}
+/* —— 顶栏：轻投影分层 + 安全区；当前页更明确 —— */
+nav#topnav{box-shadow:0 1px 0 var(--border),0 6px 18px rgba(15,23,42,.05);
+  padding-top:env(safe-area-inset-top)}
+[data-theme="dark"] nav#topnav{box-shadow:0 1px 0 var(--border),0 8px 22px rgba(0,0,0,.35)}
+#topnav a.nlink.on{box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 28%,transparent)}
+.brand .logo{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),
+  0 3px 9px color-mix(in srgb,var(--accent) 42%,transparent)}
+/* —— 卡片质感：内高光 + 更柔和的双层阴影，悬停仅可点元素 —— */
+.card,.stat,.demo,.flash-card,.ach,.skill-node{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),var(--shadow-sm)}
+[data-theme="dark"] .card,[data-theme="dark"] .stat,[data-theme="dark"] .demo,
+[data-theme="dark"] .flash-card,[data-theme="dark"] .ach{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),var(--shadow-sm)}
+@media(hover:hover){
+  .cards3 .card:hover,.flash-card:hover,.ach:hover,.skill-node:hover{
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),var(--shadow-md)}}
+.card{padding:19px 21px}
+h2{margin-top:24px}
+.stmt h2:first-child{margin-top:2px}
+/* —— 按钮 / chips / 选项：按压反馈与焦点更一致 —— */
+.btn{letter-spacing:.01em}
+.btn:focus-visible,.chip:focus-visible,.opt:focus-visible,
+.tagchip:focus-visible,.seg button:focus-visible{
+  outline:3px solid color-mix(in srgb,var(--accent) 65%,transparent);outline-offset:2px}
+.chip.on,.seg button.sel{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),
+  0 3px 10px color-mix(in srgb,var(--accent) 34%,transparent)}
+.opt:active{transform:scale(.995)}
+/* —— 代码与编辑器：选区可见、行高呼吸、横滚不撑破布局 —— */
+#codeTa::selection{background:color-mix(in srgb,var(--accent) 32%,transparent)}
+pre.code,pre.io,.console{overscroll-behavior:contain;max-width:100%}
+.ed{border-radius:var(--radius)}
+.gutter{font-variant-numeric:tabular-nums}
+details.fold summary:focus-visible{outline:3px solid
+  color-mix(in srgb,var(--accent) 65%,transparent);outline-offset:-3px;border-radius:var(--radius)}
+/* —— 表格：窄屏横滚容器内不溢出页面，行高更匀 —— */
+.table-card{overflow-x:auto;overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch}
+.tbl td{overflow-wrap:anywhere}
+.tbl td:first-child,.tbl th{overflow-wrap:normal}
+/* —— 页脚 / 浮层：安全区与毛玻璃降级 —— */
+footer{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+#kbdToast{bottom:calc(22px + env(safe-area-inset-bottom));
+  box-shadow:var(--shadow-lg);max-width:calc(100vw - 32px);text-align:center}
+.kbd-mask{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+/* —— 页面滚动条（桌面）：细、随主题 —— */
+@media(hover:hover) and (pointer:fine){
+  html{scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px;
+    border:2px solid var(--bg)}
+  ::-webkit-scrollbar-track{background:transparent}}
+/* —— 深色模式再打磨：次级面不发灰、语义底色可辨、顶栏更沉 —— */
+[data-theme="dark"]{--surface2:#101a2c;--surface3:#1c2942;--border:#24334f}
+[data-theme="dark"] .tbl th{background:linear-gradient(180deg,#16223a,var(--surface))}
+[data-theme="dark"] .chip,[data-theme="dark"] .tagchip,
+[data-theme="dark"] .seg button{background:var(--surface2)}
+[data-theme="dark"] .chip.on{background:var(--accent)}
+[data-theme="dark"] .notice,[data-theme="dark"] .tip,
+[data-theme="dark"] .warnbox,[data-theme="dark"] .why{color:var(--text2)}
+[data-theme="dark"] .star-bar{background:color-mix(in srgb,var(--surface) 92%,transparent)}
+/* —— 移动端：防溢出 + 输入框 16px 防 iOS 自动缩放（编辑器三层同步字号保对齐） —— */
+@media(max-width:760px){
+  .search-box input,.note-ta,#stdinTa,.sp-code{font-size:16px}
+  .hero .btn{max-width:100%}
+  .rec-banner .btn{flex:0 1 auto}
+  .jd-head,.p-head{overflow-wrap:anywhere}
+  .skill-head{gap:12px}
+  .star-bar a.star-btn{white-space:normal;text-align:center}
+}
+@media(max-width:430px){
+  .card{padding:15px 14px}
+  .hero{padding:22px 17px}
+  .stats{gap:7px}
+  .stat{padding:11px 9px}
+  #topnav .wrap{padding:0 8px}
+  .ghost-btn{width:40px;height:40px}
+}
+/* —— 无障碍偏好：减透明 / 高对比 / 强制色 / 打印 —— */
+@media(prefers-reduced-transparency:reduce){
+  nav#topnav{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}
+  body::before,body::after{display:none}
+  .kbd-mask{backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(prefers-contrast:more){
+  :root{--border:#b9c6da;--border2:#8fa3bf;--text2:#3d4e66}
+  [data-theme="dark"]{--border:#3a4f75;--border2:#55709e;--text2:#b9c9e2}
+  body::after{display:none}}
+@media(forced-colors:active){
+  .btn,.chip.on,.verdict,.bdg{forced-color-adjust:none}
+  body::before,body::after,.hero::before,.hero::after{display:none}}
+@media print{
+  nav#topnav,footer .star-bar,.pager,.ed-bar{display:none!important}
+  body::before,body::after{display:none}
+  .card,.hero{box-shadow:none;break-inside:avoid}
+  main{padding:0}}
+
 </style>
 </head>
 <body>
