@@ -123,6 +123,7 @@ a.card:hover{border-color:var(--accent)}
   .p-grid .ed{position:sticky;top:72px}}
 .stmt{margin:0}
 .fmt{white-space:pre-wrap;line-height:1.85}
+.math{font-family:var(--mono);font-size:.96em}
 .stmt h2{font-size:15.5px;color:var(--text2);border-bottom:1px solid var(--border);padding-bottom:6px}
 .stmt h2:first-child{margin-top:2px}
 .smp{margin:10px 0}
@@ -1193,6 +1194,39 @@ function fmtText(raw){
   }).filter(Boolean);
   return esc(paras.join('\n'));
 }
+/* 学习页公式渲染：章节 HTML 里的 $...$ 是简单 LaTeX（幂、≤、×、log 等），
+   转成 Unicode 上标写法显示，不引入 KaTeX/MathJax（离线 PWA、加载快）。
+   跳过 <code>/<pre> 内的 $，避免误伤代码。 */
+function texToUnicode(tex){
+  const sup={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','=':'⁼','(':'⁽',')':'⁾','n':'ⁿ','i':'ⁱ','x':'ˣ'};
+  const sub={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉','+':'₊','-':'₋','=':'₌','(':'₍',')':'₎','i':'ᵢ','j':'ⱼ','n':'ₙ','x':'ₓ'};
+  let s=tex
+    .replace(/\\le(?![a-zA-Z])/g,'≤').replace(/\\ge(?![a-zA-Z])/g,'≥')
+    .replace(/\\times/g,'×').replace(/\\cdot/g,'·').replace(/\\approx/g,'≈')
+    .replace(/\\ne(?![a-zA-Z])/g,'≠').replace(/\\infty/g,'∞')
+    .replace(/\\in(?![a-zA-Z])/g,'∈').replace(/\\sum/g,'Σ').replace(/\\prod/g,'Π')
+    .replace(/\\alpha/g,'α').replace(/\\beta/g,'β').replace(/\\theta/g,'θ')
+    .replace(/\\pi(?![a-zA-Z])/g,'π').replace(/\\log/g,'log').replace(/\\ln(?![a-zA-Z])/g,'ln')
+    .replace(/\\min(?![a-zA-Z])/g,'min').replace(/\\max(?![a-zA-Z])/g,'max')
+    .replace(/\\sqrt\{([^}]*)\}/g,'√($1)')
+    .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g,'($1)/($2)')
+    .replace(/\^\{([^}]*)\}/g,(m,g)=>[...g].map(c=>sup[c]||c).join(''))
+    .replace(/\^([0-9a-zA-Z+\-])/g,(m,c)=>sup[c]||('^'+c))
+    .replace(/_\{([^}]*)\}/g,(m,g)=>[...g].map(c=>sub[c]||c).join(''))
+    .replace(/_([0-9a-zA-Z])/g,(m,c)=>sub[c]||('_'+c))
+    .replace(/\\[,;:! ]/g,' ')
+    .replace(/\\([a-zA-Z]+)/g,'$1')
+    .replace(/[{}]/g,'');
+  return s;
+}
+function renderMath(html){
+  if(!html||!html.includes('$'))return html||'';
+  const parts=String(html).split(/(<pre[\s\S]*?<\/pre>|<code[\s\S]*?<\/code>)/gi);
+  return parts.map((seg,i)=>i%2===1?seg
+    :seg.replace(/\$\$([^$]{1,120})\$\$/g,(m,tex)=>'<span class="math">'+esc(texToUnicode(tex))+'</span>')
+        .replace(/\$([^$\n]{1,80})\$/g,(m,tex)=>'<span class="math">'+esc(texToUnicode(tex))+'</span>')
+  ).join('');
+}
 const store={get(k,d){try{const v=localStorage.getItem('lq_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('lq_'+k,JSON.stringify(v));return true}catch(e){return false}}};
 /* 视图清理注册表：路由切换时统一解绑监听/观察者，防反复进出页面累积泄漏 */
@@ -1702,7 +1736,7 @@ function viewLearn(idx){
     +'<div><section class="card learn-body"><div class="crumb">'+esc(s.ch)+'</div>'
     +'<h1 style="font-size:21px;margin:0 0 8px">'+esc(s.title)+'</h1>'
     +'<label class="row" style="margin:0 0 10px"><input type="checkbox" id="doneChk"'+(done[s.id]?' checked':'')+'> 标记本节已学完</label>'
-    +'<div id="lbody">'+(s.html||'<p class="muted">（本节暂无正文，点「下一节」继续。）</p>')+'</div></section>'
+    +'<div id="lbody">'+(renderMath(s.html)||'<p class="muted">（本节暂无正文，点「下一节」继续。）</p>')+'</div></section>'
     +'<div class="pager">'
     +(idx>0?'<a class="btn btn-ghost" href="#/learn/'+(idx-1)+'">← 上一节</a>':'<button class="btn btn-ghost" disabled>← 上一节</button>')
     +(idx<secs.length-1?'<a class="btn" href="#/learn/'+(idx+1)+'">下一节 →</a>':'<a class="btn" href="#/problems">去题库实战 →</a>')
