@@ -220,6 +220,11 @@ canvas{width:100%;max-width:760px;background:var(--surface);border:1px solid var
 .due-it{display:flex;gap:10px;align-items:baseline;padding:5px 0;font-size:14px;flex-wrap:wrap}
 /* 学习路径 / 掌握度 / 复盘 / 编辑器增强 */
 .rec-card{border-color:var(--accent)}
+.rec-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;padding:10px 14px;border:1.5px solid var(--accent);border-radius:var(--radius);background:var(--surface);font-size:16px}
+.rec-bar .rec-t{font-weight:700}
+.rec-bar .btn{min-height:44px;display:inline-flex;align-items:center}
+.rec-next{margin-top:12px;padding:12px 14px;border:1.5px solid var(--accent);border-radius:var(--radius);background:var(--surface);font-size:16px}
+.rec-next .btn{min-height:44px;display:inline-flex;align-items:center;margin-top:8px}
 .mastery-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 @media(max-width:760px){.mastery-grid{grid-template-columns:1fr}}
 .mastery{border:1px solid var(--border);border-radius:10px;padding:12px 14px}
@@ -1917,6 +1922,7 @@ function viewProblem(pid){
     <button class="btn btn-ghost btn-sm" id="favBtn" aria-pressed="${!!fav[pid]}" title="收藏本题（题库可按收藏筛选）">${fav[pid]?'★ 已收藏':'☆ 收藏'}</button>
     <div class="muted" style="font-size:13px;margin-top:2px">${p.tests.length} 个测试点 · C++17 · Judge0 在线评测（需联网）</div>
   </div>
+  ${problemRecHtml(p)}
   <div class="p-grid">
     <section class="card stmt">
       <h2>题目描述</h2><p>${esc(p.statement)}</p>
@@ -2230,7 +2236,9 @@ async function submitJudge(p){
   statEl.outerHTML='<span class="verdict v-'+v+'">'+vName+'</span>';
   tailEl.innerHTML='<p style="margin:10px 0 0">'+(allAc
     ?(srs[p.id]?'🎉 全部通过！已排入间隔复习，下次 '+srs[p.id].next+' 再见。':'🎉 全部测试点通过！')
-    :'通过 '+pass+'/'+n+' 个测试点，已记入错题本，明天到期复习，改完再交。')+'</p>';
+    :'通过 '+pass+'/'+n+' 个测试点，已记入错题本，明天到期复习，改完再交。')+'</p>'
+    +judgeNextHtml(p,allAc);
+  refreshRecBar(p);
 }
 
 /* ================= 模拟考试 + 填空题 ================= */
@@ -3099,19 +3107,19 @@ function pathProgress(path){
   const nextId=ids.find(id=>!(judge[id]&&judge[id].ac));
   return{ids,ac,total:ids.length,next:nextId?byId[nextId]:null};
 }
-function recommendNext(){
-  const due=dueList();
+function recommendNext(excludeId){
+  const due=dueList().filter(id=>id!==excludeId);
   if(due.length)return{p:byId[due[0]],reason:'今日到期的错题，先重做巩固（间隔复习）'};
   const weak=masteryStats().filter(s=>s.attempted>=2&&s.rate<0.6)
     .sort((a,b)=>(a.rate-b.rate)||(b.wrongN-a.wrongN));
   for(const s of weak){
-    const cand=s.list.filter(p=>!(judge[p.id]&&judge[p.id].ac))
+    const cand=s.list.filter(p=>p.id!==excludeId&&!(judge[p.id]&&judge[p.id].ac))
       .sort((a,b)=>((judge[b.id]?1:0)-(judge[a.id]?1:0))||(DIFF_ORDER[a.difficulty]-DIFF_ORDER[b.difficulty]));
     if(cand.length)return{p:cand[0],reason:'「'+s.g+'」是当前弱项（尝试 '+s.attempted+' 题，AC 率 '+Math.round(s.rate*100)+'%），先补这一块'};
   }
   const main=pathProgress(PATHS[0]);
-  if(main.next)return{p:main.next,reason:'省赛主线冲刺线的下一题（已完成 '+main.ac+'/'+main.total+'）'};
-  const rest=PROBLEMS.filter(p=>!(judge[p.id]&&judge[p.id].ac))
+  if(main.next&&main.next.id!==excludeId)return{p:main.next,reason:'省赛主线冲刺线的下一题（已完成 '+main.ac+'/'+main.total+'）'};
+  const rest=PROBLEMS.filter(p=>p.id!==excludeId&&!(judge[p.id]&&judge[p.id].ac))
     .sort((a,b)=>DIFF_ORDER[a.difficulty]-DIFF_ORDER[b.difficulty]);
   if(rest.length)return{p:rest[0],reason:'主线已走完，继续清剩余题目'};
   return null;
@@ -3127,6 +3135,54 @@ function recommendCardHtml(){
     +'<p class="muted" style="margin:0 0 10px">'+esc(r.reason)+'。'+weakTxt+'</p>'
     +'<a class="btn btn-sm" href="#/problem/'+r.p.id+'">去做这题 →</a> '
     +'<a class="btn btn-ghost btn-sm" href="#/paths">学习路径 / 掌握度看板</a></div>';
+}
+
+/* 做题页内下一题推荐（2026-12-21）：复用 recommendNext 自适应逻辑，
+   排除当前题、避开已 AC；AC 后判题区出推荐卡，未 AC 给同专题更基础题或重试提示。 */
+function problemRecHtml(p){
+  const r0=recommendNext();
+  if(r0&&r0.p.id===p.id){
+    const nx=recommendNext(p.id);
+    return '<div class="rec-bar" id="recBar"><span class="rec-t">🎯 当前推荐就是这道</span>'
+      +'<span class="muted">'+esc(r0.reason)+'</span><span class="flex-sp"></span>'
+      +(nx?'<a class="btn btn-sm" href="#/problem/'+nx.p.id+'">做完下一题：'+esc(nx.p.title)+' →</a>'
+          :'<span>做完这道就全部 AC 🎉</span>')+'</div>';
+  }
+  const r=r0;
+  if(!r)return '<div class="rec-bar" id="recBar"><span class="rec-t">🎯 下一题推荐</span>'
+    +'<span>其余题目全部 AC，太强了 🎉</span><span class="flex-sp"></span>'
+    +'<a class="btn btn-ghost btn-sm" href="#/exam">去模拟考检验 →</a></div>';
+  return '<div class="rec-bar" id="recBar"><span class="rec-t">🎯 下一题推荐</span>'
+    +'<a href="#/problem/'+r.p.id+'" style="font-weight:700">'+esc(r.p.title)+'</a>'
+    +diffBadge(r.p.difficulty)+'<span class="tag">'+esc(r.p.topic)+'</span>'
+    +'<span class="muted">'+esc(r.reason)+'</span><span class="flex-sp"></span>'
+    +'<a class="btn btn-sm" href="#/problem/'+r.p.id+'">下一题 →</a></div>';
+}
+function judgeNextHtml(p,allAc){
+  if(allAc){
+    const r=recommendNext(p.id);
+    if(!r)return '<div class="rec-next"><b>🎯 全部题目已 AC 🎉</b>'
+      +'<p class="muted" style="margin:6px 0 0">题库清完了，去模拟考限时检验吧。</p>'
+      +'<a class="btn btn-sm" href="#/exam">去模拟考 →</a></div>';
+    return '<div class="rec-next"><b>🎯 下一题：'+esc(r.p.title)+'</b> '
+      +diffBadge(r.p.difficulty)+'<span class="tag">'+esc(r.p.topic)+'</span>'
+      +'<p class="muted" style="margin:6px 0 0">'+esc(r.reason)+'。</p>'
+      +'<a class="btn btn-sm" href="#/problem/'+r.p.id+'">做下一题 →</a></div>';
+  }
+  const easier=PROBLEMS.filter(q=>q.id!==p.id&&groupOf(q)===groupOf(p)
+      &&!(judge[q.id]&&judge[q.id].ac)
+      &&DIFF_ORDER[q.difficulty]<DIFF_ORDER[p.difficulty])
+    .sort((a,b)=>DIFF_ORDER[a.difficulty]-DIFF_ORDER[b.difficulty])[0];
+  if(easier)return '<div class="rec-next"><b>先补基础：'+esc(easier.title)+'</b> '
+    +diffBadge(easier.difficulty)+'<span class="tag">'+esc(easier.topic)+'</span>'
+    +'<p class="muted" style="margin:6px 0 0">同专题「'+esc(groupOf(p))+'」的更基础题，做完再回来攻这道。</p>'
+    +'<a class="btn btn-sm" href="#/problem/'+easier.id+'">去做基础题 →</a></div>';
+  return '<div class="rec-next"><b>这道先别跳过</b>'
+    +'<p class="muted" style="margin:6px 0 0">看一眼上方失败测试点的输入/期望/实际，改完再交一次；卡住就展开提示 L2。</p></div>';
+}
+function refreshRecBar(p){
+  const bar=document.getElementById('recBar');
+  if(bar)bar.outerHTML=problemRecHtml(p);
 }
 function viewPaths(){
   const stats=masteryStats();
