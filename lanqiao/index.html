@@ -122,6 +122,7 @@ a.card:hover{border-color:var(--accent)}
 @media(min-width:980px){.p-grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
   .p-grid .ed{position:sticky;top:72px}}
 .stmt{margin:0}
+.fmt{white-space:pre-wrap;line-height:1.85}
 .stmt h2{font-size:15.5px;color:var(--text2);border-bottom:1px solid var(--border);padding-bottom:6px}
 .stmt h2:first-child{margin-top:2px}
 .smp{margin:10px 0}
@@ -1171,6 +1172,27 @@ details.fold,.mastery{transition:border-color var(--dur-fast) var(--ease),box-sh
 'use strict';
 const $=id=>document.getElementById(id), APP=$('app');
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* 题面分段渲染：数据多为单段长句，渲染时自动分行，避免挤成一团。
+   规则：保留原有换行；输入说明按「第一行/接下来/随后」等标记分行；
+   长题面按句号分段（每段至多约 60 字，短句合并）。不改数据本身。 */
+function fmtText(raw){
+  let s=String(raw??'').trim();
+  if(!s)return '';
+  s=s.replace(/([。；;])\s*(?=(?:第[一二三四五六七八九十\d]+行|接下来|随后|然后|最后|其中|注意|保证|数据范围))/g,'$1\n');
+  const paras=s.split(/\n+/).map(seg=>{
+    seg=seg.trim();if(!seg)return '';
+    if(seg.length<=70)return seg;
+    const sentences=seg.match(/[^。！？]+[。！？]?/g)||[seg];
+    const lines=[];let cur='';
+    for(const sen of sentences){
+      if(cur&&cur.length+sen.length>62){lines.push(cur);cur=sen;}
+      else cur+=sen;
+    }
+    if(cur)lines.push(cur);
+    return lines.join('\n');
+  }).filter(Boolean);
+  return esc(paras.join('\n'));
+}
 const store={get(k,d){try{const v=localStorage.getItem('lq_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('lq_'+k,JSON.stringify(v));return true}catch(e){return false}}};
 /* 视图清理注册表：路由切换时统一解绑监听/观察者，防反复进出页面累积泄漏 */
@@ -1925,15 +1947,15 @@ function viewProblem(pid){
   ${problemRecHtml(p)}
   <div class="p-grid">
     <section class="card stmt">
-      <h2>题目描述</h2><p>${esc(p.statement)}</p>
-      <h2>输入格式</h2><p>${esc(p.input)}</p>
-      <h2>输出格式</h2><p>${esc(p.output)}</p>
+      <h2>题目描述</h2><p class="fmt">${fmtText(p.statement)}</p>
+      <h2>输入格式</h2><p class="fmt">${fmtText(p.input)}</p>
+      <h2>输出格式</h2><p class="fmt">${fmtText(p.output)}</p>
       <h2>样例</h2>
       <div class="smp"><div class="smp-h">输入 #1</div><pre class="io">${esc(p.sample_input)}</pre>
       <div class="smp-h">输出 #1</div><pre class="io">${esc(p.sample_output)}</pre></div>
       ${window.LQPlugins.enabled('sample-trace')?traceHtml(p):''}
       <details class="fold"><summary>提示 L1 · 先想触发词（${esc(groupOf(p))}）</summary><div class="fold-body">${esc(GROUP_TIP[groupOf(p)])}</div></details>
-      <details class="fold"><summary>提示 L2 · 本题思路</summary><div class="fold-body">${esc(p.hint)}</div></details>
+      <details class="fold"><summary>提示 L2 · 本题思路</summary><div class="fold-body fmt">${fmtText(p.hint)}</div></details>
       ${window.LQPlugins.enabled('explain')?explainHtml(p):''}
       <details class="fold sol"><summary>提示 L3 · 参考解法（建议先自己写）</summary><div class="fold-body">
         <pre class="code">${hl(p.solution)}</pre>
@@ -2506,8 +2528,8 @@ function viewExam(){
       return '<div class="card"><h3 style="margin-top:0">'+(i+1)+'. '+esc(p.title)+' '+diffBadge(p.difficulty)
       +'<span class="tag">'+esc(p.topic)+'</span> '
       +(s?'<span class="muted">已评测 '+s.pass+'/'+s.total+' 测试点 ≈ '+Math.round(20*s.pass/s.total)+' 分</span>':'<span class="muted">未评测</span>')
-      +'</h3><p>'+esc(p.statement)+'</p>'
-      +'<p class="muted">输入：'+esc(p.input)+'<br>输出：'+esc(p.output)+'</p>'
+      +'</h3><p class="fmt">'+fmtText(p.statement)+'</p>'
+      +'<p class="muted fmt">输入：'+fmtText(p.input)+'<br>输出：'+fmtText(p.output)+'</p>'
       +'<div class="smp"><div class="smp-h">样例输入</div><pre class="io">'+esc(p.sample_input)+'</pre>'
       +'<div class="smp-h">样例输出</div><pre class="io">'+esc(p.sample_output)+'</pre></div>'
       +'<textarea class="exam-code" data-ecode="'+pid+'" spellcheck="false" aria-label="编程题 '+(i+1)+' '+esc(p.title)+' 代码" placeholder="在此写 C++17 代码">'
@@ -3448,8 +3470,8 @@ const label=ex.level==='full'?'详细讲解 · 逐步拆解':'讲解要点 · �
 return '<details class="fold explain"><summary>📖 '+label+'</summary><div class="fold-body">'
 +(steps?'<h3 style="margin-top:2px">逐步讲解</h3><ol class="explain-ol">'+steps+'</ol>':'')
 +(pits?'<h3>常见踩坑</h3><ul class="explain-ol">'+pits+'</ul>':'')
-+(ex.complexity?'<h3>复杂度</h3><p style="margin:4px 0">'+esc(ex.complexity)+'</p>':'')
-+(ex.variant?'<h3>举一反三</h3><p style="margin:4px 0">'+esc(ex.variant)+'</p>':'')
++(ex.complexity?'<h3>复杂度</h3><p class="fmt" style="margin:4px 0">'+fmtText(ex.complexity)+'</p>':'')
++(ex.variant?'<h3>举一反三</h3><p class="fmt" style="margin:4px 0">'+fmtText(ex.variant)+'</p>':'')
 +'</div></details>';
 }
 function traceHtml(p){
