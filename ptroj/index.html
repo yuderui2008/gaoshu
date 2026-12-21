@@ -4474,6 +4474,7 @@ function cleanSelfTest(v){
     const ch = Math.floor(Number(k));
     if (!Number.isFinite(ch) || ch < 0 || ch >= 100 || !Array.isArray(v[k])) return;
     out[ch] = v[k].slice(0, 3).map(x => {
+      if (x == null) return null; /* 未答保持 null，Number(null)=0 会误算成选了 A */
       const n = Math.floor(Number(x));
       return Number.isFinite(n) && n >= 0 && n <= 3 ? n : null;
     });
@@ -5085,6 +5086,145 @@ function collectState(){
   });
   return { v:1, app:'PtrOJ', time:Date.now(), data:st };
 }
+/* 合并导入（2026-12-21）：导入不再整份覆盖，与现有进度合并，现有不丢。
+   规则：已解决/收藏取并集；提交记录合并去重（时间+题号+结果）按时间倒序、上限 50 条；
+   错题本每题取 stage 更靠后的一份（同 stage 取到期更晚），wrongs 取较大，不让已复习的倒退；
+   笔记每题取更新时间更新的一份（tags 并集）；已读并集；自创题按 id 去重、冲突保留现有；
+   草稿现有优先、只补缺，不覆盖正在写的；成就取更早解锁时间；
+   章末自测每章取答得更多的一份并用另一份补空位；概念类别取 total 更大的一份（防重复计数）；
+   冲刺 best/count 取较大、last 取更新；概念测验最佳分取较大；
+   功能开关浅合并（现有优先）；主题/字号/迁移标记/进行中的冲刺会话保留现有，现有缺失才用导入的。 */
+function parseStateVal(raw, fallback){
+  if (raw == null) return fallback;
+  try { const v = JSON.parse(raw); return v == null ? fallback : v; } catch(e){ return fallback; }
+}
+function mergeStateData(cur, imp){
+  /* cur/imp 均为 {key: localStorage 原始字符串}，imp 已通过校验。
+     返回 {writes:[[k,raw],...], stats}，全部在内存算完，调用方再一次性写入。 */
+  const writes = [];
+  STATE_KEYS.forEach(k => {
+    if (imp[k] == null) return;
+    const cRaw = cur[k] != null ? cur[k] : null, iRaw = imp[k];
+    if (cRaw == null){ writes.push([k, iRaw]); return; } /* 现有缺失，直接用导入的 */
+    let merged = null; /* null = 保留现有、不写 */
+    switch(k){
+      case 'ptroj_solved': case 'ptroj_favs': {
+        const m = cleanBoolMap(parseStateVal(cRaw, {}));
+        const im = cleanBoolMap(parseStateVal(iRaw, {}));
+        Object.keys(im).forEach(id => { m[id] = true; });
+        merged = JSON.stringify(m); break;
+      }
+      case 'ptroj_subs': {
+        const seen = {}, all = [];
+        cleanSubs(parseStateVal(cRaw, [])).concat(cleanSubs(parseStateVal(iRaw, []))).forEach(x => {
+          const key = x.ts + '|' + x.pid + '|' + x.v;
+          if (!seen[key]){ seen[key] = 1; all.push(x); }
+        });
+        all.sort((a, b) => b.ts - a.ts);
+        merged = JSON.stringify(all.slice(0, 50)); break;
+      }
+      case 'ptroj_read': {
+        const set = cleanRead(parseStateVal(cRaw, [0]));
+        cleanRead(parseStateVal(iRaw, [0])).forEach(x => set.add(x));
+        merged = JSON.stringify([...set].sort((a, b) => a - b)); break;
+      }
+      case 'ptroj_srs': {
+        const m = cleanSrs(parseStateVal(cRaw, {}));
+        const im = cleanSrs(parseStateVal(iRaw, {}));
+        Object.keys(im).forEach(id => {
+          const a = m[id], b = im[id];
+          if (!a){ m[id] = b; return; }
+          const pick = (b.stage > a.stage || (b.stage === a.stage && b.due > a.due)) ? b : a;
+          m[id] = { stage: pick.stage, due: pick.due, wrongs: Math.max(a.wrongs || 0, b.wrongs || 0) };
+        });
+        merged = JSON.stringify(m); break;
+      }
+      case 'ptroj_notes': {
+        const m = cleanNotes(parseStateVal(cRaw, {}));
+        const im = cleanNotes(parseStateVal(iRaw, {}));
+        Object.keys(im).forEach(id => {
+          const a = m[id], b = im[id];
+          if (!a){ m[id] = b; return; }
+          const newer = b.ts > a.ts ? b : a, older = newer === b ? a : b;
+          m[id] = { tags: [...new Set([].concat(a.tags || [], b.tags || []))].slice(0, 20),
+            note: newer.note || older.note || '', ts: Math.max(a.ts || 0, b.ts || 0) };
+        });
+        merged = JSON.stringify(m); break;
+      }
+      case 'ptroj_quizcat': {
+        const m = cleanQuizCat(parseStateVal(cRaw, {}));
+        const im = cleanQuizCat(parseStateVal(iRaw, {}));
+        Object.keys(im).forEach(c => {
+          const a = m[c], b = im[c];
+          if (!a || b.total > a.total || (b.total === a.total && b.ok > a.ok)) m[c] = b;
+        });
+        merged = JSON.stringify(m); break;
+      }
+      case 'ptroj_custom_problems': {
+        const ids = {}, out = [];
+        [parseStateVal(cRaw, []), parseStateVal(iRaw, [])].forEach(arr => {
+          (Array.isArray(arr) ? arr : []).forEach(pr => {
+            if (isPlainObj(pr) && pr.id && !ids[pr.id]){ ids[pr.id] = 1; out.push(pr); }
+          });
+        });
+        merged = JSON.stringify(out); break;
+      }
+      case 'ptroj_ach': {
+        const m = cleanAch(parseStateVal(cRaw, {}));
+        const im = cleanAch(parseStateVal(iRaw, {}));
+        Object.keys(im).forEach(id => { if (!m[id] || im[id] < m[id]) m[id] = im[id]; });
+        merged = JSON.stringify(m); break;
+      }
+      case 'ptroj_selftest': {
+        const m = cleanSelfTest(parseStateVal(cRaw, {}));
+        const im = cleanSelfTest(parseStateVal(iRaw, {}));
+        Object.keys(im).forEach(ch => {
+          const a = m[ch], b = im[ch];
+          if (!a){ m[ch] = b; return; }
+          const cnt = arr => arr.filter(x => x != null).length;
+          const useB = cnt(b) > cnt(a);
+          const base = (useB ? b : a).slice(), other = useB ? a : b;
+          for (let i = 0; i < 3; i++) if (base[i] == null && other[i] != null) base[i] = other[i];
+          m[ch] = base;
+        });
+        merged = JSON.stringify(m); break;
+      }
+      case 'ptroj_sprint': {
+        const a = parseStateVal(cRaw, null), b = parseStateVal(iRaw, null);
+        if (isPlainObj(a) && isPlainObj(b)){
+          const bests = [a.best, b.best].filter(x => x != null).map(Number).filter(Number.isFinite);
+          const last = !isPlainObj(a.last) ? (isPlainObj(b.last) ? b.last : null)
+            : !isPlainObj(b.last) ? a.last
+            : (Number(b.last.at) || 0) > (Number(a.last.at) || 0) ? b.last : a.last;
+          merged = JSON.stringify({ best: bests.length ? Math.max.apply(null, bests) : null,
+            count: Math.max(Number(a.count) || 0, Number(b.count) || 0), last });
+        }
+        break;
+      }
+      case 'ptroj_quiz': {
+        const a = Number(cRaw), b = Number(iRaw);
+        if (Number.isFinite(b) && (!Number.isFinite(a) || b > a)) merged = String(b);
+        break;
+      }
+      case 'ptroj_features': {
+        const a = parseStateVal(cRaw, {}), b = parseStateVal(iRaw, {});
+        if (isPlainObj(a) && isPlainObj(b)) merged = JSON.stringify(Object.assign({}, b, a)); /* 现有优先 */
+        break;
+      }
+      default:
+        merged = null; /* ptroj_theme/ptroj_edfont/ptroj_v2/ptroj_v3/ptroj_sprint_session 保留现有 */
+    }
+    if (merged != null && merged !== cRaw) writes.push([k, merged]);
+  });
+  const finalRaw = k => { const w = writes.filter(x => x[0] === k)[0]; return w ? w[1] : cur[k]; };
+  const stats = {
+    solvedBefore: Object.keys(cleanBoolMap(parseStateVal(cur.ptroj_solved, {}))).length,
+    solvedAfter: Object.keys(cleanBoolMap(parseStateVal(finalRaw('ptroj_solved'), {}))).length,
+    subsBefore: cleanSubs(parseStateVal(cur.ptroj_subs, [])).length,
+    subsAfter: cleanSubs(parseStateVal(finalRaw('ptroj_subs'), [])).length
+  };
+  return { writes, stats };
+}
 function applyStateText(txt){
   const o = JSON.parse(txt);
   if (!isPlainObj(o) || o.app !== 'PtrOJ' || !isPlainObj(o.data))
@@ -5093,7 +5233,7 @@ function applyStateText(txt){
   /* 先全部校验再写入：以前 data 是字符串会假报成功、值是对象会存成 "[object Object]" 污染进度 */
   const objKeys = ['ptroj_solved','ptroj_srs','ptroj_notes','ptroj_favs','ptroj_quizcat','ptroj_features','ptroj_sprint','ptroj_sprint_session','ptroj_ach','ptroj_selftest'];
   const arrKeys = ['ptroj_subs','ptroj_read','ptroj_custom_problems'];
-  const writes = [];
+  const imp = {};
   STATE_KEYS.forEach(k => {
     if (d[k] == null) return;
     if (typeof d[k] !== 'string') throw new Error(k + ' 应为字符串，导入已取消（现有进度未改动）');
@@ -5105,19 +5245,20 @@ function applyStateText(txt){
       if (k === 'ptroj_custom_problems'){
         /* 剔除不合格自创题，避免导入后启动合并崩溃 */
         const seen = {}; let dropped = 0;
-        v = v.filter(p => {
-          if (validateProblemData(p, seen).length){ dropped++; return false; }
-          seen[p.id] = true; return true;
+        v = v.filter(pr => {
+          if (validateProblemData(pr, seen).length){ dropped++; return false; }
+          seen[pr.id] = true; return true;
         });
         if (dropped) o.droppedCustom = dropped;
-        writes.push([k, JSON.stringify(v)]);
+        imp[k] = JSON.stringify(v);
         return;
       }
     }
     if (k === 'ptroj_theme' && d[k] !== 'dark' && d[k] !== 'light')
       throw new Error('ptroj_theme 格式不对，导入已取消（现有进度未改动）');
-    writes.push([k, d[k]]);
+    imp[k] = d[k];
   });
+  const impDrafts = {};
   if (d.drafts != null){
     if (!isPlainObj(d.drafts)) throw new Error('drafts 格式不对，导入已取消（现有进度未改动）');
     const ids = Object.keys(d.drafts);
@@ -5125,12 +5266,28 @@ function applyStateText(txt){
     ids.forEach(id => {
       if (!/^[A-Za-z0-9_-]{1,24}$/.test(id) || typeof d.drafts[id] !== 'string' || d.drafts[id].length > 100000)
         throw new Error('草稿 ' + id + ' 格式不对，导入已取消（现有进度未改动）');
-      writes.push(['ptroj_draft_' + id, d.drafts[id]]);
+      impDrafts[id] = d.drafts[id];
     });
   }
-  for (const [k, v] of writes)
-    if (!store.set(k, v)) throw new Error('浏览器存储空间不足，导入可能不完整');
-  if (d.ptroj_v3 == null) store.remove('ptroj_v3');
+  /* 校验全过后在内存里与现有进度合并，算完再一次性写入；写入失败回滚到导入前 */
+  const cur = {};
+  STATE_KEYS.forEach(k => { const v = store.get(k); if (v != null) cur[k] = v; });
+  const res = mergeStateData(cur, imp);
+  const writes = res.writes.slice();
+  let draftsAdded = 0;
+  Object.keys(impDrafts).forEach(id => {
+    const existing = store.get('ptroj_draft_' + id);
+    if (existing == null || existing === ''){ writes.push(['ptroj_draft_' + id, impDrafts[id]]); draftsAdded++; }
+  });
+  const backup = writes.map(([k]) => [k, store.get(k)]);
+  for (const [k, v] of writes){
+    if (!store.set(k, v)){
+      backup.forEach(([bk, bv]) => { if (bv == null) store.remove(bk); else store.set(bk, bv); });
+      throw new Error('浏览器存储空间不足，导入已取消（现有进度未改动）');
+    }
+  }
+  o.mergeStats = res.stats;
+  o.draftsAdded = draftsAdded;
   return o;
 }
 /* 页面内嵌了初始数据时，且本机还没有任何记录，则自动载入（用于「数据随文件走」） */
@@ -5145,13 +5302,14 @@ function loadEmbedded(){
 function stateSection(){
   return '<details class="fold" id="migrate"><summary>进度迁移（导出 / 导入）</summary><div class="fold-body">'
     + '<p class="muted" style="margin:0 0 8px">进度、草稿、提交记录默认只存在当前浏览器。换网址/换电脑时用下面的导出码带走：'
-    + '在旧网址复制导出码 → 在新网址粘贴导入，数据就完整过来了。</p>'
+    + '在旧网址复制导出码 → 在新网址粘贴导入，数据就完整过来了。'
+    + '导入是<b>合并导入</b>：已解决、提交记录、错题本、笔记等会和现有进度取并集合并，<b>不会覆盖或删掉你现在的进度</b>，放心把旧网址的进度导进来。</p>'
     + '<div class="btns"><button class="btn btn-sm" id="btnExport">导出进度</button>'
     + '<button class="btn btn-ghost btn-sm" id="btnCopy">复制导出码</button>'
     + '<button class="btn btn-ghost btn-sm" id="btnImport">导入进度</button></div>'
     + '<textarea id="stateTa" aria-label="进度导出码" spellcheck="false" style="width:100%;min-height:96px;margin-top:10px;'
     + 'border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--surface2);'
-    + 'color:var(--text);font:12px/1.6 var(--mono)" placeholder="点「导出进度」生成导出码；或把导出码粘贴到这里再点「导入进度」"></textarea>'
+    + 'color:var(--text);font:12px/1.6 var(--mono)" placeholder="点「导出进度」生成导出码；或把导出码粘贴到这里再点「合并导入进度」（与现有进度合并，不覆盖）"></textarea>'
     + '<div id="stateMsg" class="muted" style="margin-top:6px"></div></div></details>';
 }
 function bindState(){
@@ -5169,7 +5327,11 @@ function bindState(){
   $('btnImport').onclick = () => {
     try {
       const o = applyStateText(ta.value);
-      msg.textContent = '导入成功，正在刷新…（时间：' + (o.time ? fmtTime(o.time) : '未知') + '）' + (o.droppedCustom ? '；已剔除 ' + o.droppedCustom + ' 道不合格自创题' : '');
+      const st = o.mergeStats || {};
+      msg.textContent = '合并导入成功：已解决 ' + st.solvedBefore + '→' + st.solvedAfter + ' 道，提交记录 '
+        + st.subsBefore + '→' + st.subsAfter + ' 条' + (o.draftsAdded ? '，补入草稿 ' + o.draftsAdded + ' 份' : '')
+        + '，现有进度未被覆盖。正在刷新…（导出时间：' + (o.time ? fmtTime(o.time) : '未知') + '）'
+        + (o.droppedCustom ? '；已剔除 ' + o.droppedCustom + ' 道不合格自创题' : '');
       setTimeout(() => location.reload(), 700);
     } catch(e){ msg.textContent = '导入失败：' + ((e && e.message) || e); }
   };
