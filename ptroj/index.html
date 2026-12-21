@@ -3713,16 +3713,48 @@ function masteryLabel(st){
   if (st.pct >= 0.6 && !st.due) return ['巩固中','warn'];
   return ['待加强','bad'];
 }
-function nextRecommendation(){
-  const due = srsDueList();
+function nextRecommendation(excludeId){
+  const due = srsDueList().filter(id => id !== excludeId);
   if (due.length) return { id:due[0], reason:'错题到期，先复习这一道' };
   for (const node of SKILL_NODES){
-    const st = nodeStats(node);
-    if (st.next) return { id:st.next, reason:'技能树当前节点「' + node.name + '」的下一题（' + st.ac + '/' + st.total + '）' };
+    const ids = node.ids.filter(id => byId[id] && !solved[id] && id !== excludeId)
+      .sort((a,b) => (byId[a].diff - byId[b].diff) || (node.ids.indexOf(a) - node.ids.indexOf(b)));
+    if (ids.length){
+      const st = nodeStats(node);
+      return { id:ids[0], reason:'技能树当前节点「' + node.name + '」的下一题（' + st.ac + '/' + st.total + '）' };
+    }
   }
-  const favNext = PROBLEMS.find(p => favs[p.id] && !solved[p.id]);
+  const favNext = PROBLEMS.find(p => favs[p.id] && !solved[p.id] && p.id !== excludeId);
   if (favNext) return { id:favNext.id, reason:'收藏里还没解决的题' };
+  const rest = PROBLEMS.find(p => !solved[p.id] && p.id !== excludeId);
+  if (rest) return { id:rest.id, reason:'还没解决的题，逐个清掉' };
   return null;
+}
+/* 做题页常驻推荐条（2026-12-21）：与首页同一推荐逻辑，当前题即推荐题时给做完后的下一道 */
+function recCardHtml(curId){
+  const r = nextRecommendation();
+  const link = (id, label) => '<a class="btn btn-sm" style="min-height:44px;display:inline-flex;align-items:center" href="#/problem/' + id + '">'
+    + label + id + ' ' + esc(byId[id].title) + ' →</a>';
+  const meta = id => diffBadge(byId[id]) + (NODE_OF[id] ? ' <span class="tag">' + esc(NODE_OF[id].name) + '</span>' : '');
+  if (!r) return '<div class="rec-banner" id="recBar"><b>🎯 推荐下一题</b><span>'
+    + PROBLEMS.length + ' 题全部解决，去随堂测验验收，或翻速查表复习。</span>'
+    + '<a class="btn btn-sm" style="min-height:44px;display:inline-flex;align-items:center" href="#/learn/14">去测验</a></div>';
+  if (r.id === curId){
+    const after = nextRecommendation(curId);
+    return '<div class="rec-banner" id="recBar"><b>🎯 当前推荐就是这道</b><span>' + esc(r.reason) + '。'
+      + (after ? '做完后推荐：</span>' + meta(after.id) + link(after.id, '下一题：')
+               : '这是最后一道未解决的题，做完就全通了。</span>') + '</div>';
+  }
+  return '<div class="rec-banner" id="recBar"><b>🎯 推荐下一题</b><span>' + esc(r.reason) + '：</span>'
+    + meta(r.id) + link(r.id, '') + '</div>';
+}
+/* 未通过时：同专题更基础的未解决题 */
+function easierSameNode(p){
+  const node = NODE_OF[p.id];
+  if (!node) return null;
+  const ids = node.ids.filter(id => id !== p.id && byId[id] && !solved[id] && byId[id].diff < p.diff)
+    .sort((a,b) => (byId[a].diff - byId[b].diff) || (node.ids.indexOf(a) - node.ids.indexOf(b)));
+  return ids.length ? byId[ids[0]] : null;
 }
 function recBannerHtml(){
   const r = nextRecommendation();
@@ -4349,17 +4381,28 @@ async function submitJudge(p){
     tail += '<div class="notice">代码中未检测到 <b>' + missing.map(esc).join('</b>、<b>') + '</b>：本题要求通过指针完成，请对照题意检查。</div>';
   if (r.ceMsg)
     tail += '<div class="console" style="margin-top:8px">' + esc(r.ceMsg) + '</div>';
-  if (score === 100 && !solved[p.id]){
-    solved[p.id] = true; saveSolved();
-    const nextP = PROBLEMS[PROBLEMS.indexOf(p) + 1];
+  const wasSolved = !!solved[p.id];
+  if (score === 100 && !wasSolved){ solved[p.id] = true; saveSolved(); bumpStats(); }
+  if (score === 100){
+    const r = nextRecommendation(p.id);
     tail += '<div class="tip" style="border-color:var(--ok)">恭喜，这道题通过了！想细抠就翻翻这题的题解。</div>'
-      + '<div class="btns">' + (nextP
-        ? '<a class="btn" href="#/problem/' + nextP.id + '">下一题：' + nextP.id + ' ' + esc(nextP.title) + ' →</a>'
-        : '<a class="btn" href="#/problems">回题库</a>') + '</div>';
+      + (r ? '<div class="rec-banner"><b>🎯 下一题推荐</b><span>' + esc(r.reason) + '：</span>'
+          + diffBadge(byId[r.id]) + (NODE_OF[r.id] ? ' <span class="tag">' + esc(NODE_OF[r.id].name) + '</span>' : '')
+          + '<a class="btn btn-sm" style="min-height:44px;display:inline-flex;align-items:center" href="#/problem/' + r.id + '">下一题：' + r.id + ' ' + esc(byId[r.id].title) + ' →</a></div>'
+        : '<div class="rec-banner"><b>🎉 全部解决</b><span>' + PROBLEMS.length + ' 题全部通过，去随堂测验验收吧。</span>'
+          + '<a class="btn btn-sm" style="min-height:44px;display:inline-flex;align-items:center" href="#/learn/14">去测验</a></div>');
+  } else if (!wasSolved){
+    const easy = easierSameNode(p);
+    tail += easy
+      ? '<div class="rec-banner"><b>🎯 先补基础</b><span>同专题更基础的一道，先做它再回来：</span>'
+        + diffBadge(easy) + (NODE_OF[easy.id] ? ' <span class="tag">' + esc(NODE_OF[easy.id].name) + '</span>' : '')
+        + '<a class="btn btn-sm" style="min-height:44px;display:inline-flex;align-items:center" href="#/problem/' + easy.id + '">' + easy.id + ' ' + esc(easy.title) + ' →</a></div>'
+      : '<p class="muted">看上面失败的测试点：对着期望输出想想指针在哪一步走偏，改完再提交。</p>';
   }
   if (box.isConnected){
     finishHead('评测完成 · 通过 ' + pass + '/' + n);
     if (tailEl) tailEl.innerHTML = tail;
+    const rb = $('recBar'); if (rb) rb.outerHTML = recCardHtml(p.id);
     const scoreEl = $('jdScore');
     if (scoreEl && !REDUCED_MOTION && score > 0){
       const t0 = performance.now(), dur = 650;
@@ -4802,6 +4845,7 @@ function viewProblem(pid){
     ' <button class="fav-btn' + (favs[pid] ? ' on' : '') + '" id="favBtn" title="收藏/取消收藏" aria-pressed="' + !!favs[pid] + '" aria-label="' + (favs[pid] ? '取消收藏本题' : '收藏本题') + '">' + (favs[pid] ? '★ 已收藏' : '☆ 收藏') + '</button>' + `
     <div class="muted" style="font-size:13px;margin-top:2px">时间限制（每个测试点）：` + (p.tl/1000).toFixed(2) + ` s</div>
   </div>
+  ` + recCardHtml(pid) + `
   <div class="chips" id="pnav"></div>
   <div class="p-grid">
     <section class="card stmt">
