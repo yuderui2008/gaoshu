@@ -2242,7 +2242,7 @@ async function runJudge(code,stdin,extSignal){
       try{
         const r=await Promise.race([fetch('https://ce.judge0.com/submissions?base64_encoded=false&wait=true',{
           method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,
-          body:JSON.stringify({source_code:code,language_id:54,stdin,cpu_time_limit:0.5,wall_time_limit:2})}),abortP]);
+          body:JSON.stringify({source_code:code,language_id:54,compiler_options:'-O2',stdin,cpu_time_limit:0.5,wall_time_limit:2})}),abortP]);
         if(!r.ok){const e=new Error(r.status===429
           ?'Judge0 请求太频繁（429 限流），等一会儿再提交'
           :'Judge0 返回 '+r.status+'，稍后重试');
