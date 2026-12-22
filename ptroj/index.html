@@ -1286,7 +1286,7 @@ select{min-height:44px;border:1px solid var(--border);border-radius:var(--radius
     <span>去 GitHub 给作者点个 Star，支持一下，也方便以后找回这个站。</span></div>
     <a class="star-btn" href="https://github.com/yuderui2008/gaoshu" target="_blank" rel="noopener noreferrer" aria-label="去 GitHub 给作者点个 Star（新窗口打开）">⭐ 给作者点个 Star</a>
   </div>
-  PtrOJ · 指针特训营 <button type="button" id="verBtn" aria-haspopup="dialog" title="查看版本记录" style="font:inherit;color:inherit;background:none;border:1px solid var(--border);border-radius:99px;padding:2px 10px;min-height:44px;cursor:pointer">V1.2d · 版本记录</button> — 纯前端单文件网页，手机 / 电脑浏览器直接打开 ·
+  PtrOJ · 指针特训营 <button type="button" id="verBtn" aria-haspopup="dialog" title="查看版本记录" style="font:inherit;color:inherit;background:none;border:1px solid var(--border);border-radius:99px;padding:2px 10px;min-height:44px;cursor:pointer">V1.2e · 版本记录</button> — 纯前端单文件网页，手机 / 电脑浏览器直接打开 ·
 评测通道：Godbolt（主）/ Piston / Wandbox · 学习进度与提交记录保存在本机浏览器</div></footer>
 <noscript>本站需要启用 JavaScript。</noscript>
 <div class="kbd-mask" id="kbdHelp" hidden>
@@ -1315,7 +1315,8 @@ select{min-height:44px;border:1px solid var(--border);border-radius:var(--radius
       <tr><td><b>V1.2a</b></td><td>题库筛选增强：知识点/状态/多条件组合/标签点选</td></tr>
       <tr><td><b>V1.2b</b></td><td>错题记录增强：最近错误类型/时间、历史最佳得分</td></tr>
       <tr><td><b>V1.2c</b></td><td>连续错题复习队列：到期优先、上下题、进度与本轮总结</td></tr>
-      <tr><td><b>V1.2d</b>（当前）</td><td>时间维度学习统计：今日概况、7/30/90 天趋势、连续学习天数（V1.2 进行中）</td></tr>
+      <tr><td><b>V1.2d</b></td><td>时间维度学习统计：今日概况、7/30/90 天趋势、连续学习天数</td></tr>
+      <tr><td><b>V1.2e</b>（当前）</td><td>JSON 文件备份与导入前差异预览：文件导出/导入、安全合并、失败回滚（V1.2 进行中）</td></tr>
       <tr><td><b>V1.2</b>（进行中）</td><td>题库与错题系统升级</td></tr>
       <tr><td><b>V1.3</b>（规划）</td><td>学习统计与复习机制</td></tr>
       <tr><td><b>V2.0</b>（规划）</td><td>AI 智能学习辅助</td></tr>
@@ -6163,12 +6164,25 @@ function mergeStateData(cur, imp){
   };
   return { writes, stats };
 }
-function applyStateText(txt){
-  const o = JSON.parse(txt);
+/* V1.2e：JSON 文件备份与导入前差异预览。
+   校验（parseStateImport）→ 内存合并计划+差异（planStateImport）→ 确认后事务写入（applyImportPlan）。
+   预览阶段绝不写 localStorage；合并规则完全复用 mergeStateData，不覆盖新数据。 */
+const BACKUP_FORMAT_VERSION = 1;
+function buildJsonBackup(){
+  const base = collectState();
+  return { app:'PtrOJ', format:'ptroj-backup', formatVersion:BACKUP_FORMAT_VERSION,
+    version:'V1.2e', v:1, time:base.time, exportedAt:new Date(base.time).toISOString(), data:base.data };
+}
+function parseStateImport(txt){
+  let o;
+  try { o = JSON.parse(txt); } catch(e){ throw new Error('文件不是合法 JSON，导入已取消（现有进度未改动）'); }
   if (!isPlainObj(o) || o.app !== 'PtrOJ' || !isPlainObj(o.data))
-    throw new Error('不是有效的 PtrOJ 进度数据');
+    throw new Error('不是有效的 PtrOJ 备份数据，导入已取消（现有进度未改动）');
+  const fv = o.formatVersion != null ? Number(o.formatVersion) : (o.v != null ? Number(o.v) : 1);
+  if (!Number.isFinite(fv) || fv < 1) throw new Error('备份格式版本无法识别，导入已取消（现有进度未改动）');
+  if (fv > BACKUP_FORMAT_VERSION)
+    throw new Error('这是未来版本（格式 v' + fv + '）的备份，当前 V1.2e 无法安全导入，已取消（现有进度未改动）');
   const d = o.data;
-  /* 先全部校验再写入：以前 data 是字符串会假报成功、值是对象会存成 "[object Object]" 污染进度 */
   const objKeys = ['ptroj_solved','ptroj_srs','ptroj_notes','ptroj_favs','ptroj_quizcat','ptroj_features','ptroj_sprint','ptroj_sprint_session','ptroj_ach','ptroj_selftest','ptroj_exam_mock','ptroj_exam_mock_session','ptroj_review_queue','ptroj_stats_daily'];
   const arrKeys = ['ptroj_subs','ptroj_read','ptroj_custom_problems'];
   const imp = {};
@@ -6181,7 +6195,6 @@ function applyStateText(txt){
       if (objKeys.indexOf(k) >= 0 && !isPlainObj(v)) throw new Error(k + ' 格式不对，导入已取消（现有进度未改动）');
       if (arrKeys.indexOf(k) >= 0 && !Array.isArray(v)) throw new Error(k + ' 格式不对，导入已取消（现有进度未改动）');
       if (k === 'ptroj_custom_problems'){
-        /* 剔除不合格自创题，避免导入后启动合并崩溃 */
         const seen = {}; let dropped = 0;
         v = v.filter(pr => {
           if (validateProblemData(pr, seen).length){ dropped++; return false; }
@@ -6207,26 +6220,138 @@ function applyStateText(txt){
       impDrafts[id] = d.drafts[id];
     });
   }
-  /* 校验全过后在内存里与现有进度合并，算完再一次性写入；写入失败回滚到导入前 */
+  const unknownKeys = Object.keys(d).filter(k => k !== 'drafts' && STATE_KEYS.indexOf(k) < 0);
+  return { meta:o, imp, impDrafts, unknownKeys, formatVersion:fv };
+}
+/* 把某个键的原始字符串拆成 {记录id: 内容指纹}，供差异预览计数（只读，不改数据） */
+function stateRecords(key, raw){
+  const out = {};
+  if (raw == null) return out;
+  const put = (id, v) => { out[key + ':' + id] = typeof v === 'string' ? v : JSON.stringify(v); };
+  switch(key){
+    case 'ptroj_solved': case 'ptroj_favs':
+      Object.keys(cleanBoolMap(parseStateVal(raw, {}))).forEach(id => put(id, '1')); break;
+    case 'ptroj_subs':
+      cleanSubs(parseStateVal(raw, [])).forEach(x => put(x.ts + '|' + x.pid + '|' + x.v, x)); break;
+    case 'ptroj_srs': { const m = cleanSrs(parseStateVal(raw, {}));
+      Object.keys(m).forEach(id => put(id, m[id])); break; }
+    case 'ptroj_notes': { const m = cleanNotes(parseStateVal(raw, {}));
+      Object.keys(m).forEach(id => put(id, m[id])); break; }
+    case 'ptroj_ach': { const m = cleanAch(parseStateVal(raw, {}));
+      Object.keys(m).forEach(id => put(id, m[id])); break; }
+    case 'ptroj_quizcat': { const m = cleanQuizCat(parseStateVal(raw, {}));
+      Object.keys(m).forEach(id => put(id, m[id])); break; }
+    case 'ptroj_selftest': { const m = cleanSelfTest(parseStateVal(raw, {}));
+      Object.keys(m).forEach(id => put(id, m[id])); break; }
+    case 'ptroj_read':
+      cleanRead(parseStateVal(raw, [0])).forEach(x => put(String(x), '1')); break;
+    case 'ptroj_stats_daily': { const m = cleanStatsDaily(parseStateVal(raw, null));
+      Object.keys(m.days).forEach(id => put(id, m.days[id]));
+      if (m.partial) put('__partial', '1'); break; }
+    case 'ptroj_custom_problems': { const a = parseStateVal(raw, []);
+      (Array.isArray(a) ? a : []).forEach(pr => { if (isPlainObj(pr) && pr.id) put(pr.id, pr); }); break; }
+    default: put('__all', raw);
+  }
+  return out;
+}
+const DIFF_CATS = [
+  ['已解决题目', ['ptroj_solved']], ['提交记录', ['ptroj_subs']], ['错题记录', ['ptroj_srs']],
+  ['收藏', ['ptroj_favs']], ['笔记', ['ptroj_notes']], ['学习草稿', ['__drafts']],
+  ['章节进度', ['ptroj_read','ptroj_selftest']], ['测验记录', ['ptroj_quiz','ptroj_quizcat']],
+  ['每日统计', ['ptroj_stats_daily']], ['连续复习队列', ['ptroj_review_queue']],
+  ['用户自建题目', ['ptroj_custom_problems']], ['成就/冲刺/整卷', ['ptroj_ach','ptroj_sprint','ptroj_exam_mock']],
+  ['会话/设置', ['ptroj_theme','ptroj_edfont','ptroj_features','ptroj_v2','ptroj_v3','ptroj_sprint_session','ptroj_exam_mock_session']]
+];
+function planStateImport(parsed){
   const cur = {};
   STATE_KEYS.forEach(k => { const v = store.get(k); if (v != null) cur[k] = v; });
-  const res = mergeStateData(cur, imp);
+  const res = mergeStateData(cur, parsed.imp);
   const writes = res.writes.slice();
   let draftsAdded = 0;
-  Object.keys(impDrafts).forEach(id => {
-    const existing = store.get('ptroj_draft_' + id);
-    if (existing == null || existing === ''){ writes.push(['ptroj_draft_' + id, impDrafts[id]]); draftsAdded++; }
+  const curDrafts = {}, finalDrafts = {};
+  PROBLEMS.forEach(p => { const v = store.get('ptroj_draft_' + p.id); if (v != null && v !== '') curDrafts[p.id] = v; });
+  Object.keys(curDrafts).forEach(id => { finalDrafts[id] = curDrafts[id]; });
+  Object.keys(parsed.impDrafts).forEach(id => {
+    if (curDrafts[id] == null){ writes.push(['ptroj_draft_' + id, parsed.impDrafts[id]]); draftsAdded++; finalDrafts[id] = parsed.impDrafts[id]; }
   });
-  const backup = writes.map(([k]) => [k, store.get(k)]);
-  for (const [k, v] of writes){
-    if (!store.set(k, v)){
-      backup.forEach(([bk, bv]) => { if (bv == null) store.remove(bk); else store.set(bk, bv); });
-      throw new Error('浏览器存储空间不足，导入已取消（现有进度未改动）');
-    }
+  const finalRaw = {};
+  STATE_KEYS.forEach(k => { finalRaw[k] = cur[k]; });
+  writes.forEach(([k, v]) => { if (STATE_KEYS.indexOf(k) >= 0) finalRaw[k] = v; });
+  const draftRec = m => { const o = {}; Object.keys(m).forEach(id => { o['__drafts:' + id] = m[id]; }); return o; };
+  const cats = DIFF_CATS.map(([name, keys]) => {
+    const local = {}, backup = {}, fin = {};
+    keys.forEach(k => {
+      if (k === '__drafts'){
+        Object.assign(local, draftRec(curDrafts));
+        Object.assign(backup, draftRec(parsed.impDrafts));
+        Object.assign(fin, draftRec(finalDrafts));
+      } else {
+        Object.assign(local, stateRecords(k, cur[k]));
+        Object.assign(backup, stateRecords(k, parsed.imp[k]));
+        Object.assign(fin, stateRecords(k, finalRaw[k]));
+      }
+    });
+    const c = { name, local:Object.keys(local).length, backup:Object.keys(backup).length,
+      added:0, updated:0, kept:0, conflict:0, unmergeable:0 };
+    Object.keys(fin).forEach(id => {
+      if (!(id in local)) c.added++;
+      else if (fin[id] !== local[id]) c.updated++;
+      else c.kept++;
+    });
+    Object.keys(backup).forEach(id => {
+      if (id in local && backup[id] !== local[id]) c.conflict++;
+      if (!(id in local) && !(id in fin)) c.unmergeable++;
+    });
+    if (name === '用户自建题目') c.unmergeable += (parsed.meta.droppedCustom || 0);
+    return c;
+  });
+  const totals = { added:0, updated:0, kept:0, conflict:0, unmergeable:parsed.unknownKeys.length };
+  cats.forEach(c => { totals.added += c.added; totals.updated += c.updated; totals.kept += c.kept;
+    totals.conflict += c.conflict; totals.unmergeable += c.unmergeable; });
+  return { writes, stats:res.stats, draftsAdded, cats, totals, unknownKeys:parsed.unknownKeys };
+}
+function applyImportPlan(plan){
+  /* 事务写入：先备份全部相关键，任一步失败或写入后验证不一致，完整回滚 */
+  const backupKeys = STATE_KEYS.concat(plan.writes.map(w => w[0]).filter(k => STATE_KEYS.indexOf(k) < 0));
+  const backup = backupKeys.map(k => [k, store.get(k)]);
+  const rollback = () => backup.forEach(([bk, bv]) => { if (bv == null) store.remove(bk); else store.set(bk, bv); });
+  for (const [k, v] of plan.writes){
+    if (!store.set(k, v)){ rollback();
+      throw new Error('浏览器存储空间不足，导入已取消并已恢复导入前状态（现有进度未改动）'); }
   }
-  o.mergeStats = res.stats;
-  o.draftsAdded = draftsAdded;
-  return o;
+  for (const [k, v] of plan.writes){
+    if (store.get(k) !== v){ rollback();
+      throw new Error('导入写入验证失败，已恢复导入前状态（现有进度未改动）'); }
+  }
+  return plan.totals;
+}
+function applyStateText(txt){
+  const parsed = parseStateImport(txt);
+  const plan = planStateImport(parsed);
+  applyImportPlan(plan);
+  parsed.meta.mergeStats = plan.stats;
+  parsed.meta.draftsAdded = plan.draftsAdded;
+  parsed.meta.diffTotals = plan.totals;
+  return parsed.meta;
+}
+function diffPreviewHtml(parsed, plan){
+  const t = plan.totals;
+  const rows = plan.cats.filter(c => c.local || c.backup).map(c =>
+    '<tr><td>' + esc(c.name) + '</td><td class="mono">' + c.local + '</td><td class="mono">' + c.backup
+    + '</td><td class="mono">' + c.added + '</td><td class="mono">' + c.updated + '</td><td class="mono">' + c.kept
+    + '</td><td class="mono">' + c.conflict + '</td><td class="mono">' + c.unmergeable + '</td></tr>').join('');
+  return '<div class="card" style="margin-top:10px"><h3 style="margin-top:0">导入前差异预览（尚未修改任何数据）</h3>'
+    + '<p class="muted" style="margin:0 0 8px">备份生成时间：' + (parsed.meta.time ? fmtTime(parsed.meta.time) : '未知')
+    + ' · 备份格式 v' + parsed.formatVersion + (parsed.meta.version ? ' · 项目版本 ' + esc(parsed.meta.version) : '（旧版导出码）')
+    + '<br>预计新增 <b>' + t.added + '</b> 条、更新 <b>' + t.updated + '</b> 条、保留本地 <b>' + t.kept
+    + '</b> 条、冲突 <b>' + t.conflict + '</b> 条、无法合并 <b>' + t.unmergeable + '</b> 条。'
+    + '合并规则：已解决/收藏取并集不倒退；错题 stage/due 不倒退、bestScore 取高；笔记取较新一份（tags 并集）；'
+    + '草稿与会话/设置冲突时保留当前本地；每日统计按日期取大防重复；自建题按 id 合并。'
+    + (plan.unknownKeys.length ? '<br>无法识别的数据键（将忽略）：' + esc(plan.unknownKeys.join('、')) : '')
+    + '</p><div style="overflow-x:auto"><table><thead><tr><th>数据类型</th><th>本地</th><th>备份</th><th>新增</th><th>更新</th><th>保留</th><th>冲突</th><th>无法合并</th></tr></thead>'
+    + '<tbody>' + rows + '</tbody></table></div>'
+    + '<div class="btns" style="margin-top:10px"><button class="btn btn-sm" id="btnJsonConfirm">确认导入</button>'
+    + '<button class="btn btn-ghost btn-sm" id="btnJsonCancel">取消导入</button></div></div>';
 }
 /* 页面内嵌了初始数据时，且本机还没有任何记录，则自动载入（用于「数据随文件走」） */
 function loadEmbedded(){
@@ -6244,7 +6369,11 @@ function stateSection(){
     + '导入是<b>合并导入</b>：已解决、提交记录、错题本、笔记等会和现有进度取并集合并，<b>不会覆盖或删掉你现在的进度</b>，放心把旧网址的进度导进来。</p>'
     + '<div class="btns"><button class="btn btn-sm" id="btnExport">导出进度</button>'
     + '<button class="btn btn-ghost btn-sm" id="btnCopy">复制导出码</button>'
-    + '<button class="btn btn-ghost btn-sm" id="btnImport">导入进度</button></div>'
+    + '<button class="btn btn-ghost btn-sm" id="btnImport">导入进度</button>'
+    + '<button class="btn btn-ghost btn-sm" id="btnJsonExport">导出 JSON 备份</button>'
+    + '<button class="btn btn-ghost btn-sm" id="btnJsonImport">导入 JSON 备份</button>'
+    + '<input type="file" id="jsonFile" accept=".json,application/json" aria-label="选择 JSON 备份文件" style="display:none"></div>'
+    + '<div id="jsonPreview"></div>'
     + '<textarea id="stateTa" aria-label="进度导出码" spellcheck="false" style="width:100%;min-height:96px;margin-top:10px;'
     + 'border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--surface2);'
     + 'color:var(--text);font:12px/1.6 var(--mono)" placeholder="点「导出进度」生成导出码；或把导出码粘贴到这里再点「合并导入进度」（与现有进度合并，不覆盖）"></textarea>'
@@ -6272,6 +6401,46 @@ function bindState(){
         + (o.droppedCustom ? '；已剔除 ' + o.droppedCustom + ' 道不合格自创题' : '');
       setTimeout(() => location.reload(), 700);
     } catch(e){ msg.textContent = '导入失败：' + ((e && e.message) || e); }
+  };
+  /* V1.2e JSON 文件备份：导出下载 / 选文件先预览差异，确认后才事务导入 */
+  $('btnJsonExport').onclick = () => {
+    const text = JSON.stringify(buildJsonBackup(), null, 2);
+    const blob = new Blob([text], { type:'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ptroj-backup-' + statsDateKey(Date.now()) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    msg.textContent = 'JSON 备份已导出（' + a.download + '，' + text.length + ' 字符），包含全部学习数据、每日统计、连续复习队列与草稿。';
+  };
+  const fileInp = $('jsonFile'), preview = $('jsonPreview');
+  $('btnJsonImport').onclick = () => { fileInp.value = ''; fileInp.click(); };
+  fileInp.onchange = () => {
+    const f = fileInp.files && fileInp.files[0];
+    if (!f) return;
+    if (f.size > 10 * 1024 * 1024){ msg.textContent = '导入失败：文件过大（超过 10MB），现有进度未改动。'; return; }
+    const reader = new FileReader();
+    reader.onerror = () => { msg.textContent = '导入失败：文件读取失败，现有进度未改动。'; };
+    reader.onload = () => {
+      try {
+        const parsed = parseStateImport(String(reader.result || ''));
+        const plan = planStateImport(parsed);
+        preview.innerHTML = diffPreviewHtml(parsed, plan);
+        msg.textContent = '已校验备份文件，请查看差异预览，确认后才会导入。';
+        $('btnJsonCancel').onclick = () => { preview.innerHTML = ''; msg.textContent = '已取消导入，本地数据未改动。'; };
+        $('btnJsonConfirm').onclick = () => {
+          try {
+            const fresh = planStateImport(parsed); /* 确认时按当前本地数据重算，避免预览后数据变化 */
+            const t = applyImportPlan(fresh);
+            preview.innerHTML = '';
+            msg.textContent = 'JSON 备份合并导入成功：新增 ' + t.added + ' 条、更新 ' + t.updated
+              + ' 条、保留本地 ' + t.kept + ' 条，现有进度未被覆盖。正在刷新…';
+            setTimeout(() => location.reload(), 700);
+          } catch(e){ msg.textContent = '导入失败：' + ((e && e.message) || e); }
+        };
+      } catch(e){ preview.innerHTML = ''; msg.textContent = '导入失败：' + ((e && e.message) || e); }
+    };
+    reader.readAsText(f, 'utf-8');
   };
 }
 loadEmbedded();
