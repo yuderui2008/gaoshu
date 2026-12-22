@@ -648,6 +648,19 @@ h1.pg-t::after{content:"";position:absolute;left:0;bottom:0;width:56px;height:3p
 #dchips .chip:nth-child(5).on{background:#dc2626;border-color:#dc2626;color:#fff}
 #dchips .chip:nth-child(6).on{background:#b45309;border-color:#b45309;color:#fff}
 [data-theme="dark"] #dchips .chip:nth-child(n+2).on{color:#fff}
+/* V1.2d 时间维度统计：趋势柱状图（纯新增样式） */
+.sd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.sd-stat{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.sd-stat b{font-size:24px;font-family:var(--mono);display:block}
+.sd-stat span{font-size:13px;color:var(--text2)}
+.sd-bars{display:flex;align-items:flex-end;gap:2px;height:110px;padding:8px 2px 0;overflow-x:auto}
+.sd-col{flex:1 0 10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.sd-bar{width:70%;max-width:22px;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.sd-bar.off{background:var(--surface3)}
+.sd-solved{position:absolute;left:0;right:0;bottom:0;background:var(--ok);border-radius:3px 3px 0 0}
+.sd-lab{font-size:10px;color:var(--text2);white-space:nowrap;margin-top:4px;min-height:14px}
+.sd-range{min-height:44px;padding:6px 16px;border-radius:999px;border:1px solid var(--border);background:none;color:var(--text);cursor:pointer;font:inherit}
+.sd-range.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 /* V1.2a 题库筛选增强：知识点/状态 chips、条件条、标签按钮（纯新增样式） */
 .f-row{display:flex;align-items:flex-start;gap:8px}
 .f-label{flex:0 0 auto;font-size:13px;color:var(--text2);padding-top:13px;min-width:52px}
@@ -1273,7 +1286,7 @@ select{min-height:44px;border:1px solid var(--border);border-radius:var(--radius
     <span>去 GitHub 给作者点个 Star，支持一下，也方便以后找回这个站。</span></div>
     <a class="star-btn" href="https://github.com/yuderui2008/gaoshu" target="_blank" rel="noopener noreferrer" aria-label="去 GitHub 给作者点个 Star（新窗口打开）">⭐ 给作者点个 Star</a>
   </div>
-  PtrOJ · 指针特训营 <button type="button" id="verBtn" aria-haspopup="dialog" title="查看版本记录" style="font:inherit;color:inherit;background:none;border:1px solid var(--border);border-radius:99px;padding:2px 10px;min-height:44px;cursor:pointer">V1.2c · 版本记录</button> — 纯前端单文件网页，手机 / 电脑浏览器直接打开 ·
+  PtrOJ · 指针特训营 <button type="button" id="verBtn" aria-haspopup="dialog" title="查看版本记录" style="font:inherit;color:inherit;background:none;border:1px solid var(--border);border-radius:99px;padding:2px 10px;min-height:44px;cursor:pointer">V1.2d · 版本记录</button> — 纯前端单文件网页，手机 / 电脑浏览器直接打开 ·
 评测通道：Godbolt（主）/ Piston / Wandbox · 学习进度与提交记录保存在本机浏览器</div></footer>
 <noscript>本站需要启用 JavaScript。</noscript>
 <div class="kbd-mask" id="kbdHelp" hidden>
@@ -1301,7 +1314,8 @@ select{min-height:44px;border:1px solid var(--border);border-radius:var(--radius
       <tr><td><b>V1.1</b></td><td>增加机考板块</td></tr>
       <tr><td><b>V1.2a</b></td><td>题库筛选增强：知识点/状态/多条件组合/标签点选</td></tr>
       <tr><td><b>V1.2b</b></td><td>错题记录增强：最近错误类型/时间、历史最佳得分</td></tr>
-      <tr><td><b>V1.2c</b>（当前）</td><td>连续错题复习队列：到期优先、上下题、进度与本轮总结（V1.2 进行中）</td></tr>
+      <tr><td><b>V1.2c</b></td><td>连续错题复习队列：到期优先、上下题、进度与本轮总结</td></tr>
+      <tr><td><b>V1.2d</b>（当前）</td><td>时间维度学习统计：今日概况、7/30/90 天趋势、连续学习天数（V1.2 进行中）</td></tr>
       <tr><td><b>V1.2</b>（进行中）</td><td>题库与错题系统升级</td></tr>
       <tr><td><b>V1.3</b>（规划）</td><td>学习统计与复习机制</td></tr>
       <tr><td><b>V2.0</b>（规划）</td><td>AI 智能学习辅助</td></tr>
@@ -3688,6 +3702,164 @@ function cleanQuizCat(v){
   });
   return out;
 }
+
+/* ================= V1.2d 时间维度学习统计 =================
+   独立键 ptroj_stats_daily：{days:{'YYYY-MM-DD':{sub,solved,wrong,active}},seeded,partial}
+   日期一律用户本地日期（getFullYear/getMonth/getDate），跨午夜按提交时刻所在本地日归属，
+   连续天数用 UTC 日序号算差，避开夏令时/时区偏移把同一天拆错。
+   旧数据回填（仅键缺失或为空且已有提交记录时执行一次）：从 ptroj_subs 现有记录（≤50 条）
+   逐条计提交/错误/活跃，新解决按该窗口内每题首次 AC 计；srs.lastWrongAt 若该题该日
+   在 subs 中无错误记录则补 1 次提交+错误。subs 已满 50 条时更早历史不可见，partial=true，
+   界面标注「历史数据不完整」，不伪造。初始化绝不清空/覆盖已有键。 */
+function statsDateKey(ts){
+  const d = new Date(ts == null ? Date.now() : ts);
+  const p = n => String(n).padStart(2,'0');
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate());
+}
+function statsDayNum(key){
+  const a = String(key).split('-').map(Number);
+  return Math.round(Date.UTC(a[0], a[1]-1, a[2]) / 86400000);
+}
+function statsKeyOfNum(n){
+  const d = new Date(n * 86400000), p = x => String(x).padStart(2,'0');
+  return d.getUTCFullYear() + '-' + p(d.getUTCMonth()+1) + '-' + p(d.getUTCDate());
+}
+function cleanStatsDaily(v){
+  const out = { days:{}, seeded:0, partial:false };
+  if (!isPlainObj(v)) return out;
+  if (isPlainObj(v.days)) Object.keys(v.days).forEach(k => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !isPlainObj(v.days[k])) return;
+    const e = v.days[k];
+    const d = { sub:Math.round(cleanNum(e.sub,0,1000000,0)),
+      solved:Math.round(cleanNum(e.solved,0,1000000,0)),
+      wrong:Math.round(cleanNum(e.wrong,0,1000000,0)), active:0 };
+    d.active = (e.active || d.sub > 0) ? 1 : 0;
+    if (d.sub || d.solved || d.wrong || d.active) out.days[k] = d;
+  });
+  out.seeded = cleanNum(v.seeded, 0, 4102444800000, 0);
+  out.partial = !!v.partial;
+  return out;
+}
+function seedStatsDaily(subList, srsMap){
+  const st = { days:{}, seeded:Date.now(), partial:(subList || []).length >= 50 };
+  const day = k => st.days[k] || (st.days[k] = { sub:0, solved:0, wrong:0, active:1 });
+  const firstAc = {};
+  (subList || []).slice().sort((a,b) => a.ts - b.ts).forEach(x => {
+    if (!x.ts) return;
+    const d = day(statsDateKey(x.ts));
+    d.sub++;
+    if (x.v === 'AC'){ if (!firstAc[x.pid]){ firstAc[x.pid] = 1; d.solved++; } }
+    else d.wrong++;
+  });
+  Object.keys(srsMap || {}).forEach(pid => {
+    const lw = srsMap[pid] && srsMap[pid].lastWrongAt;
+    if (!lw) return;
+    const k = statsDateKey(lw);
+    const covered = (subList || []).some(x => x.pid === pid && x.v !== 'AC' && statsDateKey(x.ts) === k);
+    if (!covered){ const d = day(k); d.sub++; d.wrong++; }
+  });
+  return st;
+}
+let statsDaily = cleanStatsDaily(safeParse('ptroj_stats_daily', null));
+function saveStatsDaily(){ try { store.set('ptroj_stats_daily', JSON.stringify(statsDaily)); } catch(e){} }
+function ensureStatsDaily(){
+  const raw = store.get('ptroj_stats_daily');
+  statsDaily = cleanStatsDaily(safeParse('ptroj_stats_daily', null));
+  if (raw == null || (!Object.keys(statsDaily.days).length && subs.length)){
+    statsDaily = seedStatsDaily(subs, srs);
+    saveStatsDaily();
+  }
+}
+/* 有效提交增量记录：verdict 仅 AC/WA/CE/RE/TLE，ERR/网络异常/取消根本不进调用点，这里再挡一层。
+   isNewSolved 由调用方按提交前 solved 状态判定，重复 AC 不重复计新解决。同一事件只调用一次。 */
+function statsRecord(verdict, isNewSolved, ts){
+  if (verdict !== 'AC' && verdict !== 'WA' && verdict !== 'CE' && verdict !== 'RE' && verdict !== 'TLE') return;
+  const k = statsDateKey(ts);
+  const d = statsDaily.days[k] || (statsDaily.days[k] = { sub:0, solved:0, wrong:0, active:1 });
+  d.sub++; d.active = 1;
+  if (verdict === 'AC'){ if (isNewSolved) d.solved++; } else d.wrong++;
+  saveStatsDaily();
+}
+function statsStreaks(todayKey){
+  const nums = Object.keys(statsDaily.days)
+    .filter(k => statsDaily.days[k].active || statsDaily.days[k].sub > 0)
+    .map(statsDayNum).sort((a,b) => a - b);
+  const set = new Set(nums);
+  let longest = 0, run = 0, prev = null;
+  nums.forEach(n => { run = (prev != null && n === prev + 1) ? run + 1 : 1; prev = n; if (run > longest) longest = run; });
+  const t = statsDayNum(todayKey || statsDateKey());
+  let cur = 0, start = set.has(t) ? t : (set.has(t-1) ? t-1 : null);
+  if (start != null){ let n = start; while (set.has(n)){ cur++; n--; } }
+  return { current:cur, longest, activeDays:nums.length,
+    last:nums.length ? statsKeyOfNum(nums[nums.length-1]) : null };
+}
+let _statsRange = 30;
+function statsDailyHtml(){
+  const today = statsDateKey();
+  const td = statsDaily.days[today] || { sub:0, solved:0, wrong:0, active:0 };
+  const streak = statsStreaks(today);
+  const totSub = Object.values(statsDaily.days).reduce((a,d) => a + d.sub, 0);
+  const partialNote = statsDaily.partial
+    ? '<p class="muted" style="margin:6px 0 0">历史数据不完整：每日统计自 V1.2d 起增量记录，升级前仅按最近 50 条提交记录与错题最近错误时间回填，更早的提交不在统计内（累计已解决按真实解决状态计，不受影响）。</p>' : '';
+  const stat = (v, lab) => '<div class="sd-stat"><b>' + v + '</b><span>' + lab + '</span></div>';
+  let h = '<div class="card" id="statsDaily"><h3 style="margin-top:0">学习统计 · 时间维度</h3>'
+    + '<p style="margin:0 0 4px"><b>今日概况</b>（' + today + '）· ' + (td.active ? '今天已学习 ✓' : '今天还没学习') + '</p>'
+    + '<div class="sd-grid">'
+    + stat(td.sub, '今日提交次数') + stat(td.solved, '今日新解决题目')
+    + stat(td.wrong, '今日新增错题') + stat(td.active ? '已学习' : '未学习', '今日学习状态')
+    + '</div>'
+    + '<p style="margin:10px 0 4px"><b>学习连续性与总览</b></p>'
+    + '<div class="sd-grid">'
+    + stat(streak.current + ' 天', '当前连续学习') + stat(streak.longest + ' 天', '历史最长连续')
+    + stat(streak.activeDays + ' 天', '累计活跃学习天数')
+    + stat(totSub + (statsDaily.partial ? '+' : ''), '累计提交次数' + (statsDaily.partial ? '（历史不完整）' : ''))
+    + stat(solvedCount(), '累计解决题目数')
+    + stat(streak.last || '—', '最近一次学习日期')
+    + '</div>'
+    + '<p style="margin:10px 0 4px"><b>学习趋势</b> <span class="muted">柱=每日提交，绿色段=当日新解决，悬停看明细</span></p>'
+    + '<div class="btns" style="margin:0 0 6px">'
+    + [7,30,90].map(n => '<button type="button" class="sd-range' + (_statsRange === n ? ' on' : '')
+        + '" data-sdrange="' + n + '">最近 ' + n + ' 天</button>').join('')
+    + '</div><div id="sdTrend">' + statsTrendHtml(_statsRange) + '</div>'
+    + partialNote + '</div>';
+  return h;
+}
+function statsTrendHtml(n){
+  const t = statsDayNum(statsDateKey());
+  const rows = [];
+  for (let i = n - 1; i >= 0; i--){
+    const k = statsKeyOfNum(t - i);
+    const d = statsDaily.days[k] || { sub:0, solved:0, wrong:0, active:0 };
+    rows.push({ k, sub:d.sub, solved:d.solved, wrong:d.wrong, active:!!d.active });
+  }
+  const max = Math.max(1, ...rows.map(r => r.sub));
+  const tot = rows.reduce((a,r) => ({ sub:a.sub+r.sub, solved:a.solved+r.solved, act:a.act+(r.active?1:0) }),
+    { sub:0, solved:0, act:0 });
+  const labelEvery = n <= 7 ? 1 : n <= 30 ? 5 : 15;
+  return '<div class="sd-bars" role="img" aria-label="最近 ' + n + ' 天共提交 ' + tot.sub
+    + ' 次，新解决 ' + tot.solved + ' 题，活跃 ' + tot.act + ' 天">'
+    + rows.map((r, i) => {
+        const hpct = r.sub ? Math.max(6, Math.round(r.sub / max * 100)) : 2;
+        const spct = r.sub ? Math.round(Math.min(r.solved, r.sub) / r.sub * 100) : 0;
+        return '<div class="sd-col" title="' + r.k + '：提交 ' + r.sub + '，新解决 ' + r.solved
+          + '，新增错题 ' + r.wrong + (r.active ? '，已学习' : '，未学习') + '">'
+          + '<div class="sd-bar' + (r.sub ? '' : ' off') + '" style="height:' + hpct + '%">'
+          + (spct ? '<div class="sd-solved" style="height:' + spct + '%"></div>' : '') + '</div>'
+          + '<div class="sd-lab">' + ((i % labelEvery === 0 || i === rows.length - 1) ? r.k.slice(5) : '') + '</div></div>';
+      }).join('')
+    + '</div><p class="muted" style="margin:4px 0 0">最近 ' + n + ' 天：提交 ' + tot.sub
+    + ' 次 · 新解决 ' + tot.solved + ' 题 · 活跃 ' + tot.act + ' 天</p>';
+}
+function bindStatsDaily(){
+  document.querySelectorAll('[data-sdrange]').forEach(b => {
+    b.onclick = () => {
+      _statsRange = Number(b.getAttribute('data-sdrange')) || 30;
+      const el = $('sdTrend'); if (el) el.innerHTML = statsTrendHtml(_statsRange);
+      document.querySelectorAll('[data-sdrange]').forEach(x =>
+        x.classList.toggle('on', Number(x.getAttribute('data-sdrange')) === _statsRange));
+    };
+  });
+}
 let solved = cleanBoolMap(safeParse('ptroj_solved', {}));
 let subs = cleanSubs(safeParse('ptroj_subs', []));
 let readSet = cleanRead(safeParse('ptroj_read', [0]));
@@ -3729,6 +3901,7 @@ if (!store.get('ptroj_srs') && subs.length){
   tried.forEach(id => { if (!solved[id]) srs[id] = { stage:0, due:Date.now(), wrongs:subs.filter(x => x.pid === id && x.v !== 'AC').length || 1 }; });
   if (Object.keys(srs).length) saveSrs();
 }
+ensureStatsDaily(); /* V1.2d：键缺失时按现有记录回填一次，已有键原样保留 */
 const byId = {}; PROBLEMS.forEach(p => byId[p.id] = p);
 /* ================= 技能树 / 掌握度 / 收藏 / 复盘 / 概念类别（2026-12-20） ================= */
 /* 每题只归入一个主专题，8 个节点正好覆盖全部 84 道内置题，掌握度不重复计数 */
@@ -3777,6 +3950,7 @@ function reloadStateFromStore(){
   edFont = cleanNum(parseFloat(store.get('ptroj_edfont')), 11, 19, 12.5);
   if (typeof cleanAch === 'function') achState = cleanAch(safeParse('ptroj_ach', {}));
   if (typeof cleanSelfTest === 'function') selfTestState = cleanSelfTest(safeParse('ptroj_selftest', {}));
+  ensureStatsDaily();
 }
 function saveNotes(){ try { store.set('ptroj_notes', JSON.stringify(notes)); } catch(e){} }
 function saveFavs(){ try { store.set('ptroj_favs', JSON.stringify(favs)); } catch(e){} }
@@ -4530,6 +4704,7 @@ async function submitJudge(p){
   subs.unshift({ ts: Date.now(), pid: p.id, v: r.verdict, score, pass, total: n });
   saveSubs();
   srsRecord(p.id, pass === n && r.verdict === 'AC', r.verdict, score);
+  statsRecord(r.verdict, score === 100 && !wasSolved); /* V1.2d 每日统计 */
   reviewQueueNote(p.id, r.verdict, score); /* V1.2c：只记本轮结果，不改复习算法 */
   done();
 }
@@ -5756,7 +5931,7 @@ function viewLearn(i){
 }
 
 function viewStatus(){
-  let h = '<h1 class="pg-t">提交记录</h1>' + (featureOn('sprint') ? sprintHistoryHtml() : '') + (featureOn('skilltree') ? skillTreeHtml() : '') + (featureOn('achievements') ? achievementHtml() : '') + (featureOn('mastery') ? masteryHtml() : '') + (featureOn('quizcat') ? quizCatHtml() : '') + (featureOn('favs') ? favListHtml() : '') + (featureOn('notes') ? notesListHtml() : '');
+  let h = '<h1 class="pg-t">提交记录</h1>' + statsDailyHtml() + (featureOn('sprint') ? sprintHistoryHtml() : '') + (featureOn('skilltree') ? skillTreeHtml() : '') + (featureOn('achievements') ? achievementHtml() : '') + (featureOn('mastery') ? masteryHtml() : '') + (featureOn('quizcat') ? quizCatHtml() : '') + (featureOn('favs') ? favListHtml() : '') + (featureOn('notes') ? notesListHtml() : '');
   if (!subs.length){
     h += '<div class="empty-state"><span class="es-ico" aria-hidden="true">📝</span><b>还没有提交记录</b>'
       + '<p>去题库写第一题吧，提交后这里会记录每次评测结果，错题自动进间隔复习。</p>'
@@ -5789,21 +5964,22 @@ function viewStatus(){
       + '</tbody></table></div>';
   }
   APP.innerHTML = h;
+  bindStatsDaily();
   APP.insertAdjacentHTML('beforeend', stateSection());
   bindState();
   const clr = $('clrSubs');
   if (clr){
     let armed = false;
     clr.onclick = () => {
-      if (!armed){ armed = true; clr.textContent = '再点一次确认：提交、已解决、错题本都会清（笔记/收藏保留）'; return; }
-      subs = []; solved = {}; srs = {}; saveSubs(); saveSolved(); saveSrs(); viewStatus();
+      if (!armed){ armed = true; clr.textContent = '再点一次确认：提交、已解决、错题本、每日统计都会清（笔记/收藏保留）'; return; }
+      subs = []; solved = {}; srs = {}; statsDaily = { days:{}, seeded:Date.now(), partial:false }; saveSubs(); saveSolved(); saveSrs(); saveStatsDaily(); viewStatus();
     };
   }
 }
 
 /* ================= 路由 ================= */
 /* ================= 进度迁移（导出 / 导入 / 内嵌初始化） ================= */
-const STATE_KEYS = ['ptroj_solved','ptroj_subs','ptroj_read','ptroj_quiz','ptroj_theme','ptroj_srs','ptroj_v2','ptroj_notes','ptroj_favs','ptroj_quizcat','ptroj_edfont','ptroj_custom_problems','ptroj_features','ptroj_v3','ptroj_sprint','ptroj_sprint_session','ptroj_ach','ptroj_selftest','ptroj_exam_mock','ptroj_exam_mock_session','ptroj_review_queue'];
+const STATE_KEYS = ['ptroj_solved','ptroj_subs','ptroj_read','ptroj_quiz','ptroj_theme','ptroj_srs','ptroj_v2','ptroj_notes','ptroj_favs','ptroj_quizcat','ptroj_edfont','ptroj_custom_problems','ptroj_features','ptroj_v3','ptroj_sprint','ptroj_sprint_session','ptroj_ach','ptroj_selftest','ptroj_exam_mock','ptroj_exam_mock_session','ptroj_review_queue','ptroj_stats_daily'];
 function collectState(){
   const st = {};
   STATE_KEYS.forEach(k => { const v = store.get(k); if (v != null) st[k] = v; });
@@ -5959,6 +6135,20 @@ function mergeStateData(cur, imp){
         if (isPlainObj(a) && isPlainObj(b)) merged = JSON.stringify(Object.assign({}, b, a)); /* 现有优先 */
         break;
       }
+      case 'ptroj_stats_daily': {
+        /* V1.2d：按日期逐字段取大，同一备份重复导入不重复计数；partial 任一为真则保留标注 */
+        const a = cleanStatsDaily(parseStateVal(cRaw, null));
+        const b = cleanStatsDaily(parseStateVal(iRaw, null));
+        Object.keys(b.days).forEach(k => {
+          const x = a.days[k], y = b.days[k];
+          if (!x){ a.days[k] = y; return; }
+          a.days[k] = { sub:Math.max(x.sub,y.sub), solved:Math.max(x.solved,y.solved),
+            wrong:Math.max(x.wrong,y.wrong), active:(x.active||y.active)?1:0 };
+        });
+        a.partial = a.partial || b.partial;
+        a.seeded = a.seeded || b.seeded;
+        merged = JSON.stringify(a); break;
+      }
       default:
         merged = null; /* ptroj_theme/ptroj_edfont/ptroj_v2/ptroj_v3/ptroj_sprint_session/ptroj_review_queue 保留现有（会话类，现有缺失才用导入的） */
     }
@@ -5979,7 +6169,7 @@ function applyStateText(txt){
     throw new Error('不是有效的 PtrOJ 进度数据');
   const d = o.data;
   /* 先全部校验再写入：以前 data 是字符串会假报成功、值是对象会存成 "[object Object]" 污染进度 */
-  const objKeys = ['ptroj_solved','ptroj_srs','ptroj_notes','ptroj_favs','ptroj_quizcat','ptroj_features','ptroj_sprint','ptroj_sprint_session','ptroj_ach','ptroj_selftest','ptroj_exam_mock','ptroj_exam_mock_session','ptroj_review_queue'];
+  const objKeys = ['ptroj_solved','ptroj_srs','ptroj_notes','ptroj_favs','ptroj_quizcat','ptroj_features','ptroj_sprint','ptroj_sprint_session','ptroj_ach','ptroj_selftest','ptroj_exam_mock','ptroj_exam_mock_session','ptroj_review_queue','ptroj_stats_daily'];
   const arrKeys = ['ptroj_subs','ptroj_read','ptroj_custom_problems'];
   const imp = {};
   STATE_KEYS.forEach(k => {
@@ -6549,11 +6739,13 @@ async function sprintSubmit(sess, auto){
   if ((location.hash || '').indexOf('#/sprint') === 0) sprintReport(sess);
 }
 function sprintRecordProg(r){
+  const wasSolved = !!solved[r.pid]; /* V1.2d：提交前状态判定新解决，重复 AC 不重复计 */
   subs.unshift({ ts:Date.now(), pid:r.pid, v:r.verdict,
     score:Math.round(r.pass / r.total * 100), pass:r.pass, total:r.total });
   saveSubs();
   if (r.verdict === 'AC' && !solved[r.pid]){ solved[r.pid] = true; saveSolved(); }
   srsRecord(r.pid, r.verdict === 'AC', r.verdict, Math.round(r.pass / r.total * 100));
+  statsRecord(r.verdict, r.verdict === 'AC' && !wasSolved); /* ERR 不进这里，statsRecord 内亦挡 */
 }
 function sprintReport(sess){
   const r = sess.result;
