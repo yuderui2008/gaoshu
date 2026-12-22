@@ -1273,7 +1273,7 @@ select{min-height:44px;border:1px solid var(--border);border-radius:var(--radius
     <span>去 GitHub 给作者点个 Star，支持一下，也方便以后找回这个站。</span></div>
     <a class="star-btn" href="https://github.com/yuderui2008/gaoshu" target="_blank" rel="noopener noreferrer" aria-label="去 GitHub 给作者点个 Star（新窗口打开）">⭐ 给作者点个 Star</a>
   </div>
-  PtrOJ · 指针特训营 <button type="button" id="verBtn" aria-haspopup="dialog" title="查看版本记录" style="font:inherit;color:inherit;background:none;border:1px solid var(--border);border-radius:99px;padding:2px 10px;min-height:44px;cursor:pointer">V1.2a · 版本记录</button> — 纯前端单文件网页，手机 / 电脑浏览器直接打开 ·
+  PtrOJ · 指针特训营 <button type="button" id="verBtn" aria-haspopup="dialog" title="查看版本记录" style="font:inherit;color:inherit;background:none;border:1px solid var(--border);border-radius:99px;padding:2px 10px;min-height:44px;cursor:pointer">V1.2b · 版本记录</button> — 纯前端单文件网页，手机 / 电脑浏览器直接打开 ·
 评测通道：Godbolt（主）/ Piston / Wandbox · 学习进度与提交记录保存在本机浏览器</div></footer>
 <noscript>本站需要启用 JavaScript。</noscript>
 <div class="kbd-mask" id="kbdHelp" hidden>
@@ -1299,7 +1299,8 @@ select{min-height:44px;border:1px solid var(--border);border-radius:var(--radius
     <table>
       <tr><td><b>V1</b></td><td>原始学习平台，84 道指针题</td></tr>
       <tr><td><b>V1.1</b></td><td>增加机考板块</td></tr>
-      <tr><td><b>V1.2a</b>（当前）</td><td>题库筛选增强：知识点/状态/多条件组合/标签点选（V1.2 进行中）</td></tr>
+      <tr><td><b>V1.2a</b></td><td>题库筛选增强：知识点/状态/多条件组合/标签点选</td></tr>
+      <tr><td><b>V1.2b</b>（当前）</td><td>错题记录增强：最近错误类型/时间、历史最佳得分（V1.2 进行中）</td></tr>
       <tr><td><b>V1.2</b>（进行中）</td><td>题库与错题系统升级</td></tr>
       <tr><td><b>V1.3</b>（规划）</td><td>学习统计与复习机制</td></tr>
       <tr><td><b>V2.0</b>（规划）</td><td>AI 智能学习辅助</td></tr>
@@ -3650,8 +3651,17 @@ function cleanSrs(v){
   const out = {};
   if (isPlainObj(v)) Object.keys(v).forEach(k => {
     const e = v[k];
-    if (isPlainObj(e)) out[k] = { stage: Math.round(cleanNum(e.stage, 0, 10, 0)),
+    if (!isPlainObj(e)) return;
+    const o = { stage: Math.round(cleanNum(e.stage, 0, 10, 0)),
       due: cleanNum(e.due, 0, 4102444800000, 0), wrongs: Math.round(cleanNum(e.wrongs, 0, 100000, 0)) };
+    /* V1.2b 可选字段：旧数据缺失时保持缺失，不洗掉也不强填 */
+    if (e.lastVerdict === 'WA' || e.lastVerdict === 'CE' || e.lastVerdict === 'RE' || e.lastVerdict === 'TLE')
+      o.lastVerdict = e.lastVerdict;
+    const lw = cleanNum(e.lastWrongAt, 0, 4102444800000, 0);
+    if (lw) o.lastWrongAt = lw;
+    if (e.bestScore != null && Number.isFinite(Number(e.bestScore)))
+      o.bestScore = Math.round(cleanNum(e.bestScore, 0, 100, 0));
+    out[k] = o;
   });
   return out;
 }
@@ -3683,14 +3693,24 @@ let readSet = cleanRead(safeParse('ptroj_read', [0]));
 let srs = cleanSrs(safeParse('ptroj_srs', {}));
 const SRS_DAYS = [1, 3, 7, 21];
 function saveSrs(){ try{ store.set('ptroj_srs', JSON.stringify(srs)); }catch(e){} try { bumpStats(); } catch(e){} }
-function srsRecord(pid, ok){
+/* verdict/score 为 V1.2b 新增可选参数：verdict ∈ WA/CE/RE/TLE（AC 时忽略），
+   score 为单题 0–100 分（通过测试点比例，与提交记录 score 同制；整卷 20/16 分仅展示换算）。
+   通道故障（ERR/抛错）调用方根本不进这里，不记错。旧调用不传参行为不变。 */
+function srsRecord(pid, ok, verdict, score){
   const now = Date.now(), day = 86400000;
+  const sc = (score != null && Number.isFinite(Number(score)))
+    ? Math.max(0, Math.min(100, Math.round(Number(score)))) : null;
   if (!ok){
     const e = srs[pid] || { stage:0, due:0, wrongs:0 };
     e.stage = 0; e.due = now + SRS_DAYS[0] * day; e.wrongs = (e.wrongs || 0) + 1;
+    if (verdict === 'WA' || verdict === 'CE' || verdict === 'RE' || verdict === 'TLE'){
+      e.lastVerdict = verdict; e.lastWrongAt = now;
+    }
+    if (sc != null) e.bestScore = Math.max(e.bestScore || 0, sc); /* 只升不降 */
     srs[pid] = e;
   } else if (srs[pid]){
     const e = srs[pid];
+    if (sc != null) e.bestScore = Math.max(e.bestScore || 0, sc);
     e.stage = (e.stage || 0) + 1;
     if (e.stage >= SRS_DAYS.length) delete srs[pid]; /* 过完 21 天轮，毕业 */
     else e.due = now + SRS_DAYS[e.stage] * day;
@@ -4508,7 +4528,7 @@ async function submitJudge(p){
   }
   subs.unshift({ ts: Date.now(), pid: p.id, v: r.verdict, score, pass, total: n });
   saveSubs();
-  srsRecord(p.id, pass === n && r.verdict === 'AC');
+  srsRecord(p.id, pass === n && r.verdict === 'AC', r.verdict, score);
   done();
 }
 async function doRun(){
@@ -5601,9 +5621,12 @@ function viewStatus(){
   if (srsIds.length){
     h += '<h2>错题本（间隔复习 1/3/7/21 天）</h2>'
       + '<div class="card table-card" style="padding:4px 12px;overflow-x:auto"><table class="tbl"><thead><tr>'
-      + '<th scope="col">题目</th><th scope="col">错过次数</th><th scope="col">当前轮次</th><th scope="col">下次复习</th></tr></thead><tbody>'
+      + '<th scope="col">题目</th><th scope="col">错过次数</th><th scope="col">最近错误类型</th><th scope="col">最近错误时间</th><th scope="col">历史最佳得分</th><th scope="col">当前轮次</th><th scope="col">下次复习</th></tr></thead><tbody>'
       + srsIds.map(id => '<tr><td><a href="#/problem/' + id + '">' + id + ' ' + esc(byId[id].title) + '</a></td>'
         + '<td class="mono">' + (srs[id].wrongs || 1) + '</td>'
+        + '<td>' + (srs[id].lastVerdict ? '<span class="tp-s st-' + esc(srs[id].lastVerdict) + '" style="min-width:auto">' + esc(srs[id].lastVerdict) + '</span>' : '<span class="dim">—</span>') + '</td>'
+        + '<td class="mono dim">' + (srs[id].lastWrongAt ? fmtTime(srs[id].lastWrongAt) : '—') + '</td>'
+        + '<td class="mono">' + (srs[id].bestScore != null ? srs[id].bestScore + ' / 100' : '—') + '</td>'
         + '<td class="mono">' + SRS_DAYS[Math.min(srs[id].stage || 0, 3)] + ' 天轮</td>'
         + '<td class="mono dim">' + (srs[id].due <= Date.now() ? '今天到期' : fmtTime(srs[id].due)) + '</td></tr>').join('')
       + '</tbody></table></div>';
@@ -5683,7 +5706,15 @@ function mergeStateData(cur, imp){
           const a = m[id], b = im[id];
           if (!a){ m[id] = b; return; }
           const pick = (b.stage > a.stage || (b.stage === a.stage && b.due > a.due)) ? b : a;
-          m[id] = { stage: pick.stage, due: pick.due, wrongs: Math.max(a.wrongs || 0, b.wrongs || 0) };
+          const o = { stage: pick.stage, due: pick.due, wrongs: Math.max(a.wrongs || 0, b.wrongs || 0) };
+          /* V1.2b：bestScore 取大、lastWrongAt 取新、lastVerdict 随最新一次 */
+          if (a.bestScore != null || b.bestScore != null)
+            o.bestScore = Math.max(a.bestScore || 0, b.bestScore || 0);
+          const newer = (b.lastWrongAt || 0) > (a.lastWrongAt || 0) ? b : a;
+          if (newer.lastWrongAt) o.lastWrongAt = newer.lastWrongAt;
+          if (newer.lastVerdict) o.lastVerdict = newer.lastVerdict;
+          else if ((a.lastVerdict || b.lastVerdict)) o.lastVerdict = a.lastVerdict || b.lastVerdict;
+          m[id] = o;
         });
         merged = JSON.stringify(m); break;
       }
@@ -6365,7 +6396,7 @@ function sprintRecordProg(r){
     score:Math.round(r.pass / r.total * 100), pass:r.pass, total:r.total });
   saveSubs();
   if (r.verdict === 'AC' && !solved[r.pid]){ solved[r.pid] = true; saveSolved(); }
-  srsRecord(r.pid, r.verdict === 'AC');
+  srsRecord(r.pid, r.verdict === 'AC', r.verdict, Math.round(r.pass / r.total * 100));
 }
 function sprintReport(sess){
   const r = sess.result;
