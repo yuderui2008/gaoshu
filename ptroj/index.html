@@ -1262,7 +1262,7 @@ select{min-height:44px;border:1px solid var(--border);border-radius:var(--radius
     <span>去 GitHub 给作者点个 Star，支持一下，也方便以后找回这个站。</span></div>
     <a class="star-btn" href="https://github.com/yuderui2008/gaoshu" target="_blank" rel="noopener noreferrer" aria-label="去 GitHub 给作者点个 Star（新窗口打开）">⭐ 给作者点个 Star</a>
   </div>
-  PtrOJ · 指针特训营 — 纯前端单文件网页，手机 / 电脑浏览器直接打开 ·
+  PtrOJ · 指针特训营 <button type="button" id="verBtn" aria-haspopup="dialog" title="查看版本记录" style="font:inherit;color:inherit;background:none;border:1px solid var(--border);border-radius:99px;padding:2px 10px;min-height:44px;cursor:pointer">V1.1 · 版本记录</button> — 纯前端单文件网页，手机 / 电脑浏览器直接打开 ·
 评测通道：Godbolt（主）/ Piston / Wandbox · 学习进度与提交记录保存在本机浏览器</div></footer>
 <noscript>本站需要启用 JavaScript。</noscript>
 <div class="kbd-mask" id="kbdHelp" hidden>
@@ -1280,6 +1280,20 @@ select{min-height:44px;border:1px solid var(--border);border-radius:var(--radius
       <tr><td><kbd>Esc</kbd></td><td>关闭本帮助</td></tr>
     </table>
     <div class="btns" style="margin-top:14px"><button class="btn btn-sm" id="kbdClose">知道了</button></div>
+  </div>
+</div>
+<div class="kbd-mask" id="verHelp" hidden>
+  <div class="kbd-card" role="dialog" aria-modal="true" aria-labelledby="verHelpT">
+    <h2 id="verHelpT">版本记录</h2>
+    <table>
+      <tr><td><b>V1</b></td><td>原始学习平台，84 道指针题</td></tr>
+      <tr><td><b>V1.1</b>（当前）</td><td>增加机考板块</td></tr>
+      <tr><td><b>V1.2</b>（规划）</td><td>题库与错题系统升级</td></tr>
+      <tr><td><b>V1.3</b>（规划）</td><td>学习统计与复习机制</td></tr>
+      <tr><td><b>V2.0</b>（规划）</td><td>AI 智能学习辅助</td></tr>
+    </table>
+    <p style="margin:12px 0 0;font-size:13px;color:var(--text2)">每次升级都让网站更强，但绝不牺牲已经完成的成果：只增量升级、不删功能、保护学习数据。</p>
+    <div class="btns" style="margin-top:14px"><button class="btn btn-sm" id="verClose">知道了</button></div>
   </div>
 </div>
 <div id="kbdToast" role="status" aria-live="polite"></div>
@@ -6435,10 +6449,23 @@ function toggleKbdHelp(force){
   if (b) b.onclick = () => toggleKbdHelp(false);
   if (m) m.addEventListener('click', e => { if (e.target === m) toggleKbdHelp(false); });
 })();
+/* 版本记录弹窗（V1.1 新增，纯展示，不动路由/题库/进度） */
+function toggleVerHelp(force){
+  const m = $('verHelp'); if (!m) return;
+  const show = force != null ? force : m.hidden;
+  m.hidden = !show;
+  if (show){ const b = $('verClose'); if (b) b.focus(); }
+}
+(function bindVerHelp(){
+  const m = $('verHelp'), b = $('verClose'), o = $('verBtn');
+  if (o) o.onclick = () => toggleVerHelp(true);
+  if (b) b.onclick = () => toggleVerHelp(false);
+  if (m) m.addEventListener('click', e => { if (e.target === m) toggleVerHelp(false); });
+})();
 document.addEventListener('keydown', e => {
   const tag = (e.target && e.target.tagName) || '';
   const typing = /INPUT|TEXTAREA|SELECT/.test(tag) || (e.target && e.target.isContentEditable);
-  if (e.key === 'Escape'){ toggleKbdHelp(false); return; }
+  if (e.key === 'Escape'){ toggleKbdHelp(false); toggleVerHelp(false); return; }
   if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')){
     const ta = $('codeTa');
     if (ta){
