@@ -1273,7 +1273,7 @@ select{min-height:44px;border:1px solid var(--border);border-radius:var(--radius
     <span>去 GitHub 给作者点个 Star，支持一下，也方便以后找回这个站。</span></div>
     <a class="star-btn" href="https://github.com/yuderui2008/gaoshu" target="_blank" rel="noopener noreferrer" aria-label="去 GitHub 给作者点个 Star（新窗口打开）">⭐ 给作者点个 Star</a>
   </div>
-  PtrOJ · 指针特训营 <button type="button" id="verBtn" aria-haspopup="dialog" title="查看版本记录" style="font:inherit;color:inherit;background:none;border:1px solid var(--border);border-radius:99px;padding:2px 10px;min-height:44px;cursor:pointer">V1.2b · 版本记录</button> — 纯前端单文件网页，手机 / 电脑浏览器直接打开 ·
+  PtrOJ · 指针特训营 <button type="button" id="verBtn" aria-haspopup="dialog" title="查看版本记录" style="font:inherit;color:inherit;background:none;border:1px solid var(--border);border-radius:99px;padding:2px 10px;min-height:44px;cursor:pointer">V1.2c · 版本记录</button> — 纯前端单文件网页，手机 / 电脑浏览器直接打开 ·
 评测通道：Godbolt（主）/ Piston / Wandbox · 学习进度与提交记录保存在本机浏览器</div></footer>
 <noscript>本站需要启用 JavaScript。</noscript>
 <div class="kbd-mask" id="kbdHelp" hidden>
@@ -1300,7 +1300,8 @@ select{min-height:44px;border:1px solid var(--border);border-radius:var(--radius
       <tr><td><b>V1</b></td><td>原始学习平台，84 道指针题</td></tr>
       <tr><td><b>V1.1</b></td><td>增加机考板块</td></tr>
       <tr><td><b>V1.2a</b></td><td>题库筛选增强：知识点/状态/多条件组合/标签点选</td></tr>
-      <tr><td><b>V1.2b</b>（当前）</td><td>错题记录增强：最近错误类型/时间、历史最佳得分（V1.2 进行中）</td></tr>
+      <tr><td><b>V1.2b</b></td><td>错题记录增强：最近错误类型/时间、历史最佳得分</td></tr>
+      <tr><td><b>V1.2c</b>（当前）</td><td>连续错题复习队列：到期优先、上下题、进度与本轮总结（V1.2 进行中）</td></tr>
       <tr><td><b>V1.2</b>（进行中）</td><td>题库与错题系统升级</td></tr>
       <tr><td><b>V1.3</b>（规划）</td><td>学习统计与复习机制</td></tr>
       <tr><td><b>V2.0</b>（规划）</td><td>AI 智能学习辅助</td></tr>
@@ -4529,6 +4530,7 @@ async function submitJudge(p){
   subs.unshift({ ts: Date.now(), pid: p.id, v: r.verdict, score, pass, total: n });
   saveSubs();
   srsRecord(p.id, pass === n && r.verdict === 'AC', r.verdict, score);
+  reviewQueueNote(p.id, r.verdict, score); /* V1.2c：只记本轮结果，不改复习算法 */
   done();
 }
 async function doRun(){
@@ -4839,7 +4841,160 @@ function reviewCard(){
     const next = Math.min(...Object.keys(srs).filter(id => byId[id]).map(id => srs[id].due));
     h += '<p style="margin:0">今日无到期错题。错题本共 ' + total + ' 道，下一批 ' + fmtTime(next) + ' 到期。</p>';
   }
+  h += '<div class="btns" style="margin-top:10px"><a class="btn btn-sm" style="min-height:44px;display:inline-flex;align-items:center" href="#/review">开始连续复习' + (due.length ? '（到期 ' + due.length + ' 道）' : '') + '</a></div>';
   return h + '</div>';
+}
+
+/* ================= V1.2c 连续错题复习队列 =================
+   只新增复习入口，不改 1/3/7/21 算法：队列进度存独立键 ptroj_review_queue，
+   不写 ptroj_srs；打开/切换题目不标记解决，只有判题成功走原有 srsRecord。 */
+function cleanReviewQueue(v){
+  if (!isPlainObj(v) || !Array.isArray(v.ids)) return null;
+  const seen = {}, ids = [];
+  v.ids.forEach(id => { if (typeof id === 'string' && byId[id] && !seen[id]){ seen[id] = 1; ids.push(id); } });
+  if (!ids.length) return null;
+  const results = {};
+  if (isPlainObj(v.results)) Object.keys(v.results).forEach(id => {
+    const r = v.results[id];
+    if (seen[id] && isPlainObj(r) && ['AC','WA','CE','RE','TLE'].indexOf(r.v) >= 0)
+      results[id] = { v:r.v, score:Math.round(cleanNum(r.score, 0, 100, 0)), ts:cleanNum(r.ts, 0, 4102444800000, 0) };
+  });
+  return { ids, idx:Math.max(0, Math.min(ids.length - 1, Math.floor(Number(v.idx) || 0))),
+    startedAt:cleanNum(v.startedAt, 0, 4102444800000, 0),
+    includeFuture:!!v.includeFuture, finished:!!v.finished, results };
+}
+function loadReviewQueue(){
+  try { return cleanReviewQueue(JSON.parse(store.get('ptroj_review_queue') || 'null')); }
+  catch(e){ return null; }
+}
+function saveReviewQueue(q){
+  if (q) store.set('ptroj_review_queue', JSON.stringify(q));
+  else store.remove('ptroj_review_queue');
+}
+/* 队列生成：只取错题本内题目（已毕业/无需复习的不进队），到期优先，
+   同组按到期时间升序、累计错误次数降序；Set 语义去重，同题只出现一次。 */
+function buildReviewQueue(includeFuture){
+  const now = Date.now();
+  const ids = Object.keys(srs).filter(id => byId[id]);
+  const byPri = (a, b) => (srs[a].due - srs[b].due) || ((srs[b].wrongs || 0) - (srs[a].wrongs || 0));
+  const due = ids.filter(id => srs[id].due <= now).sort(byPri);
+  if (!includeFuture) return due;
+  const future = ids.filter(id => srs[id].due > now).sort(byPri);
+  return [...new Set(due.concat(future))];
+}
+function startReviewQueue(includeFuture){
+  const ids = buildReviewQueue(includeFuture);
+  if (!ids.length){ saveReviewQueue(null); location.hash = '#/review'; return; }
+  saveReviewQueue({ ids, idx:0, startedAt:Date.now(), includeFuture:!!includeFuture, finished:false, results:{} });
+  location.hash = '#/problem/' + ids[0];
+}
+/* 判题完成后记录本轮结果（仅队列内题目）；网络异常/取消根本不进 submitJudge 记录段，不会到这里 */
+function reviewQueueNote(pid, verdict, score){
+  const q = loadReviewQueue();
+  if (!q || q.finished || q.ids.indexOf(pid) < 0) return;
+  if (['AC','WA','CE','RE','TLE'].indexOf(verdict) < 0) return;
+  q.results[pid] = { v:verdict, score:Math.max(0, Math.min(100, Math.round(Number(score) || 0))), ts:Date.now() };
+  saveReviewQueue(q);
+}
+function reviewMetaHtml(id){
+  const e = srs[id];
+  if (!e) return '<span class="muted">已不在错题本（可能已毕业）</span>';
+  return (e.lastVerdict ? '最近错误 <span class="tp-s st-' + esc(e.lastVerdict) + '" style="min-width:auto">' + esc(e.lastVerdict) + '</span>' : '最近错误类型 —')
+    + ' · ' + (e.lastWrongAt ? fmtTime(e.lastWrongAt) : '时间 —')
+    + ' · 累计错 ' + (e.wrongs || 1) + ' 次'
+    + (e.bestScore != null ? ' · 历史最佳 ' + e.bestScore + ' / 100' : '');
+}
+/* 做题页队列条：上一题/下一题只切换，不标记解决；最后一题「完成本轮」进总结 */
+function reviewQueueBarHtml(pid){
+  const q = loadReviewQueue();
+  if (!q || q.finished) return '';
+  const i = q.ids.indexOf(pid);
+  if (i < 0) return '';
+  if (q.idx !== i){ q.idx = i; saveReviewQueue(q); }
+  const doneCnt = Object.keys(q.results).length;
+  return '<div class="card" id="rqBar" style="margin:10px 0;padding:12px 14px">'
+    + '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b>连续错题复习</b>'
+    + '<span>第 ' + (i + 1) + ' / ' + q.ids.length + ' 题</span>'
+    + '<span class="mono dim">' + pid + ' ' + esc(byId[pid].title) + '</span>'
+    + '<span class="muted">本轮已提交 ' + doneCnt + ' / ' + q.ids.length + '</span><span class="flex-sp"></span>'
+    + '<button class="btn btn-ghost btn-sm" id="rqPrev" style="min-height:44px"' + (i === 0 ? ' disabled' : '') + '>← 上一题</button>'
+    + '<button class="btn btn-sm" id="rqNext" style="min-height:44px">' + (i === q.ids.length - 1 ? '完成本轮 →' : '下一题 →') + '</button>'
+    + '<a class="btn btn-ghost btn-sm" style="min-height:44px;display:inline-flex;align-items:center" href="#/review">暂停 / 查看进度</a>'
+    + '<button class="btn btn-ghost btn-sm" id="rqExit" style="min-height:44px">退出复习</button></div>'
+    + '<div class="jd-progress" role="progressbar" aria-label="复习队列进度" aria-valuemin="0" aria-valuemax="' + q.ids.length + '" aria-valuenow="' + (i + 1) + '" style="margin-top:10px"><i style="width:' + Math.round((i + 1) / q.ids.length * 100) + '%"></i></div>'
+    + '<p class="muted" style="margin:8px 0 0">' + reviewMetaHtml(pid) + '。切换题目不会标记已解决，只有提交判题通过才按原规则推进复习轮次。</p></div>';
+}
+function bindReviewBar(pid){
+  const q = loadReviewQueue();
+  if (!q || q.finished || q.ids.indexOf(pid) < 0) return;
+  const i = q.ids.indexOf(pid);
+  const prev = $('rqPrev'), next = $('rqNext'), exit = $('rqExit');
+  if (prev) prev.onclick = () => { if (i > 0){ q.idx = i - 1; saveReviewQueue(q); location.hash = '#/problem/' + q.ids[i - 1]; } };
+  if (next) next.onclick = () => {
+    if (i < q.ids.length - 1){ q.idx = i + 1; saveReviewQueue(q); location.hash = '#/problem/' + q.ids[i + 1]; }
+    else { q.finished = true; saveReviewQueue(q); location.hash = '#/review'; }
+  };
+  if (exit) exit.onclick = () => { saveReviewQueue(null); location.hash = '#/status'; };
+}
+function viewReview(){
+  const q = loadReviewQueue();
+  const due = buildReviewQueue(false);
+  const all = buildReviewQueue(true);
+  const futureCnt = all.length - due.length;
+  let h = '<h1 class="pg-t">连续错题复习</h1>'
+    + '<p class="muted">按到期优先连续复习错题本题目。复习节奏仍按原有 1/3/7/21 天机制，打开或切换题目不会标记已解决。</p>';
+  if (q && q.finished){
+    const tried = q.ids.filter(id => q.results[id]);
+    const ac = tried.filter(id => q.results[id].v === 'AC');
+    const wrong = tried.filter(id => q.results[id].v !== 'AC');
+    const skipped = q.ids.filter(id => !q.results[id]);
+    h += '<div class="card"><h3 style="margin-top:0">本轮复习总结</h3>'
+      + '<p style="margin:0 0 8px">共 ' + q.ids.length + ' 题 · 已提交 ' + tried.length + ' 题 · 通过 <b>' + ac.length + '</b> 题 · 仍错 ' + wrong.length + ' 题 · 未提交 ' + skipped.length + ' 题。</p>'
+      + '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th scope="col">#</th><th scope="col">题目</th><th scope="col">本轮结果</th><th scope="col">最近错误</th></tr></thead><tbody>'
+      + q.ids.map((id, i) => '<tr><td class="mono">' + (i + 1) + '</td>'
+        + '<td><a href="#/problem/' + id + '">' + id + ' ' + esc(byId[id].title) + '</a></td>'
+        + '<td>' + (q.results[id] ? '<span class="tp-s st-' + esc(q.results[id].v) + '" style="min-width:auto">' + esc(q.results[id].v) + '</span> <span class="mono">' + q.results[id].score + ' / 100</span>' : '<span class="dim">未提交</span>') + '</td>'
+        + '<td class="muted">' + reviewMetaHtml(id) + '</td></tr>').join('')
+      + '</tbody></table></div>'
+      + '<div class="btns" style="margin-top:12px">'
+      + (due.length ? '<button class="btn btn-sm" id="rqStartDue" style="min-height:44px">再来一轮到期错题（' + due.length + ' 道）</button>' : '')
+      + (futureCnt ? '<button class="btn btn-ghost btn-sm" id="rqStartAll" style="min-height:44px">主动复习全部错题（含未到期 ' + futureCnt + ' 道）</button>' : '')
+      + '<button class="btn btn-ghost btn-sm" id="rqClear" style="min-height:44px">结束本轮</button>'
+      + '<a class="btn btn-ghost btn-sm" style="min-height:44px;display:inline-flex;align-items:center" href="#/status">回记录页</a></div></div>';
+  } else if (q){
+    const cur = q.ids[q.idx];
+    h += '<div class="card"><h3 style="margin-top:0">进行中的复习队列</h3>'
+      + '<p style="margin:0 0 8px">当前第 <b>' + (q.idx + 1) + ' / ' + q.ids.length + '</b> 题：<a href="#/problem/' + cur + '">' + cur + ' ' + esc(byId[cur].title) + '</a>'
+      + ' · 本轮已提交 ' + Object.keys(q.results).length + ' / ' + q.ids.length + ' 题。</p>'
+      + '<div class="jd-progress" role="progressbar" aria-label="复习队列进度" aria-valuemin="0" aria-valuemax="' + q.ids.length + '" aria-valuenow="' + (q.idx + 1) + '"><i style="width:' + Math.round((q.idx + 1) / q.ids.length * 100) + '%"></i></div>'
+      + '<div style="overflow-x:auto;margin-top:10px"><table class="tbl"><thead><tr><th scope="col">#</th><th scope="col">题目</th><th scope="col">本轮结果</th><th scope="col">最近错误</th></tr></thead><tbody>'
+      + q.ids.map((id, i) => '<tr' + (i === q.idx ? ' style="font-weight:700"' : '') + '><td class="mono">' + (i + 1) + (i === q.idx ? ' ← 当前' : '') + '</td>'
+        + '<td><a href="#/problem/' + id + '">' + id + ' ' + esc(byId[id].title) + '</a></td>'
+        + '<td>' + (q.results[id] ? '<span class="tp-s st-' + esc(q.results[id].v) + '" style="min-width:auto">' + esc(q.results[id].v) + '</span>' : '<span class="dim">未提交</span>') + '</td>'
+        + '<td class="muted">' + reviewMetaHtml(id) + '</td></tr>').join('')
+      + '</tbody></table></div>'
+      + '<div class="btns" style="margin-top:12px"><a class="btn btn-sm" style="min-height:44px;display:inline-flex;align-items:center" href="#/problem/' + cur + '">继续复习第 ' + (q.idx + 1) + ' 题 →</a>'
+      + '<button class="btn btn-ghost btn-sm" id="rqClear" style="min-height:44px">退出本轮（不删错题记录）</button></div></div>';
+  } else if (!all.length){
+    h += '<div class="empty-state"><span class="es-ico" aria-hidden="true">🎉</span><b>错题本是空的</b>'
+      + '<p>没有需要复习的错题。做错的题会自动进错题本，到期后可在这里连续复习。</p>'
+      + '<a class="btn btn-sm" href="#/problems">去题库刷题 →</a></div>';
+  } else if (!due.length){
+    h += '<div class="empty-state"><span class="es-ico" aria-hidden="true">🌱</span><b>今日无到期错题</b>'
+      + '<p>错题本共 ' + all.length + ' 道，均未到期。可以等到期再复习，也可以主动提前复习。</p>'
+      + '<button class="btn btn-sm" id="rqStartAll" style="min-height:44px">主动复习全部错题（' + all.length + ' 道）</button></div>';
+  } else {
+    h += '<div class="card"><h3 style="margin-top:0">开始连续复习</h3>'
+      + '<p style="margin:0 0 8px">今日到期 <b>' + due.length + '</b> 道' + (futureCnt ? '，另有未到期 ' + futureCnt + ' 道' : '') + '。队列按到期先后、累计错误次数排序，同题只出现一次。</p>'
+      + '<div class="btns"><button class="btn btn-sm" id="rqStartDue" style="min-height:44px">开始连续复习（到期 ' + due.length + ' 道）</button>'
+      + (futureCnt ? '<button class="btn btn-ghost btn-sm" id="rqStartAll" style="min-height:44px">含未到期一起复习（共 ' + all.length + ' 道）</button>' : '')
+      + '</div></div>';
+  }
+  APP.innerHTML = h;
+  const sd = $('rqStartDue'), sa = $('rqStartAll'), cl = $('rqClear');
+  if (sd) sd.onclick = () => startReviewQueue(false);
+  if (sa) sa.onclick = () => startReviewQueue(true);
+  if (cl) cl.onclick = () => { saveReviewQueue(null); viewReview(); };
 }
 
 let pFilter = -1, pQuery = '';
@@ -5414,7 +5569,7 @@ function viewProblem(pid){
     ' <button class="fav-btn' + (favs[pid] ? ' on' : '') + '" id="favBtn" title="收藏/取消收藏" aria-pressed="' + !!favs[pid] + '" aria-label="' + (favs[pid] ? '取消收藏本题' : '收藏本题') + '">' + (favs[pid] ? '★ 已收藏' : '☆ 收藏') + '</button>' + `
     <div class="muted" style="font-size:13px;margin-top:2px">时间限制（每个测试点）：` + (p.tl/1000).toFixed(2) + ` s</div>
   </div>
-  ` + recCardHtml(pid) + `
+  ` + recCardHtml(pid) + reviewQueueBarHtml(pid) + `
   <div class="chips" id="pnav"></div>
   <div class="p-grid">
     <section class="card stmt">
@@ -5461,6 +5616,7 @@ function viewProblem(pid){
     <div class="btns"><span class="muted" id="noteMsg"></span><span class="flex-sp"></span>
     <button class="btn btn-ghost btn-sm" id="noteClear">清空本题笔记</button></div>
   </section>` + ioTraceHtml(p) + autoReviewHtml(p);
+  bindReviewBar(pid);
   const ta = $('codeTa');
   ta.value = saved != null ? saved : p.starter;
   updateGutter(); edSync();
@@ -5620,6 +5776,7 @@ function viewStatus(){
   const srsIds = Object.keys(srs).filter(id => byId[id]).sort((a, b) => srs[a].due - srs[b].due);
   if (srsIds.length){
     h += '<h2>错题本（间隔复习 1/3/7/21 天）</h2>'
+      + '<div class="btns" style="margin:0 0 10px"><a class="btn btn-sm" style="min-height:44px;display:inline-flex;align-items:center" href="#/review">开始连续复习' + (srsDueList().length ? '（到期 ' + srsDueList().length + ' 道）' : '') + '</a></div>'
       + '<div class="card table-card" style="padding:4px 12px;overflow-x:auto"><table class="tbl"><thead><tr>'
       + '<th scope="col">题目</th><th scope="col">错过次数</th><th scope="col">最近错误类型</th><th scope="col">最近错误时间</th><th scope="col">历史最佳得分</th><th scope="col">当前轮次</th><th scope="col">下次复习</th></tr></thead><tbody>'
       + srsIds.map(id => '<tr><td><a href="#/problem/' + id + '">' + id + ' ' + esc(byId[id].title) + '</a></td>'
@@ -5646,7 +5803,7 @@ function viewStatus(){
 
 /* ================= 路由 ================= */
 /* ================= 进度迁移（导出 / 导入 / 内嵌初始化） ================= */
-const STATE_KEYS = ['ptroj_solved','ptroj_subs','ptroj_read','ptroj_quiz','ptroj_theme','ptroj_srs','ptroj_v2','ptroj_notes','ptroj_favs','ptroj_quizcat','ptroj_edfont','ptroj_custom_problems','ptroj_features','ptroj_v3','ptroj_sprint','ptroj_sprint_session','ptroj_ach','ptroj_selftest','ptroj_exam_mock','ptroj_exam_mock_session'];
+const STATE_KEYS = ['ptroj_solved','ptroj_subs','ptroj_read','ptroj_quiz','ptroj_theme','ptroj_srs','ptroj_v2','ptroj_notes','ptroj_favs','ptroj_quizcat','ptroj_edfont','ptroj_custom_problems','ptroj_features','ptroj_v3','ptroj_sprint','ptroj_sprint_session','ptroj_ach','ptroj_selftest','ptroj_exam_mock','ptroj_exam_mock_session','ptroj_review_queue'];
 function collectState(){
   const st = {};
   STATE_KEYS.forEach(k => { const v = store.get(k); if (v != null) st[k] = v; });
@@ -5803,7 +5960,7 @@ function mergeStateData(cur, imp){
         break;
       }
       default:
-        merged = null; /* ptroj_theme/ptroj_edfont/ptroj_v2/ptroj_v3/ptroj_sprint_session 保留现有 */
+        merged = null; /* ptroj_theme/ptroj_edfont/ptroj_v2/ptroj_v3/ptroj_sprint_session/ptroj_review_queue 保留现有（会话类，现有缺失才用导入的） */
     }
     if (merged != null && merged !== cRaw) writes.push([k, merged]);
   });
@@ -5822,7 +5979,7 @@ function applyStateText(txt){
     throw new Error('不是有效的 PtrOJ 进度数据');
   const d = o.data;
   /* 先全部校验再写入：以前 data 是字符串会假报成功、值是对象会存成 "[object Object]" 污染进度 */
-  const objKeys = ['ptroj_solved','ptroj_srs','ptroj_notes','ptroj_favs','ptroj_quizcat','ptroj_features','ptroj_sprint','ptroj_sprint_session','ptroj_ach','ptroj_selftest','ptroj_exam_mock','ptroj_exam_mock_session'];
+  const objKeys = ['ptroj_solved','ptroj_srs','ptroj_notes','ptroj_favs','ptroj_quizcat','ptroj_features','ptroj_sprint','ptroj_sprint_session','ptroj_ach','ptroj_selftest','ptroj_exam_mock','ptroj_exam_mock_session','ptroj_review_queue'];
   const arrKeys = ['ptroj_subs','ptroj_read','ptroj_custom_problems'];
   const imp = {};
   STATE_KEYS.forEach(k => {
@@ -6533,6 +6690,7 @@ function route(){
   else if (parts[0] === 'problem'){ setNav('problems'); viewNotFound('题目 ' + (parts[1] || '')); }
   else if (parts[0] === 'learn'){ setNav('learn'); viewLearn(+(parts[1] || 0)); }
   else if (parts[0] === 'status'){ setNav('status'); viewStatus(); }
+  else if (parts[0] === 'review'){ setNav('status'); viewReview(); }
   else if (parts[0] === 'extend'){ setNav('extend'); viewExtend(); }
   else if (parts[0] === 'exam' && parts[1] === 'mock'){ setNav('exam'); viewExamMock(); }
   else if (parts[0] === 'exam'){ setNav('exam'); viewExam(); }
