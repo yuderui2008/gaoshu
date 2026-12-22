@@ -1982,7 +1982,7 @@ function viewProblem(pid){
   <div class="p-head">
     <h1><span class="pid">LQ${String(p._no).padStart(3,'0')}</span> ${esc(p.title)}</h1>${diffBadge(p.difficulty)}<span class="tag">${esc(p.topic)}</span>${p.custom?'<span class="tag">自创题</span>':''}${pStat}
     <button class="btn btn-ghost btn-sm" id="favBtn" aria-pressed="${!!fav[pid]}" title="收藏本题（题库可按收藏筛选）">${fav[pid]?'★ 已收藏':'☆ 收藏'}</button>
-    <div class="muted" style="font-size:13px;margin-top:2px">${p.tests.length} 个测试点 · C++17 · Judge0 在线评测（需联网）</div>
+    <div class="muted" style="font-size:13px;margin-top:2px">${p.tests.length} 个测试点 · C++17 · 时间限制 500ms/测试点 · Judge0 在线评测（需联网）</div>
   </div>
   ${problemRecHtml(p)}
   <div class="p-grid">
@@ -2242,7 +2242,7 @@ async function runJudge(code,stdin,extSignal){
       try{
         const r=await Promise.race([fetch('https://ce.judge0.com/submissions?base64_encoded=false&wait=true',{
           method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,
-          body:JSON.stringify({source_code:code,language_id:54,stdin})}),abortP]);
+          body:JSON.stringify({source_code:code,language_id:54,stdin,cpu_time_limit:0.5,wall_time_limit:2})}),abortP]);
         if(!r.ok){const e=new Error(r.status===429
           ?'Judge0 请求太频繁（429 限流），等一会儿再提交'
           :'Judge0 返回 '+r.status+'，稍后重试');
@@ -2295,6 +2295,7 @@ function judgeVerdict(r,expected){
   const sid=r&&r.status&&r.status.id;
   if(sid===6||(r&&r.compile_output))return 'CE';
   if(sid===5)return 'TLE';
+  if(r&&r.time!=null&&parseFloat(r.time)>0.5)return 'TLE'; /* 500ms 时限（2026-12-22） */
   if(sid>=7)return 'RE';
   return NORM(r&&r.stdout)===NORM(expected)?'AC':'WA';
 }
