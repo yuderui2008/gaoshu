@@ -648,6 +648,17 @@ h1.pg-t::after{content:"";position:absolute;left:0;bottom:0;width:56px;height:3p
 #dchips .chip:nth-child(5).on{background:#dc2626;border-color:#dc2626;color:#fff}
 #dchips .chip:nth-child(6).on{background:#b45309;border-color:#b45309;color:#fff}
 [data-theme="dark"] #dchips .chip:nth-child(n+2).on{color:#fff}
+/* V1.2a 题库筛选增强：知识点/状态 chips、条件条、标签按钮（纯新增样式） */
+.f-row{display:flex;align-items:flex-start;gap:8px}
+.f-label{flex:0 0 auto;font-size:13px;color:var(--text2);padding-top:13px;min-width:52px}
+.f-row .chips{flex:1;padding-bottom:8px}
+#dchips .chip,#nchips .chip,#schips .chip{min-height:44px}
+.f-cond{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 2px 12px;font-size:14px}
+.f-cond .cond{background:var(--surface2,var(--border));border:1px solid var(--border);border-radius:999px;padding:4px 12px}
+.f-clear{min-height:44px;padding:6px 16px;border-radius:999px;border:1px solid var(--border);background:none;color:var(--text);cursor:pointer;font:inherit}
+.tag-btn{min-height:32px;padding:2px 10px;margin:2px 2px 2px 0;border-radius:999px;border:1px solid var(--border);background:none;color:var(--text2);cursor:pointer;font:inherit;font-size:13px}
+.tag-btn:hover{color:var(--text);border-color:var(--border2)}
+.tag-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 /* —— 学习手册章节导航：左侧色条轮换 —— */
 .lnav .chip{box-shadow:inset 3px 0 0 var(--topicb,var(--border2)),var(--shadow-sm)}
 .lnav .chip:nth-child(8n+1){--topicb:var(--c1b)} .lnav .chip:nth-child(8n+2){--topicb:var(--c2b)}
@@ -1262,7 +1273,7 @@ select{min-height:44px;border:1px solid var(--border);border-radius:var(--radius
     <span>去 GitHub 给作者点个 Star，支持一下，也方便以后找回这个站。</span></div>
     <a class="star-btn" href="https://github.com/yuderui2008/gaoshu" target="_blank" rel="noopener noreferrer" aria-label="去 GitHub 给作者点个 Star（新窗口打开）">⭐ 给作者点个 Star</a>
   </div>
-  PtrOJ · 指针特训营 <button type="button" id="verBtn" aria-haspopup="dialog" title="查看版本记录" style="font:inherit;color:inherit;background:none;border:1px solid var(--border);border-radius:99px;padding:2px 10px;min-height:44px;cursor:pointer">V1.1 · 版本记录</button> — 纯前端单文件网页，手机 / 电脑浏览器直接打开 ·
+  PtrOJ · 指针特训营 <button type="button" id="verBtn" aria-haspopup="dialog" title="查看版本记录" style="font:inherit;color:inherit;background:none;border:1px solid var(--border);border-radius:99px;padding:2px 10px;min-height:44px;cursor:pointer">V1.2a · 版本记录</button> — 纯前端单文件网页，手机 / 电脑浏览器直接打开 ·
 评测通道：Godbolt（主）/ Piston / Wandbox · 学习进度与提交记录保存在本机浏览器</div></footer>
 <noscript>本站需要启用 JavaScript。</noscript>
 <div class="kbd-mask" id="kbdHelp" hidden>
@@ -1287,8 +1298,9 @@ select{min-height:44px;border:1px solid var(--border);border-radius:var(--radius
     <h2 id="verHelpT">版本记录</h2>
     <table>
       <tr><td><b>V1</b></td><td>原始学习平台，84 道指针题</td></tr>
-      <tr><td><b>V1.1</b>（当前）</td><td>增加机考板块</td></tr>
-      <tr><td><b>V1.2</b>（规划）</td><td>题库与错题系统升级</td></tr>
+      <tr><td><b>V1.1</b></td><td>增加机考板块</td></tr>
+      <tr><td><b>V1.2a</b>（当前）</td><td>题库筛选增强：知识点/状态/多条件组合/标签点选（V1.2 进行中）</td></tr>
+      <tr><td><b>V1.2</b>（进行中）</td><td>题库与错题系统升级</td></tr>
       <tr><td><b>V1.3</b>（规划）</td><td>学习统计与复习机制</td></tr>
       <tr><td><b>V2.0</b>（规划）</td><td>AI 智能学习辅助</td></tr>
     </table>
@@ -4811,6 +4823,25 @@ function reviewCard(){
 }
 
 let pFilter = -1, pQuery = '';
+/* V1.2a 多条件筛选状态（仅内存，不写 localStorage，不影响学习数据）：
+   pFilter=难度(-1全部/0/1/2)，pNode=知识点专题 key，pTag=标签，pStatus=状态，pWrong/pFav=错题/收藏开关，全部 AND */
+let pNode = '', pTag = '', pStatus = '', pWrong = false, pFav = false;
+function pAnyFilter(){ return pFilter >= 0 || pNode || pTag || pStatus || pWrong || pFav || pQuery; }
+function pClearFilters(){ pFilter = -1; pNode = ''; pTag = ''; pStatus = ''; pWrong = false; pFav = false; pQuery = ''; }
+function pNodeName(key){
+  const n = SKILL_NODES.find(x => x.key === key); if (n) return n.name;
+  const c = EXAM_CATS.find(x => 'exam:' + x.key === key); return c ? '机考·' + c.name : key;
+}
+function pInNode(p){
+  if (!pNode) return true;
+  if (pNode.indexOf('exam:') === 0){ const c = EXAM_CATS.find(x => 'exam:' + x.key === pNode); return !!(c && c.ids.indexOf(p.id) >= 0); }
+  return !!(NODE_OF[p.id] && NODE_OF[p.id].key === pNode);
+}
+function pStatusOf(p, tryCnt){
+  if (solved[p.id]) return 'solved';
+  if ((tryCnt && tryCnt[p.id]) || srs[p.id]) return 'tried';
+  return 'todo';
+}
 /* 搜索索引预建：题号+标题+标签小写串，过滤时不再重复拼字符串 */
 const _searchIdx = {};
 function searchKey(p){
@@ -5210,7 +5241,10 @@ function viewProblems(){
     + '<button class="s-clear" id="pSearchClear" aria-label="清除搜索"' + (pQuery ? '' : ' hidden') + '>✕</button></div>'
     + '<span class="search-meta">按 <kbd>/</kbd> 快速搜索，<kbd>Esc</kbd> 清除</span>'
     + '<span class="search-meta" id="pCount" role="status" aria-live="polite"></span></div>'
-    + '<div class="chips" id="dchips" role="group" aria-label="按难度筛选"></div>'
+    + '<div class="f-row"><span class="f-label">难度</span><div class="chips" id="dchips" role="group" aria-label="按难度筛选"></div></div>'
+    + '<div class="f-row"><span class="f-label">知识点</span><div class="chips" id="nchips" role="group" aria-label="按知识点筛选"></div></div>'
+    + '<div class="f-row"><span class="f-label">状态</span><div class="chips" id="schips" role="group" aria-label="按完成状态筛选"></div></div>'
+    + '<div class="f-cond" id="pCond" aria-live="polite"></div>'
     + '<div class="card table-card" style="padding:4px 12px;overflow-x:auto"><table class="tbl">'
     + '<caption class="sr-only">指针专项题库列表</caption>'
     + '<thead><tr><th scope="col">状态</th><th scope="col">题号</th><th scope="col">题目</th><th scope="col">难度</th><th scope="col" class="hide-m">标签</th><th scope="col" class="hide-m">通过/提交</th><th scope="col">收藏</th></tr></thead>'
@@ -5227,11 +5261,34 @@ function viewProblems(){
   /* 事件委托：整表只绑 1 个 click（原每行 2 个监听，60 题共 120 个） */
   $('dchips').addEventListener('click', e => {
     const b = e.target.closest('[data-d]'); if (!b) return;
-    pFilter = +b.dataset.d; renderDChips(); renderPRows();
+    const d = +b.dataset.d;
+    if (d === -1){ pClearFilters(); const i = $('pSearch'); if (i) i.value = ''; const c = $('pSearchClear'); if (c) c.hidden = true; }
+    else if (d === 3) pWrong = !pWrong;
+    else if (d === 4) pFav = !pFav;
+    else pFilter = (pFilter === d ? -1 : d);
+    renderDChips(); renderPRows();
+  });
+  $('nchips').addEventListener('click', e => {
+    const b = e.target.closest('[data-node]'); if (!b) return;
+    pNode = (pNode === b.dataset.node ? '' : b.dataset.node);
+    renderDChips(); renderPRows();
+  });
+  $('schips').addEventListener('click', e => {
+    const b = e.target.closest('[data-status]'); if (!b) return;
+    pStatus = (pStatus === b.dataset.status ? '' : b.dataset.status);
+    renderDChips(); renderPRows();
+  });
+  $('pCond').addEventListener('click', e => {
+    if (!e.target.closest('#pClearAll')) return;
+    pClearFilters(); const i = $('pSearch'); if (i) i.value = '';
+    const c = $('pSearchClear'); if (c) c.hidden = true;
+    renderDChips(); renderPRows();
   });
   $('ptbody').addEventListener('click', e => {
     const fav = e.target.closest('[data-fav]');
     if (fav){ toggleFav(fav.dataset.fav); renderPRows(); return; }
+    const tg = e.target.closest('[data-tag]');
+    if (tg){ pTag = (pTag === tg.dataset.tag ? '' : tg.dataset.tag); renderDChips(); renderPRows(); return; }
     if (e.target.closest('a')) return; /* 标题链接走默认跳转 */
     const tr = e.target.closest('tr[data-id]');
     if (tr) location.hash = '#/problem/' + tr.dataset.id;
@@ -5239,20 +5296,50 @@ function viewProblems(){
 }
 function renderDChips(){
   const opts = [[-1,'全部'],[0,'入门'],[1,'普及−'],[2,'普及'],[3,'错题本'],[4,'★ 收藏']];
+  const onOf = d => d === -1 ? !pAnyFilter() : d === 3 ? pWrong : d === 4 ? pFav : pFilter === d;
   $('dchips').innerHTML = opts.map(o =>
-    '<button class="chip' + (pFilter === o[0] ? ' on' : '') + '" data-d="' + o[0]
-    + '" aria-pressed="' + (pFilter === o[0]) + '">' + o[1] + '</button>').join('');
+    '<button class="chip' + (onOf(o[0]) ? ' on' : '') + '" data-d="' + o[0]
+    + '" aria-pressed="' + onOf(o[0]) + '">' + o[1] + '</button>').join('');
+  const nodes = SKILL_NODES.map(n => [n.key, n.name])
+    .concat(EXAM_CATS.map(c => ['exam:' + c.key, '机考·' + c.name]));
+  $('nchips').innerHTML = nodes.map(o =>
+    '<button class="chip' + (pNode === o[0] ? ' on' : '') + '" data-node="' + o[0]
+    + '" aria-pressed="' + (pNode === o[0]) + '">' + esc(o[1]) + '</button>').join('');
+  const stats = [['todo','未做'],['tried','已尝试'],['solved','已解决']];
+  $('schips').innerHTML = stats.map(o =>
+    '<button class="chip' + (pStatus === o[0] ? ' on' : '') + '" data-status="' + o[0]
+    + '" aria-pressed="' + (pStatus === o[0]) + '">' + o[1] + '</button>').join('');
+  const conds = [];
+  if (pFilter >= 0) conds.push(['入门','普及−','普及'][pFilter]);
+  if (pNode) conds.push(pNodeName(pNode));
+  if (pTag) conds.push('标签「' + pTag + '」');
+  if (pStatus) conds.push({todo:'未做',tried:'已尝试',solved:'已解决'}[pStatus]);
+  if (pWrong) conds.push('错题本');
+  if (pFav) conds.push('★ 收藏');
+  if (pQuery) conds.push('搜索「' + pQuery + '」');
+  const cond = $('pCond');
+  if (cond) cond.innerHTML = conds.length
+    ? '<span class="muted">当前筛选：</span>' + conds.map(c => '<span class="cond">' + esc(c) + '</span>').join('')
+      + '<button class="f-clear" id="pClearAll">清除全部筛选</button>'
+    : '';
 }
+function renderDChipsCondOnly(){ if ($('dchips') && $('nchips')) renderDChips(); }
 function renderPRows(){
   /* 提交次数一次遍历建表（原每行 filter 全表，60×subs） */
   const tryCnt = {};
   subs.forEach(x => { tryCnt[x.pid] = (tryCnt[x.pid] || 0) + 1; });
   const q = pQuery.toLowerCase();
   const rows = PROBLEMS.filter(p =>
-    (pFilter < 0 || (pFilter === 3 ? !!srs[p.id] : pFilter === 4 ? !!favs[p.id] : p.diff === pFilter))
+    (pFilter < 0 || p.diff === pFilter)
+    && pInNode(p)
+    && (!pTag || (p.tags || []).indexOf(pTag) >= 0)
+    && (!pStatus || pStatusOf(p, tryCnt) === pStatus)
+    && (!pWrong || !!srs[p.id])
+    && (!pFav || !!favs[p.id])
     && (!q || searchKey(p).indexOf(q) >= 0));
   const cnt = $('pCount');
-  if (cnt) cnt.textContent = '共 ' + rows.length + ' 题' + (q ? '（搜索「' + pQuery + '」）' : '');
+  if (cnt) cnt.textContent = '共 ' + rows.length + ' 题' + (pAnyFilter() ? '（已筛选）' : '');
+  renderDChipsCondOnly();
   $('ptbody').innerHTML = rows.length ? rows.map(p => {
       const nTry = tryCnt[p.id] || 0;
       const dueNow = srs[p.id] && srs[p.id].due <= Date.now();
@@ -5266,7 +5353,7 @@ function renderPRows(){
         + '<td class="mono">' + p.id + '</td>'
         + '<td><a href="#/problem/' + p.id + '" aria-label="' + p.id + ' ' + esc(p.title) + '"><b>' + esc(p.title) + '</b></a></td>'
         + '<td>' + diffBadge(p) + '</td>'
-        + '<td class="hide-m"><span class="muted">' + p.tags.map(esc).join(' · ') + '</span></td>'
+        + '<td class="hide-m">' + p.tags.map(t => '<button type="button" class="tag-btn' + (pTag === t ? ' on' : '') + '" data-tag="' + esc(t) + '" title="按标签筛选" aria-pressed="' + (pTag === t) + '">' + esc(t) + '</button>').join('') + '</td>'
         + '<td class="mono dim hide-m">' + (solved[p.id] ? 1 : 0) + '/' + nTry + '</td>'
         + '<td><button class="fav-btn' + (favs[p.id] ? ' on' : '') + '" data-fav="' + p.id
         + '" title="收藏/取消收藏" aria-pressed="' + !!favs[p.id]
@@ -5274,17 +5361,15 @@ function renderPRows(){
         + (favs[p.id] ? '★' : '☆') + '</button></td></tr>';
     }).join('')
     : '<tr><td colspan="7"><div class="empty-state"><span class="es-ico" aria-hidden="true">'
-      + (q ? '🔍' : pFilter === 4 ? '☆' : '🗂️') + '</span><b>'
-      + (q ? '没有找到匹配的题目' : pFilter === 4 ? '还没有收藏' : pFilter === 3 ? '错题本是空的' : '这个筛选下暂时没有题目')
+      + (q ? '🔍' : pFav ? '☆' : '🗂️') + '</span><b>'
+      + (q ? '没有找到匹配的题目' : pFav && !pAnyFilter() ? '还没有收藏' : '没有同时满足这些条件的题目')
       + '</b><p>' + (q ? '换个关键词试试：题号（如 P1024）、标题片段或标签（如「链表」）。'
-        : pFilter === 4 ? '点题目右侧的 ☆ 收藏，之后在这里集中复习。'
-        : pFilter === 3 ? '提交未通过的题会自动进错题本，按 1/3/7/21 天提醒复习。'
-        : '切回「全部」看看完整题库。') + '</p>'
-      + (q ? '<button class="btn btn-ghost btn-sm" id="pEmptyClear">清除搜索</button>' : '')
+        : '多个条件是同时生效的（AND），放宽一个条件或清除全部筛选看看。') + '</p>'
+      + '<button class="btn btn-ghost btn-sm" id="pEmptyClear">清除全部筛选</button>'
       + '</div></td></tr>';
   const ec = $('pEmptyClear');
-  if (ec) ec.onclick = () => { pQuery = ''; const i = $('pSearch'); if (i){ i.value = ''; i.focus(); }
-    const c = $('pSearchClear'); if (c) c.hidden = true; renderPRows(); };
+  if (ec) ec.onclick = () => { pClearFilters(); const i = $('pSearch'); if (i){ i.value = ''; i.focus(); }
+    const c = $('pSearchClear'); if (c) c.hidden = true; renderDChips(); renderPRows(); };
 }
 
 function viewProblem(pid){
