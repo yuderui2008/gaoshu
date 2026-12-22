@@ -2390,8 +2390,8 @@ int main(void) {
 {"id": "M3030", "title": "生命游戏下一代（二维模拟）", "diff": 2, "tags": ["机考模拟", "二维数组", "模拟"], "tokens": [], "desc": "<p>输入 n×m 棋盘，<code>*</code> 是活细胞、<code>.</code> 是死细胞。按生命游戏规则算<b>下一代</b>并输出：每个细胞看周围 8 个邻居（棋盘外视为死细胞）；活细胞有 2 或 3 个活邻居则存活，否则死亡；死细胞恰好有 3 个活邻居则复活，否则保持死亡。所有细胞同时更新。</p>", "inFmt": "<p>第一行 n m（1 ≤ n,m ≤ 30）；接下来 n 行，每行长度为 m、只含 * 和 . 的字符串。</p>", "outFmt": "<p>n 行字符串：下一代棋盘。</p>", "hint": "<p>必须开新棋盘 b 存下一代，统计邻居时只读原棋盘 a；原地修改会让后面的细胞读到已更新的值。</p>", "starter": "#include <stdio.h>\n\nint main(void) {\n    int n,m;\n    char a[35][35];\n    scanf(\"%d %d\",&n,&m);\n    for(int i=0;i<n;i++)scanf(\"%s\",a[i]);\n    /* TODO */\n    return 0;\n}", "sol": {"explain": "<ul><li>二维模拟核心：双棋盘。读 a、写 b，全部算完再输出 b。</li><li>邻居统计双重循环 dx,dy ∈ {-1,0,1}，跳过 (0,0)，越界不计。</li><li>规则合并：邻居数==3 必活，==2 保持原状态，其余必死。</li></ul>", "alt": "<p><b>踩坑</b>：① 原地更新，闪烁体（blinker）测试立刻错。② 把自己算进邻居数。③ 边界细胞邻居不足 8 个，越界要跳过而不是读到垃圾值。</p>", "code": "#include <stdio.h>\nint main(void){\n    int n,m;char a[35][35],b[35][35];\n    scanf(\"%d %d\",&n,&m);\n    for(int i=0;i<n;i++)scanf(\"%s\",a[i]);\n    for(int i=0;i<n;i++){\n        for(int j=0;j<m;j++){\n            int cnt=0;\n            for(int dx=-1;dx<=1;dx++)for(int dy=-1;dy<=1;dy++){\n                if(dx==0&&dy==0)continue;\n                int x=i+dx,y=j+dy;\n                if(x>=0&&x<n&&y>=0&&y<m&&a[x][y]=='*')cnt++;\n            }\n            if(cnt==3)b[i][j]='*';\n            else if(cnt==2)b[i][j]=a[i][j];\n            else b[i][j]='.';\n        }\n        b[i][m]='\\0';\n    }\n    for(int i=0;i<n;i++)printf(\"%s\\n\",b[i]);\n    return 0;\n}"}, "samples": [{"in": "3 3\n...\n***\n...", "out": ".*.\n.*.\n.*."}], "tests": [{"in": "3 3\n...\n***\n...", "out": ".*.\n.*.\n.*."}, {"in": "2 2\n**\n**", "out": "**\n**"}, {"in": "3 3\n...\n.*.\n...", "out": "...\n...\n..."}, {"in": "5 5\n.....\n..*..\n...*.\n.***.\n.....", "out": ".....\n.....\n.*.*.\n..**.\n..*.."}, {"in": "3 4\n....\n....\n....", "out": "....\n....\n...."}, {"in": "3 3\n***\n***\n***", "out": "*.*\n...\n*.*"}]},
 ];
 
-/* 时间限制（毫秒/测试点），未标注的默认 1000ms */
-PROBLEMS.forEach(p => { if (!p.tl) p.tl = 1000; });
+/* 时间限制（毫秒/测试点）：机考题 M3xxx 400ms，指针题 500ms（2026-12-22 用户确认） */
+PROBLEMS.forEach(p => { p.tl = /^M3/.test(p.id||'') ? 400 : 500; });
 
 /* ================= 可拓展架构（2026-12-20） =================
    数据与呈现分离：内置题是上方纯数据数组；加题只往数据段加一条对象，
@@ -2462,7 +2462,7 @@ function normalizeProblemData(p){
       ? { explain: htmlOrTxt(p.sol.explain || '暂无题解。'), alt: p.sol.alt ? htmlOrTxt(p.sol.alt) : '', code: String(p.sol.code || p.starter || '') }
       : { explain: '<p>自创题暂无题解，可在导入 JSON 里补 sol.explain / sol.code。</p>', alt: '', code: String(p.starter || '') },
     /* 自创题合并发生在内置题 tl 默认赋值之后，这里必须自己带 tl，否则题目页显示 NaN s */
-    tl: cleanNum(p.tl, 100, 10000, 1000),
+    tl: cleanNum(p.tl, 100, 10000, 500),
     custom: true
   };
 }
@@ -4749,12 +4749,12 @@ async function judgeProblemTests(p, src, onTest, shouldStop, chanMsg){
     }
     const got = res.out || '';
     let st;
-    if (res.tle || (res.ms != null && res.ms > (p.tl || 1000))){ st = 'TLE'; hasTLE = true; }
+    if (res.tle || (res.ms != null && res.ms > (p.tl || 500))){ st = 'TLE'; hasTLE = true; }
     else if (res.re){ st = 'RE'; hasRE = true; }
     else if (NORM(got) === NORM(p.tests[i].out)){ st = 'AC'; pass++; }
     else st = 'WA';
     if (onTest) onTest(i, { st, ms:res.ms,
-      note: st === 'TLE' ? '超出时间限制（限 ' + (p.tl || 1000) + 'ms）'
+      note: st === 'TLE' ? '超出时间限制（限 ' + (p.tl || 500) + 'ms）'
           : st === 'RE' ? String(res.msg || '').slice(0,120) : '',
       detail: st === 'AC' ? null : { in:p.tests[i].in, exp:p.tests[i].out, got } });
   }
