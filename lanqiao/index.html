@@ -152,6 +152,12 @@ pre.gutter{margin:0;padding:10px 8px 10px 0;width:42px;text-align:right;color:va
 #codeTa{position:absolute;top:0;left:0;width:100%;height:100%;border:none;outline:none;resize:none;
   padding:10px 12px;background:transparent;color:transparent;-webkit-text-fill-color:transparent;
   caret-color:var(--text);white-space:pre;overflow:auto}
+/* 长行：横向滚动条常显，行号与代码行严格对齐（不软换行） */
+#codeTa{scrollbar-width:auto}
+#codeTa::-webkit-scrollbar{height:11px;width:11px}
+#codeTa::-webkit-scrollbar-track{background:var(--surface2)}
+#codeTa::-webkit-scrollbar-thumb{background:var(--border-strong,var(--border));border-radius:6px;border:2px solid var(--surface)}
+
 details.stdin summary{padding:8px 12px;cursor:pointer;color:var(--text2);font-size:13px;list-style:none}
 details.stdin summary::-webkit-details-marker{display:none}
 details.stdin[open] summary{border-bottom:1px solid var(--border)}
@@ -216,7 +222,7 @@ canvas{width:100%;max-width:760px;background:var(--surface);border:1px solid var
 .srch-it .k{flex:0 0 auto;font-size:11.5px;color:var(--accent);background:var(--weak);border-radius:6px;padding:1px 7px}
 .srch-it.sel .k{background:var(--surface)}
 .fill-in{width:min(320px,100%);min-height:40px;padding:7px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:14px var(--mono)}
-.exam-code{width:100%;min-height:220px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--text);font:12.5px/1.6 var(--mono);resize:vertical}
+.exam-code{width:100%;min-height:220px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--text);font:12.5px/1.6 var(--mono);resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere}
 .timer{font:700 22px var(--mono);color:var(--accent)}
 .timer.low{color:var(--bad)}
 .due-it{display:flex;gap:10px;align-items:baseline;padding:5px 0;font-size:14px;flex-wrap:wrap}
@@ -1958,7 +1964,7 @@ function viewStatus(){
   }}
 }
 /* ================= 题目 + 编辑器 + 判题 ================= */
-const STARTER='#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    \n    return 0;\n}\n';
+const STARTER='#include <bits/stdc++.h>\n\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}\n';
 function viewProblem(pid){
   const p=byId[pid], idx=PROBLEMS.indexOf(p);
   const prevP=PROBLEMS[idx-1], nextP=PROBLEMS[idx+1];
@@ -2007,6 +2013,7 @@ function viewProblem(pid){
         <select id="edSnippet" title="在光标处插入算法模板片段" aria-label="插入算法模板片段">${snippetOptionsHtml()}</select>
         <button class="btn btn-ghost btn-sm" id="edFs" title="编辑器全屏">⛶ 全屏</button>
         ${lastSnapshot(pid)?'<button class="btn btn-ghost btn-sm" id="edSnap" title="恢复上次提交的代码（覆盖草稿）">恢复上次提交代码</button>':''}
+        <button class="btn btn-ghost btn-sm" id="btnFormat" title="一键格式化代码：按大括号分行缩进，不改语义，Ctrl+Z 可撤销">格式化</button>
         <button class="btn btn-ghost btn-sm" id="btnReset">重置</button>
         <button class="btn btn-ghost btn-sm" id="btnRun">运行 ▸</button>
         <button class="btn btn-sm" id="btnSubmit">提交评测</button>
@@ -2024,7 +2031,7 @@ function viewProblem(pid){
   bindCopy(APP);
   const ta=$('codeTa');
   const savedDraft=store.get('draft_'+pid,STARTER);
-  ta.value=typeof savedDraft==='string'?savedDraft:STARTER;
+  ta.value=typeof savedDraft==='string'?freshStarter(savedDraft,STARTER):STARTER;
   /* 性能：原实现 input/scroll/keyup/click 都全量重高亮+重建行号（一次按键最多 3 次）。
      现拆分：滚动只同步位置（rAF 合并）、光标移动只算行列、输入才重高亮（rAF 合并，
      行号仅行数变化时重建）、草稿保存防抖 200ms 且失焦/切后台立即落盘。 */
@@ -2074,10 +2081,92 @@ function viewProblem(pid){
       clearTimeout(timer);armed=false;btn.textContent=label;fn()}};
   armOverwrite($('btnReset'),'重置',()=>{ta.value=STARTER;store.set('draft_'+pid,ta.value);sync();ta.focus()});
   armOverwrite($('loadSol'),'把参考代码载入编辑器',()=>{ta.value=p.solution;store.set('draft_'+pid,ta.value);sync();ta.focus()});
+  $('btnFormat').onclick=()=>formatEditor(ta);
   $('btnRun').onclick=()=>doRun(p);
   $('btnSubmit').onclick=()=>submitJudge(p);
   bindEditorTools(p,ta,sync);if(window.LQPlugins.enabled('notes'))bindNotes(p);bindTrace(p);bindSelfCheck(p,ta);
 }
+/* 代码一键格式化（C/C++ 简单版）：只调整换行与缩进，不改任何 token，
+   字符串/字符/注释/预处理行原样保留，for(...) 括号内的分号不分行。 */
+function formatCode(src){
+  if(typeof src!=='string'||!src.trim())return src;
+  var out=[],indent=0,cur='',i=0,n=src.length,paren=0;
+  function flush(){var s=cur.trim();cur='';if(s)out.push('    '.repeat(Math.max(indent,0))+s);}
+  function blank(){flush();if(out.length&&out[out.length-1]!=='')out.push('');}
+  while(i<n){
+    var c=src[i],c2=src.substr(i,2);
+    /* 预处理行：整行原样，独占一行 */
+    if(c==='#'&&!cur.trim()){
+      flush();var e=src.indexOf('\n',i);if(e<0)e=n;
+      out.push(src.slice(i,e).trim());i=e;continue;
+    }
+    /* 字符串 / 字符字面量 */
+    if(c==='"'||c==="'"){
+      var q=c,j=i+1;
+      while(j<n&&src[j]!==q){if(src[j]==='\\')j++;j++;}
+      cur+=src.slice(i,Math.min(j+1,n));i=j+1;continue;
+    }
+    /* 注释 */
+    if(c2==='//'){var e2=src.indexOf('\n',i);if(e2<0)e2=n;cur+=' '+src.slice(i,e2).trim();i=e2;flush();continue;}
+    if(c2==='/*'){var e3=src.indexOf('*/',i+2);e3=e3<0?n:e3+2;var solo=!cur.trim();cur+=' '+src.slice(i,e3).replace(/\s+/g,' ');i=e3;if(solo)flush();continue;}
+    if(c==='('){paren++;cur+=c;i++;continue;}
+    if(c===')'){paren=Math.max(0,paren-1);cur+=c;i++;continue;}
+    if(c==='{'){
+      /* 初始化列表 {1,2,3} 短且无分号时不拆行 */
+      var close=src.indexOf('}',i),inner=close>0?src.slice(i+1,close):'';
+      if(close>0&&inner.length<=40&&inner.indexOf(';')<0&&inner.indexOf('{')<0&&/(=|return|\[|\(|,)/.test(cur.slice(-12))){
+        cur+=src.slice(i,close+1).replace(/\s+/g,' ');i=close+1;continue;
+      }
+      cur=cur.trim()+' {';flush();indent++;i++;continue;
+    }
+    if(c==='}'){
+      flush();indent=Math.max(0,indent-1);
+      /* } else { / } while(...); 保持同行开头 */
+      var rest=src.slice(i+1).match(/^\s*(else|while|catch)\b/);
+      if(rest){cur='} '+rest[1];i+=1+src.slice(i+1).indexOf(rest[1])+rest[1].length;continue;}
+      cur='}';i++;
+      if(src[i]===';'){cur+=';';i++;flush();continue;}
+      if(src[i]===')'||src[i]===','||src[i]===']')continue;
+      flush();continue;
+    }
+    if(c===';'&&paren===0){cur+=';';flush();i++;continue;}
+    if(c===':'&&paren===0&&/^\s*(case\b[^:]*|default)$/.test(cur)){cur+=':';flush();i++;continue;}
+    if(c==='\n'){
+      /* 原有空行保留一个；普通换行并入当前语句（靠 ; { } 分行） */
+      var m=src.slice(i).match(/^\n[ \t]*\n/);
+      if(m){blank();i+=m[0].length;continue;}
+      if(cur&&!/[\s]$/.test(cur))cur+=' ';
+      i++;continue;
+    }
+    cur+=c;i++;
+  }
+  flush();
+  /* case/default 标签少缩进一层 */
+  out=out.map(function(l){return /^(\s+)(case\b|default\s*:)/.test(l)?l.replace(/^ {4}/,''):l;});
+  var lines=out.join('\n').replace(/\n{3,}/g,'\n\n').trim().split('\n'),res=[];
+  lines.forEach(function(l,idx){res.push(l);
+    if(/^#/.test(l)&&lines[idx+1]&&!/^#/.test(lines[idx+1])&&lines[idx+1]!=='')res.push('');});
+  return res.join('\n')+'\n';
+}
+
+/* 格式化按钮：用 insertText 替换全文，保留浏览器 Ctrl+Z 撤销 */
+function formatEditor(ta){
+  var nv=formatCode(ta.value);
+  if(nv===ta.value)return;
+  ta.focus();ta.select();
+  var ok=false;
+  try{ok=document.execCommand('insertText',false,nv);}catch(e){}
+  if(!ok)ta.value=nv;
+  ta.dispatchEvent(new Event('input',{bubbles:true}));
+  ta.setSelectionRange(0,0);ta.scrollTop=0;ta.scrollLeft=0;
+}
+/* 旧草稿若只是旧版一整行模板（与新模板仅空白不同），自动换成新模板 */
+function freshStarter(saved,starter){
+  if(saved==null)return starter;
+  var norm=function(s){return String(s).replace(/\s+/g,'');};
+  return norm(saved)===norm(starter)?starter:saved;
+}
+
 function edInsert(ta,text){
   ta.setRangeText(text,ta.selectionStart,ta.selectionEnd,'end');
   ta.dispatchEvent(new Event('input',{bubbles:true}));
