@@ -152,7 +152,8 @@ h4{font-size:14.5px;font-weight:650;margin:14px 0 6px}
 code{font:12.5px var(--mono);background:var(--surface2);border:1px solid var(--border);
   border-radius:6px;padding:1px 6px;white-space:nowrap;color:var(--syn-k)}
 pre.code{font:12.5px/1.7 var(--mono);background:var(--code-bg);border:1px solid var(--border);
-  border-radius:var(--radius-sm);padding:12px 14px;overflow-x:auto;margin:10px 0}
+  border-radius:var(--radius-sm);padding:12px 14px;overflow-x:auto;margin:10px 0;
+  white-space:pre-wrap;overflow-wrap:anywhere}
 pre.code .k,.hl-layer .k{color:var(--syn-k);font-weight:600}
 pre.code .c,.hl-layer .c{color:var(--syn-c);font-style:italic}
 pre.code .s,.hl-layer .s{color:var(--syn-s)}
@@ -1468,14 +1469,20 @@ function hl(src){
   return out;
 }
 function hlRaw(src){
-  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\]|\\.)*")|\b(int|char|void|long|short|unsigned|const|static|struct|if|else|for|while|do|return|sizeof|typedef)\b|\b(NULL|malloc|free|printf|scanf|strcmp|strcpy|strlen|swap|main)\b|(0x[0-9A-Fa-f]+|\b\d+\b)/g;
-  return esc(src).replace(re, (m,c,s,k,f,n) => {
-    if (c) return '<span class="c">'+c+'</span>';
-    if (s) return '<span class="s">'+s+'</span>';
-    if (k) return '<span class="k">'+k+'</span>';
-    if (f) return '<span class="f">'+f+'</span>';
-    return '<span class="n">'+n+'</span>';
-  });
+  /* 先在原文上分词、逐段转义（与编辑器 edRender 一致）。
+     若先 esc 再高亮，单引号变成 &#39; 后数字正则会把 39 包进 span 拆坏实体，
+     页面就字面显示 &#39;；字符串也因 " 已转成 &quot; 而匹配不到。 */
+  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)*')|\b(int|char|void|long|short|unsigned|const|static|struct|if|else|for|while|do|return|sizeof|typedef)\b|\b(NULL|malloc|free|printf|scanf|strcmp|strcpy|strlen|swap|main)\b|(0x[0-9A-Fa-f]+|\b\d+\b)/g;
+  const CLS = ['c','s','s','k','f','n'];
+  let out = '', last = 0, m;
+  while ((m = re.exec(src))){
+    out += esc(src.slice(last, m.index));
+    let cls = 'n';
+    for (let g = 1; g <= 6; g++) if (m[g] !== undefined){ cls = CLS[g-1]; break; }
+    out += '<span class="'+cls+'">'+esc(m[0])+'</span>';
+    last = m.index + m[0].length;
+  }
+  return out + esc(src.slice(last));
 }
 function code(src){ return '<pre class="code">'+hl(src)+'</pre>'; }
 const DIFF = [
