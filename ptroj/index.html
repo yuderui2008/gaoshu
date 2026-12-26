@@ -240,7 +240,7 @@ pre.gutter{margin:0;padding:12px 9px 23px 0;width:44px;text-align:right;color:va
 /* 编辑器三层（行号/高亮/textarea）必须同字体同字号同行高，且字号行高取整数 px：
    小数行高（如 13.5px×1.6=21.6px）在 textarea 与 pre 间逐行取整不一致，
    行数越多点击落点与光标错位越大；kerning/连字/粗斜体同样会让两层字宽不一致 */
-.hl-layer,#codeTa,pre.gutter{font:13px/21px var(--mono);tab-size:4;
+.hl-layer,.ed-ta,pre.gutter{font:13px/21px var(--mono);tab-size:4;
   letter-spacing:0;word-spacing:0;font-kerning:none;
   font-feature-settings:"kern" 0,"liga" 0;text-rendering:auto;
   overflow-wrap:normal;word-break:normal}
@@ -253,14 +253,14 @@ pre.gutter{margin:0;padding:12px 9px 23px 0;width:44px;text-align:right;color:va
 .hl-layer .k,.hl-layer .f{font-weight:400}
 .hl-layer .c{font-style:normal}
 .hl-layer .brk{background:var(--weak);box-shadow:inset 0 0 0 1px var(--accent);border-radius:3px}
-#codeTa{position:absolute;top:0;left:0;width:100%;height:100%;border:none;outline:none;resize:none;
+.ed-ta{position:absolute;top:0;left:0;width:100%;height:100%;border:none;outline:none;resize:none;
   padding:12px 14px;background:transparent;color:transparent;-webkit-text-fill-color:transparent;
   caret-color:var(--accent);white-space:pre;overflow:auto}
 /* 长行：横向滚动条常显，行号与代码行严格对齐（不软换行） */
-#codeTa{scrollbar-width:auto}
-#codeTa::-webkit-scrollbar{height:11px;width:11px}
-#codeTa::-webkit-scrollbar-track{background:var(--surface2)}
-#codeTa::-webkit-scrollbar-thumb{background:var(--border-strong,var(--border));border-radius:6px;border:2px solid var(--surface)}
+.ed-ta{scrollbar-width:auto}
+.ed-ta::-webkit-scrollbar{height:11px;width:11px}
+.ed-ta::-webkit-scrollbar-track{background:var(--surface2)}
+.ed-ta::-webkit-scrollbar-thumb{background:var(--border-strong,var(--border));border-radius:6px;border:2px solid var(--surface)}
 
 details.stdin summary{padding:9px 13px;cursor:pointer;color:var(--text2);font-size:13px;list-style:none;
   transition:color .15s var(--ease),background-color .15s var(--ease)}
@@ -431,7 +431,7 @@ pre.code::-webkit-scrollbar-thumb,pre.io::-webkit-scrollbar-thumb,.console::-web
   .stat span{font-size:12px}
   .btn{padding:11px 14px}
 }
-#codeTa:focus,#stdinTa:focus{border:none!important;box-shadow:none}
+.ed-ta:focus,#stdinTa:focus{border:none!important;box-shadow:none}
 
 /* ============================================================
    多色 + 花纹装饰层（2026-12-20，用户要求「增加别的颜色和花纹」）
@@ -767,7 +767,7 @@ html,body{overflow-x:clip}
 .skip-link:focus{top:0;color:#fff}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 72%,transparent);
   outline-offset:2px;box-shadow:var(--ring)}
-#codeTa:focus-visible,#stdinTa:focus-visible{outline:none;box-shadow:none}
+.ed-ta:focus-visible,#stdinTa:focus-visible{outline:none;box-shadow:none}
 .ed:focus-within{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:1px}
 #topnav a.nlink{display:inline-flex;align-items:center;min-height:42px}
 .ghost-btn{width:42px;height:42px}
@@ -1038,7 +1038,7 @@ h1,h2,h3,h4,.hero h1,.p-head h1{text-wrap:balance}
 p,li,.muted,.fold-body,.stmt{text-wrap:pretty}
 .stat b,.pill,.tp-ms,.jd-score,.sp-timer,.skill-ring b,.skill-ring-big b{
   font-variant-numeric:tabular-nums lining-nums}
-code,pre.code,.hl-layer,#codeTa{font-variant-ligatures:none}
+code,pre.code,.hl-layer,.ed-ta{font-variant-ligatures:none}
 img,svg,video{max-width:100%}
 main{min-height:calc(100dvh - 150px)}
 /* —— 背景降噪：花纹保留但压低存在感，正文更简洁明了 —— */
@@ -1073,7 +1073,7 @@ h2{margin-top:24px}
   0 3px 10px color-mix(in srgb,var(--accent) 34%,transparent)}
 .opt:active{transform:scale(.995)}
 /* —— 代码与编辑器：选区可见、行高呼吸、横滚不撑破布局 —— */
-#codeTa::selection{background:color-mix(in srgb,var(--accent) 32%,transparent)}
+.ed-ta::selection{background:color-mix(in srgb,var(--accent) 32%,transparent)}
 pre.code,pre.io,.console{overscroll-behavior:contain;max-width:100%}
 .ed{border-radius:var(--radius)}
 .gutter{font-variant-numeric:tabular-nums}
@@ -1176,7 +1176,7 @@ h4{font-size:var(--fs-h4)}
 .notice,.tip,.warnbox,.why{font-size:14px}
 code{font-size:.8125em}
 pre.code,pre.io,.console,.out{font-size:13px}
-.hl-layer,#codeTa,pre.gutter{font-size:13px;line-height:21px}
+.hl-layer,.ed-ta,pre.gutter{font-size:13px;line-height:21px}
 .card{padding:var(--sp-5) 21px;border-radius:var(--radius)}
 a{overflow-wrap:anywhere}
 [id]{scroll-margin-top:76px}
@@ -1273,8 +1273,8 @@ select{min-height:44px;border:1px solid var(--border);border-radius:var(--radius
 /* —— 移动端输入 16px 防 iOS 聚焦缩放；编辑器三层同步保对齐
       （字号按钮走 JS 内联样式，仍可覆盖此默认值） —— */
 @media(max-width:760px){
-  input:not(#codeTa),textarea:not(#codeTa),select{font-size:16px!important}
-  .hl-layer,#codeTa,pre.gutter{font-size:16px;line-height:26px}
+  input:not(.ed-ta),textarea:not(.ed-ta),select{font-size:16px!important}
+  .hl-layer,.ed-ta,pre.gutter{font-size:16px;line-height:26px}
   pre.gutter{width:42px}}
 
 /* ============================================================
@@ -4491,14 +4491,15 @@ async function runAny(code, stdin, onMsg){
 }
 
 /* ================= 编辑器 ================= */
-let _gutLines = -1;
-function updateGutter(){
-  const ta = $('codeTa'), n = ta.value.split('\n').length;
-  if (n === _gutLines) return; /* 行数没变就不重建行号 DOM */
-  _gutLines = n;
+function updateGutter(ta, gut){
+  ta = ta || $('codeTa'); gut = gut || $('gut');
+  if (!ta || !gut) return;
+  const n = ta.value.split('\n').length;
+  if (gut._lines === n) return; /* 行数没变就不重建行号 DOM */
+  gut._lines = n;
   let s = '';
   for (let i = 1; i <= n; i++) s += i + '\n';
-  $('gut').textContent = s;
+  gut.textContent = s;
 }
 /* ================= 编辑器增强：实时高亮 / 括号匹配 / 自动配对缩进 ================= */
 const ED_TK = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)*')|(^[ \t]*#[^\n]*)|\b(int|char|void|long|short|unsigned|const|static|struct|if|else|for|while|do|return|sizeof|typedef)\b|\b(NULL|malloc|free|printf|scanf|strcmp|strcpy|strlen|swap|minmax|main)\b|([A-Za-z_]\w*)(?=\s*\()|(0x[0-9A-Fa-f]+|\b\d+\b)/gm;
@@ -4519,7 +4520,7 @@ function edSeg(text, from, to, cls, brkSet){
   }
   return html + edWrap(buf, cls, brk);
 }
-function edRender(text, brkSet){
+function edRender(text, brkSet, hlCode, hl, ta){
   brkSet = brkSet || new Set();
   let html = '', last = 0, m;
   ED_TK.lastIndex = 0;
@@ -4531,8 +4532,9 @@ function edRender(text, brkSet){
     last = ED_TK.lastIndex;
   }
   if (last < text.length) html += edSeg(text, last, text.length, '', brkSet);
-  $('hlCode').innerHTML = html + '\n';
-  const hl = $('hlLayer'), ta = $('codeTa');
+  hlCode = hlCode || $('hlCode'); hl = hl || $('hlLayer'); ta = ta || $('codeTa');
+  if (!hlCode || !hl || !ta) return;
+  hlCode.innerHTML = html + '\n';
   hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft;
 }
 function edMatches(text){
@@ -4549,9 +4551,10 @@ function edMatches(text){
   }
   return map;
 }
-function edBrace(){
-  const ta = $('codeTa');
-  if (ta.selectionStart !== ta.selectionEnd){ edRender(ta.value); return; }
+function edBrace(ta, hlCode, hl){
+  ta = ta || $('codeTa');
+  if (!ta) return;
+  if (ta.selectionStart !== ta.selectionEnd){ edRender(ta.value, null, hlCode, hl, ta); return; }
   const v = ta.value, all = '([{)]}';
   const map = edMatches(v);
   let idx = -1;
@@ -4559,12 +4562,17 @@ function edBrace(){
   else if (ta.selectionStart < v.length && all.indexOf(v[ta.selectionStart]) >= 0) idx = ta.selectionStart;
   const set = new Set();
   if (idx >= 0 && map.has(idx)){ set.add(idx); set.add(map.get(idx)); }
-  edRender(v, set);
+  edRender(v, set, hlCode, hl, ta);
 }
-function edCursor(){
-  const ta = $('codeTa');
+function edCursor(ta, el){
+  ta = ta || $('codeTa'); el = el || $('curPos');
+  if (!ta || !el) return;
   const ln = ta.value.slice(0, ta.selectionStart).split('\n');
-  $('curPos').textContent = '行 ' + ln.length + '，列 ' + (ln[ln.length-1].length + 1);
+  el.textContent = '行 ' + ln.length + '，列 ' + (ln[ln.length-1].length + 1);
+}
+/* 任一编辑器实例（做题页/机考整卷）统一同步：行号 + 高亮/括号匹配 + 光标位置 */
+function edSyncFor(ta, gut, hl, hlCode, cur){
+  updateGutter(ta, gut); edBrace(ta, hlCode, hl); edCursor(ta, cur);
 }
 function edSyncNow(){ if (!$('codeTa')) return; edBrace(); edCursor(); }
 const edSync = rafThrottle(edSyncNow); /* 高频输入/按键合并到下一帧渲染 */
@@ -4684,7 +4692,8 @@ function freshStarter(saved,starter){
   return norm(saved)===norm(starter)?starter:saved;
 }
 
-function edKeydown(e, ta, onSubmit, onRun){
+function edKeydown(e, ta, onSubmit, onRun, onSync){
+  const sync = onSync || edSync;
   if (e.isComposing || e.keyCode === 229) return;
   if ((e.ctrlKey || e.metaKey) && (e.key === 'Enter' || e.key === '\n')){
     e.preventDefault();
@@ -4703,19 +4712,19 @@ function edKeydown(e, ta, onSubmit, onRun){
   const PAIR = {'(':')', '[':']', '{':'}', '"':'"', "'":"'"};
   if (PAIR[e.key] && PAIR[e.key] !== undefined && '([{'.indexOf(e.key) >= 0){
     e.preventDefault();
-    if (sel){ edInsert(ta, e.key + sel + PAIR[e.key]); ta.setSelectionRange(st+1, st+1+sel.length); edSync(); return; }
+    if (sel){ edInsert(ta, e.key + sel + PAIR[e.key]); ta.setSelectionRange(st+1, st+1+sel.length); sync(); return; }
     edInsert(ta, e.key + PAIR[e.key]);
-    ta.setSelectionRange(st+1, st+1); edSync(); return;
+    ta.setSelectionRange(st+1, st+1); sync(); return;
   }
   if (QUOTE_OK(e.key)){
-    if (sel){ e.preventDefault(); edInsert(ta, e.key + sel + e.key); ta.setSelectionRange(st+1, st+1+sel.length); edSync(); return; }
-    if (v[en] === e.key){ e.preventDefault(); ta.setSelectionRange(st+1, st+1); edSync(); return; }
+    if (sel){ e.preventDefault(); edInsert(ta, e.key + sel + e.key); ta.setSelectionRange(st+1, st+1+sel.length); sync(); return; }
+    if (v[en] === e.key){ e.preventDefault(); ta.setSelectionRange(st+1, st+1); sync(); return; }
     if (/\w/.test(v[en] || '')) return;
     e.preventDefault(); edInsert(ta, e.key + e.key);
-    ta.setSelectionRange(st+1, st+1); edSync(); return;
+    ta.setSelectionRange(st+1, st+1); sync(); return;
   }
   if (')]}'.indexOf(e.key) >= 0 && st === en && v[en] === e.key){
-    e.preventDefault(); ta.setSelectionRange(st+1, st+1); edSync(); return;
+    e.preventDefault(); ta.setSelectionRange(st+1, st+1); sync(); return;
   }
   if (e.key === 'Backspace' && st === en && st > 0 && PAIR[v[st-1]] === v[st]){
     e.preventDefault();
@@ -4731,10 +4740,10 @@ function edKeydown(e, ta, onSubmit, onRun){
       edInsert(ta, '\n' + indent + '    \n' + indent);
       const c = st + 1 + indent.length + 4;
       ta.setSelectionRange(c, c);
-      edSync(); return;
+      sync(); return;
     }
     edInsert(ta, '\n' + indent + (/\{\s*$/.test(line.trimEnd()) ? '    ' : ''));
-    edSync(); return;
+    sync(); return;
   }
 }
 function QUOTE_OK(k){ return k === '"' || k === "'"; }
@@ -5601,10 +5610,22 @@ function examMockExam(sess){
         + '</div><pre class="io">' + esc(sm.in) + '</pre><div class="smp-h">样例输出 #' + (k + 1)
         + '</div><pre class="io">' + esc(sm.out) + '</pre></div>').join('')
       + '<label class="sr-only" for="emCode-' + id + '">' + id + ' 代码</label>'
-      + '<textarea class="sp-code" id="emCode-' + id + '" data-emcode="' + id
-      + '" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>'
+      + '<div class="card ed" id="emEd-' + id + '" style="margin-top:10px"><div class="ed-bar">'
+      + '<span class="mono dim" style="font-size:12.5px">C · GCC -O2 -std=c11</span>'
+      + '<span class="mono dim" id="emCur-' + id + '" style="font-size:12px">行 1，列 1</span>'
+      + '<span class="flex-sp"></span>'
+      + '<button type="button" class="btn btn-ghost btn-sm" data-emfont="-1" title="减小编辑器字号" aria-label="减小编辑器字号">A−</button>'
+      + '<button type="button" class="btn btn-ghost btn-sm" data-emfont="1" title="增大编辑器字号" aria-label="增大编辑器字号">A+</button>'
+      + '<button type="button" class="btn btn-ghost btn-sm" data-emfull="' + id + '" title="编辑器全屏/退出全屏" aria-label="编辑器全屏或退出全屏">⛶ 全屏</button>'
+      + '<button type="button" class="btn btn-ghost btn-sm" data-emformat="' + id + '" title="一键格式化代码：按大括号分行缩进，不改语义，Ctrl+Z 可撤销">格式化</button></div>'
+      + '<div class="ed-body"><pre class="gutter" id="emGut-' + id + '">1</pre><div class="ed-stack">'
+      + '<pre class="hl-layer" id="emHl-' + id + '" aria-hidden="true"><code id="emHlCode-' + id + '"></code></pre>'
+      + '<textarea class="ed-ta" id="emCode-' + id + '" data-emcode="' + id + '" wrap="off"'
+      + ' spellcheck="false" autocapitalize="off" autocomplete="off"'
+      + ' aria-label="' + id + ' C 代码编辑器（Tab 缩进，Ctrl+/ 注释，Ctrl+Enter 运行样例自测）"></textarea>'
+      + '</div></div></div>'
       + '<div class="btns"><button class="btn btn-ghost btn-sm" style="min-height:44px" data-emrun="' + id + '">运行样例自测</button>'
-      + '<span class="muted">自测不计分、不记提交</span></div>'
+      + '<span class="muted">自测不计分、不记提交 · Ctrl+Enter 运行样例</span></div>'
       + '<div class="console hidden" id="emOut-' + id + '" role="status" aria-live="polite"></div>'
       + '</div></details>';
   });
@@ -5618,9 +5639,58 @@ function examMockExam(sess){
   };
   prog();
   const saveCode = debounce(() => { examMockSaveSession(sess); prog(); }, 400);
+  const emApplyFont = () => {
+    edFont = Math.min(19, Math.max(11, Math.round(edFont)));
+    const lh = Math.round(edFont * 1.6) + 'px'; /* 行高整数px，三层一致防逐行错位 */
+    sess.problems.forEach(id => {
+      [$('emGut-' + id), $('emHl-' + id), $('emCode-' + id)].forEach(el => {
+        if (el){ el.style.fontSize = edFont + 'px'; el.style.lineHeight = lh; }
+      });
+      const ta = $('emCode-' + id), hl = $('emHl-' + id), gut = $('emGut-' + id);
+      if (ta && hl){ hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; }
+      if (ta && gut) gut.scrollTop = ta.scrollTop;
+    });
+    try { store.set('ptroj_edfont', String(edFont)); } catch(e){}
+  };
   [...APP.querySelectorAll('[data-emcode]')].forEach(ta => {
-    ta.addEventListener('input', () => { sess.code[ta.dataset.emcode] = ta.value; saveCode(); });
-    ta.addEventListener('blur', () => { sess.code[ta.dataset.emcode] = ta.value; examMockSaveSession(sess); });
+    const id = ta.dataset.emcode;
+    const gut = $('emGut-' + id), hl = $('emHl-' + id),
+      hlCode = $('emHlCode-' + id), cur = $('emCur-' + id);
+    const sync = rafThrottle(() => edSyncFor(ta, gut, hl, hlCode, cur));
+    edSyncFor(ta, gut, hl, hlCode, cur);
+    ta.addEventListener('input', () => {
+      sess.code[id] = ta.value; sync(); saveCode();
+    });
+    ta.addEventListener('blur', () => { sess.code[id] = ta.value; examMockSaveSession(sess); });
+    ta.addEventListener('scroll', () => {
+      gut.scrollTop = ta.scrollTop;
+      hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft;
+    });
+    /* 与做题页同一套 edKeydown：括号/引号配对、选中包裹、Tab 缩进、
+       Enter 自动缩进、退格删配对、Ctrl+/ 注释；Ctrl+Enter 在整卷里只跑样例自测，不交卷 */
+    ta.addEventListener('keydown', e => edKeydown(e, ta,
+      () => { const b = APP.querySelector('[data-emrun="' + id + '"]'); if (b && !b.disabled) b.click(); },
+      () => { const b = APP.querySelector('[data-emrun="' + id + '"]'); if (b && !b.disabled) b.click(); },
+      sync));
+    ta.addEventListener('keyup', sync);
+    ta.addEventListener('click', sync);
+  });
+  emApplyFont();
+  [...APP.querySelectorAll('[data-emfont]')].forEach(b => b.onclick = () => {
+    edFont = Math.min(19, Math.max(11, edFont + Number(b.dataset.emfont)));
+    emApplyFont();
+    const ta = b.closest('.ed').querySelector('.ed-ta'); if (ta) ta.focus();
+  });
+  [...APP.querySelectorAll('[data-emformat]')].forEach(b => b.onclick = () => {
+    formatEditor($('emCode-' + b.dataset.emformat));
+  });
+  [...APP.querySelectorAll('[data-emfull]')].forEach(b => b.onclick = () => {
+    const card = $('emEd-' + b.dataset.emfull);
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    if (card.classList.contains('ed-full')) { card.classList.remove('ed-full'); b.textContent = '⛶ 全屏'; return; }
+    if (card.requestFullscreen) card.requestFullscreen().catch(() => card.classList.add('ed-full'));
+    else card.classList.add('ed-full');
+    setTimeout(() => { const ta = $('emCode-' + b.dataset.emfull); if (ta) ta.focus(); }, 50);
   });
   [...APP.querySelectorAll('[data-emrun]')].forEach(b => b.onclick = async () => {
     const id = b.dataset.emrun, p = byId[id], out = $('emOut-' + id);
@@ -5993,7 +6063,7 @@ function viewProblem(pid){
         <button class="btn btn-ghost btn-sm" id="btnRun" title="运行（默认喂样例输入，可在下方自定义输入里改，Ctrl+Shift+Enter）">运行 ▸</button>
         <button class="btn btn-sm" id="btnSubmit" title="提交评测（Ctrl+Enter）">提交评测</button>
       </div>
-      <div class="ed-body"><pre class="gutter" id="gut">1</pre><div class="ed-stack"><pre class="hl-layer" id="hlLayer" aria-hidden="true"><code id="hlCode"></code></pre><textarea id="codeTa" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="C 代码编辑器（Ctrl+Enter 提交评测，Ctrl+Shift+Enter 运行，Tab 缩进，按 ? 看全部快捷键）"></textarea></div></div>
+      <div class="ed-body"><pre class="gutter" id="gut">1</pre><div class="ed-stack"><pre class="hl-layer" id="hlLayer" aria-hidden="true"><code id="hlCode"></code></pre><textarea class="ed-ta" id="codeTa" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="C 代码编辑器（Ctrl+Enter 提交评测，Ctrl+Shift+Enter 运行，Tab 缩进，按 ? 看全部快捷键）"></textarea></div></div>
       <details class="stdin"><summary>自定义输入（stdin，已预填样例输入，仅「运行」使用）</summary>
         <textarea id="stdinTa" spellcheck="false" aria-label="自定义输入 stdin" placeholder="运行时喂给程序的输入">` + esc(p.samples && p.samples[0] ? p.samples[0].in : '') + `</textarea></details>
       <div id="runBox" class="console hidden" role="status" aria-live="polite" aria-label="运行结果"></div>
