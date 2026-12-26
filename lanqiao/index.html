@@ -141,12 +141,20 @@ details.fold.sol summary{color:var(--purple)}
 .ed-bar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--border);flex-wrap:wrap}
 .ed-body{display:flex;height:340px;background:var(--surface)}
 @media(max-width:760px){.ed-body{height:300px}}
-pre.gutter{margin:0;padding:10px 8px 10px 0;width:42px;text-align:right;color:var(--text2);
-  font:12.5px/1.6 var(--mono);background:var(--surface2);border-right:1px solid var(--border);
+pre.gutter{margin:0;padding:10px 8px 21px 0;width:42px;text-align:right;color:var(--text2);
+  font:13px/21px var(--mono);background:var(--surface2);border-right:1px solid var(--border);
   overflow:hidden;user-select:none;flex:0 0 auto;border-radius:0}
 .ed-stack{position:relative;flex:1;min-width:0}
-.hl-layer,#codeTa{font:12.5px/1.6 var(--mono);tab-size:4}
-.hl-layer{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;padding:10px 12px;overflow:auto;background:var(--surface);
+/* 编辑器三层同字体同字号同行高且取整数px：小数行高逐行取整不一致会点击错位；
+   kerning/连字/粗体同样让高亮层与textarea字宽不一致，一并关掉（同PtrOJ修复） */
+.hl-layer,#codeTa,pre.gutter{font:13px/21px var(--mono);tab-size:4;
+  letter-spacing:0;word-spacing:0;font-kerning:none;font-variant-ligatures:none;
+  font-feature-settings:"kern" 0,"liga" 0;text-rendering:auto;
+  overflow-wrap:normal;word-break:normal}
+.hl-layer .k,.hl-layer .f{font-weight:400}
+.hl-layer .c{font-style:normal}
+/* 高亮层右/下内边距+11px补偿textarea滚动条，防滚到边缘时整层错位 */
+.hl-layer{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;padding:10px 23px 21px 12px;overflow:auto;background:var(--surface);
   white-space:pre;pointer-events:none;scrollbar-width:none;border:none;border-radius:0}
 .hl-layer::-webkit-scrollbar{display:none}
 .hl-layer code{font:inherit;white-space:pre;background:none;border:none;padding:0;border-radius:0}
@@ -249,8 +257,8 @@ textarea.txt-in{resize:vertical;line-height:1.6}
 .note-grid{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:12px}
 @media(max-width:760px){.note-grid{grid-template-columns:1fr}}
 .note-grid label{font-size:13px;color:var(--text2)}
-.ed{--edfs:12.5px}
-.ed pre.gutter,.ed .hl-layer,.ed #codeTa{font-size:var(--edfs)}
+.ed{--edfs:13px;--edlh:21px}
+.ed pre.gutter,.ed .hl-layer,.ed #codeTa{font-size:var(--edfs);line-height:var(--edlh)}
 .ed:fullscreen{background:var(--surface);display:flex;flex-direction:column}
 .ed:fullscreen .ed-body{flex:1;height:auto}
 .ed.fs-fallback{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:var(--surface);border-radius:0}
@@ -730,7 +738,7 @@ img,pre,table{max-width:100%}
   .ed-bar .btn-sm{padding:7px 9px}
   #edSnippet{max-width:132px}
   .ed-body{height:320px}
-  .ed pre.gutter,.ed .hl-layer,.ed #codeTa{font-size:max(var(--edfs),13px)}
+  .ed pre.gutter,.ed .hl-layer,.ed #codeTa{font-size:max(var(--edfs),13px);line-height:max(var(--edlh),21px)}
   pre.gutter{width:36px;padding-right:6px}
   /* 模拟考：填空输入占满、代码区字号 13、计时行换行 */
   .fill-in{width:100%}
@@ -1363,11 +1371,12 @@ applyPluginMenus();
 let done=store.get('done',{}), judge=store.get('judge',{}), wrong=store.get('wrong',{}), subs=store.get('subs',[]);
 let srs=store.get('srs',{});
 let fav=store.get('fav',{}), notes=store.get('notes',{}), snapshots=store.get('snapshots',[]);
-let edPrefs=store.get('edPrefs',{font:12.5});
+let edPrefs=store.get('edPrefs',{font:13});
 if(!fav||typeof fav!=='object'||Array.isArray(fav))fav={};
 if(!notes||typeof notes!=='object'||Array.isArray(notes))notes={};
 if(!Array.isArray(snapshots))snapshots=[];
-if(!edPrefs||typeof edPrefs.font!=='number'||!Number.isFinite(edPrefs.font)||edPrefs.font<8||edPrefs.font>24)edPrefs={font:12.5};
+if(!edPrefs||typeof edPrefs.font!=='number'||!Number.isFinite(edPrefs.font)||edPrefs.font<8||edPrefs.font>24)edPrefs={font:13};
+edPrefs.font=Math.min(19,Math.max(11,Math.round(edPrefs.font))); /* 存量小数步进值取整，防叠加层错位 */
 /* localStorage 损坏恢复：旧版本/手动改动/写入中断可能留下类型不对的数据，
    启动时清洗为安全结构，宁可丢坏字段也不整站白屏。未知题目 ID 在 byId 建好后再剪。 */
 const isPlainObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -3436,7 +3445,7 @@ function saveSnapshot(p,v,pass,total,code){
 }
 function lastSnapshot(pid){return snapshots.find(s=>s.pid===pid)}
 /* ---- 编辑器：字号 / 全屏 / 模板片段 ---- */
-const ED_FONTS=[11.5,12.5,13.5,14.5,16,17.5];
+const ED_FONTS=[12,13,14,15,16,18];
 const SNIPPETS={
  '快速幂':['long long qpow(long long a,long long b,long long mod){','    long long r=1%mod;','    while(b){','        if(b&1)r=r*a%mod;','        a=a*a%mod;b>>=1;','    }','    return r;','}'],
  '质数筛':['vector<int> primes;','vector<bool> is_composite(N+1);','for(int i=2;i<=N;i++){','    if(!is_composite[i])primes.push_back(i);','    for(int p:primes){','        if(1LL*i*p>N)break;','        is_composite[i*p]=true;','        if(i%p==0)break;','    }','}'],
@@ -3453,7 +3462,9 @@ function snippetOptionsHtml(){
 }
 function applyEdFont(){
   const ed=document.querySelector('.ed');if(!ed)return;
+  edPrefs.font=Math.min(19,Math.max(11,Math.round(edPrefs.font)));
   ed.style.setProperty('--edfs',edPrefs.font+'px');
+  ed.style.setProperty('--edlh',Math.round(edPrefs.font*1.6)+'px'); /* 行高整数px，三层一致 */
   const lab=$('edFontLab');if(lab)lab.textContent=edPrefs.font+'px';
 }
 function bindEditorTools(p,ta,sync){
@@ -3461,7 +3472,7 @@ function bindEditorTools(p,ta,sync){
   const step=d=>{
     let i=ED_FONTS.indexOf(edPrefs.font);if(i<0)i=1;
     i=Math.max(0,Math.min(ED_FONTS.length-1,i+d));
-    edPrefs.font=ED_FONTS[i];store.set('edPrefs',edPrefs);applyEdFont();ta.focus();
+    edPrefs.font=ED_FONTS[i];store.set('edPrefs',edPrefs);applyEdFont();sync();ta.focus();
   };
   if($('edFontDown'))$('edFontDown').onclick=()=>step(-1);
   if($('edFontUp'))$('edFontUp').onclick=()=>step(1);
