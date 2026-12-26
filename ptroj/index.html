@@ -233,15 +233,25 @@ details.fold.sol summary{color:var(--purple)}
   background:var(--surface2);border-bottom:1px solid var(--border)}
 .ed-body{display:flex;height:340px;background:var(--surface)}
 @media(max-width:760px){.ed-body{height:300px}}
-pre.gutter{margin:0;padding:12px 9px 12px 0;width:44px;text-align:right;color:var(--text3);
-  font:12.5px/1.65 var(--mono);background:var(--code-bg);border-right:1px solid var(--border);
+pre.gutter{margin:0;padding:12px 9px 23px 0;width:44px;text-align:right;color:var(--text3);
+  font:13px/21px var(--mono);background:var(--code-bg);border-right:1px solid var(--border);
   overflow:hidden;user-select:none;flex:0 0 auto}
 .ed-stack{position:relative;flex:1;min-width:0}
-.hl-layer,#codeTa{font:12.5px/1.65 var(--mono);tab-size:4}
-.hl-layer{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;padding:12px 14px;overflow:auto;
+/* 编辑器三层（行号/高亮/textarea）必须同字体同字号同行高，且字号行高取整数 px：
+   小数行高（如 13.5px×1.6=21.6px）在 textarea 与 pre 间逐行取整不一致，
+   行数越多点击落点与光标错位越大；kerning/连字/粗斜体同样会让两层字宽不一致 */
+.hl-layer,#codeTa,pre.gutter{font:13px/21px var(--mono);tab-size:4;
+  letter-spacing:0;word-spacing:0;font-kerning:none;
+  font-feature-settings:"kern" 0,"liga" 0;text-rendering:auto;
+  overflow-wrap:normal;word-break:normal}
+/* 高亮层右/下内边距比 textarea 多 11px（=其滚动条宽高）：否则滚到最右/最底时
+   高亮层 scrollLeft/scrollTop 被钳制得比 textarea 少 11px，整层文字错位 */
+.hl-layer{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;padding:12px 25px 23px 14px;overflow:auto;
   background:var(--surface);white-space:pre;pointer-events:none;scrollbar-width:none}
 .hl-layer::-webkit-scrollbar{display:none}
 .hl-layer code{font:inherit;white-space:pre;background:none;border:none;padding:0;border-radius:0;color:inherit}
+.hl-layer .k,.hl-layer .f{font-weight:400}
+.hl-layer .c{font-style:normal}
 .hl-layer .brk{background:var(--weak);box-shadow:inset 0 0 0 1px var(--accent);border-radius:3px}
 #codeTa{position:absolute;top:0;left:0;width:100%;height:100%;border:none;outline:none;resize:none;
   padding:12px 14px;background:transparent;color:transparent;-webkit-text-fill-color:transparent;
@@ -1166,7 +1176,7 @@ h4{font-size:var(--fs-h4)}
 .notice,.tip,.warnbox,.why{font-size:14px}
 code{font-size:.8125em}
 pre.code,pre.io,.console,.out{font-size:13px}
-.hl-layer,#codeTa,pre.gutter{font-size:13px;line-height:1.65}
+.hl-layer,#codeTa,pre.gutter{font-size:13px;line-height:21px}
 .card{padding:var(--sp-5) 21px;border-radius:var(--radius)}
 a{overflow-wrap:anywhere}
 [id]{scroll-margin-top:76px}
@@ -1264,7 +1274,7 @@ select{min-height:44px;border:1px solid var(--border);border-radius:var(--radius
       （字号按钮走 JS 内联样式，仍可覆盖此默认值） —— */
 @media(max-width:760px){
   input:not(#codeTa),textarea:not(#codeTa),select{font-size:16px!important}
-  .hl-layer,#codeTa,pre.gutter{font-size:16px;line-height:1.6}
+  .hl-layer,#codeTa,pre.gutter{font-size:16px;line-height:26px}
   pre.gutter{width:42px}}
 
 /* ============================================================
@@ -4062,7 +4072,7 @@ function examNext(excludeId){
 let notes = cleanNotes(safeParse('ptroj_notes', {}));
 let favs = cleanBoolMap(safeParse('ptroj_favs', {}));
 let quizCat = cleanQuizCat(safeParse('ptroj_quizcat', {}));
-let edFont = cleanNum(parseFloat(store.get('ptroj_edfont')), 11, 19, 12.5);
+let edFont = Math.round(cleanNum(parseFloat(store.get('ptroj_edfont')), 11, 19, 13)); /* 整数px，防叠加层错位 */
 /* 内嵌/导入数据载入后统一重读并清洗（loadEmbedded 调用） */
 function reloadStateFromStore(){
   solved = cleanBoolMap(safeParse('ptroj_solved', {}));
@@ -4072,7 +4082,7 @@ function reloadStateFromStore(){
   notes = cleanNotes(safeParse('ptroj_notes', {}));
   favs = cleanBoolMap(safeParse('ptroj_favs', {}));
   quizCat = cleanQuizCat(safeParse('ptroj_quizcat', {}));
-  edFont = cleanNum(parseFloat(store.get('ptroj_edfont')), 11, 19, 12.5);
+  edFont = Math.round(cleanNum(parseFloat(store.get('ptroj_edfont')), 11, 19, 13));
   if (typeof cleanAch === 'function') achState = cleanAch(safeParse('ptroj_ach', {}));
   if (typeof cleanSelfTest === 'function') selfTestState = cleanSelfTest(safeParse('ptroj_selftest', {}));
   ensureStatsDaily();
@@ -6045,12 +6055,17 @@ function viewProblem(pid){
   };
   /* 编辑器字号 / 全屏 */
   function applyEdFont(){
-    [$('gut'), $('hlLayer'), ta].forEach(el => { if (el){ el.style.fontSize = edFont + 'px'; el.style.lineHeight = '1.6'; } });
+    edFont = Math.min(19, Math.max(11, Math.round(edFont)));
+    const lh = Math.round(edFont * 1.6) + 'px'; /* 行高整数px，三层一致防逐行错位 */
+    [$('gut'), $('hlLayer'), ta].forEach(el => { if (el){ el.style.fontSize = edFont + 'px'; el.style.lineHeight = lh; } });
+    const hl = $('hlLayer');
+    if (hl){ hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; }
+    $('gut').scrollTop = ta.scrollTop;
     try { store.set('ptroj_edfont', String(edFont)); } catch(e){}
   }
   applyEdFont();
-  $('btnFontDown').onclick = () => { edFont = Math.max(11, Math.round((edFont - 1) * 10) / 10); applyEdFont(); ta.focus(); };
-  $('btnFontUp').onclick = () => { edFont = Math.min(19, Math.round((edFont + 1) * 10) / 10); applyEdFont(); ta.focus(); };
+  $('btnFontDown').onclick = () => { edFont = Math.max(11, edFont - 1); applyEdFont(); ta.focus(); };
+  $('btnFontUp').onclick = () => { edFont = Math.min(19, edFont + 1); applyEdFont(); ta.focus(); };
   $('btnFull').onclick = () => {
     const card = $('edCard');
     if (document.fullscreenElement) { document.exitFullscreen(); return; }
