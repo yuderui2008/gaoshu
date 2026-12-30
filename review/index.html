@@ -117,6 +117,16 @@ progress::-webkit-progress-bar{background:var(--surface2);border:1px solid var(-
 progress::-webkit-progress-value{background:linear-gradient(90deg,#2f6fed,#9333ea);border-radius:999px;transition:width .4s}
 progress::-moz-progress-bar{background:linear-gradient(90deg,#2f6fed,#9333ea);border-radius:999px}
 
+/* 资料直达 */
+#resources h2{margin-bottom:4px}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-top:12px}
+.res-sub{background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--sc,#64748b);
+  border-radius:14px;padding:8px 16px 12px}
+.res-sub h3{margin:10px 0 2px;color:var(--sc,var(--accent))}
+.res-sub ul{margin:8px 0 4px;padding-left:18px}
+.res-sub li{margin:6px 0;font-size:13.5px;line-height:1.55}
+.res-sub a{font-weight:600}
+
 /* 工具栏 */
 .toolbar{position:sticky;top:10px;z-index:20;display:flex;gap:8px;flex-wrap:wrap;align-items:center;
   padding:10px;margin:16px 0 4px;border-radius:16px;border:1px solid var(--border);
@@ -250,7 +260,7 @@ body.exam-mode .session[data-high="0"]{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 @media print{
-  .toolbar,.exams,#today-panel,.probs,.teach,pre,button,.hero,.done,.markrow{display:none!important}
+  .toolbar,.exams,#today-panel,#resources,.probs,.teach,pre,button,.hero,.done,.markrow{display:none!important}
   body{background:#fff}body::before{display:none}
   .day{display:none!important}
   #cheat{display:block!important;box-shadow:none;border:none}
@@ -265,6 +275,9 @@ body.exam-mode .session[data-high="0"]{display:none}
 <div id="today-info"></div><div id="stats"></div>
 <progress id="prog" value="0" max="100"></progress>
 <h3>回炉清单（模糊/错了 · 次日与考前48小时重做）</h3><div id="relist"></div></div>
+<section class="panel" id="resources"><h2>资料直达 · BYR Docs</h2>
+<p class="dim">真题原文、课本、讲义都在 BYR Docs，点开直达（2026-12-30 核查）。本站只放自整理摘要和链接，不复制整卷原文。BYR Docs 共收录书籍419、试题943、资料172份；主站搜索：<a href="https://byrdocs.org/?c=all" target="_blank" rel="noopener">byrdocs.org</a>，维基真题为网页版原题。</p>
+<div class="res-grid"><div class="res-sub" data-subject="数学分析I"><h3>数学分析I</h3><p class="dim">真题73份（数学分析（上）23份）+课本17本+资料1份。先做25-26、24-25上册期末，带答案的优先。</p><ul><li><a href="https://wiki.byrdocs.org/exam/25-26-1-%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%EF%BC%88%E4%B8%8A%EF%BC%89-%E6%9C%9F%E6%9C%AB" target="_blank" rel="noopener">25-26-1 数学分析（上）期末 · 维基真题</a> <span class="dim">网页版原题</span></li><li><a href="https://byrdocs.org/files/ceae2a1d49909087f5051e33dbd9ad74.pdf" target="_blank" rel="noopener">25-26-1 数学分析（上）期末 PDF</a> <span class="dim">原题</span></li><li><a href="https://wiki.byrdocs.org/exam/24-25-1-%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%EF%BC%88%E4%B8%8A%EF%BC%89-%E6%9C%9F%E6%9C%AB" target="_blank" rel="noopener">24-25-1 数学分析（上）期末 · 维基真题</a> <span class="dim">网页版原题</span></li><li><a href="https://byrdocs.org/files/b6b5a9b7ab7520b058f3917705d92540.pdf" target="_blank" rel="noopener">24-25-1 数学分析（上）期末 PDF（原题+答案）</a> <span class="dim">带答案，先做后对</span></li><li><a href="https://wiki.byrdocs.org/exam/23-24-1-%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%EF%BC%88%E4%B8%8A%EF%BC%89-%E6%9C%9F%E6%9C%AB" target="_blank" rel="noopener">23-24-1 数学分析（上）期末 · 维基真题</a> <span class="dim">网页版原题</span></li><li><a href="https://wiki.byrdocs.org/exam/26-27-1-%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%EF%BC%88%E4%B8%8A%EF%BC%89-%E6%9C%9F%E4%B8%AD" target="_blank" rel="noopener">26-27-1 数学分析（上）期中 · 维基真题</a> <span class="dim">本学年期中，原题+答案</span></li><li><a href="https://byrdocs.org/files/ce3c183f24860ef819f2cec738d14c05.pdf" target="_blank" rel="noopener">课本《数学分析 上册》华东师大</a> <span class="dim">PDF约105MB，查定义定理用</span></li><li><a href="https://byrdocs.org/files/d6ba0b8fefebb74ac6d13f806d752618.pdf" target="_blank" rel="noopener">《数学分析习题课讲义 上册》</a> <span class="dim">习题+讲义，约11MB</span></li><li><a href="https://byrdocs.org/files/44bc6d4d52be12e46679c2166987a256.pdf" target="_blank" rel="noopener">《工科数学分析基础教学辅导书 上册》</a> <span class="dim">辅导书，约13MB</span></li></ul></div><div class="res-sub" data-subject="线性代数"><h3>线性代数</h3><p class="dim">真题30份+课本9本+资料2份（讲义、公式归纳）。25-26 A/B卷都有，特征值大题整链限时做。</p><ul><li><a href="https://wiki.byrdocs.org/exam/25-26-1-%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0-%E6%9C%9F%E6%9C%AB%EF%BC%88A%E5%8D%B7%EF%BC%89" target="_blank" rel="noopener">25-26-1 线性代数期末A卷 · 维基真题</a> <span class="dim">网页版原题</span></li><li><a href="https://wiki.byrdocs.org/exam/25-26-1-%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0-%E6%9C%9F%E6%9C%AB%EF%BC%88B%E5%8D%B7%EF%BC%89" target="_blank" rel="noopener">25-26-1 线性代数期末B卷 · 维基真题</a> <span class="dim">网页版原题</span></li><li><a href="https://byrdocs.org/files/0b6a4748529508ba326f72bfa9286834.pdf" target="_blank" rel="noopener">25-26-1 线性代数期末 PDF（原题+答案）</a> <span class="dim">带答案</span></li><li><a href="https://wiki.byrdocs.org/exam/24-25-1-%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0-%E6%9C%9F%E6%9C%AB" target="_blank" rel="noopener">24-25-1 线性代数期末 · 维基真题</a> <span class="dim">网页版原题</span></li><li><a href="https://wiki.byrdocs.org/exam/23-24-1-%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0-%E6%9C%9F%E6%9C%AB%EF%BC%88A%E5%8D%B7%EF%BC%89" target="_blank" rel="noopener">23-24-1 线性代数期末A卷 · 维基真题</a> <span class="dim">网页版原题</span></li><li><a href="https://byrdocs.org/files/2f86b1c34727833d3572761e99368818.pdf" target="_blank" rel="noopener">线性代数讲义（课件）</a> <span class="dim">约1MB，过一遍框架</span></li><li><a href="https://byrdocs.org/files/0a989899a0724b171007e4adcb5f3917.pdf" target="_blank" rel="noopener">线性代数公式归纳（知识点）</a> <span class="dim">约0.2MB，考前速查</span></li><li><a href="https://byrdocs.org/files/88f2ac7ab736a755bedf388e92f43012.pdf" target="_blank" rel="noopener">课本《工程数学 线性代数》同济</a> <span class="dim">约6MB</span></li><li><a href="https://byrdocs.org/files/6b34f7e70671dc91d384b263e4098571.pdf" target="_blank" rel="noopener">《线性代数附册 学习辅导与习题全解》同济第五版</a> <span class="dim">习题全解</span></li></ul></div><div class="res-sub" data-subject="英语"><h3>英语</h3><p class="dim">真题14份+课本12本+资料4份。高阶综合英语只有24-25、25-26两套期末（原题无答案），阅读听力原文都在PDF/维基里，点开限时做。</p><ul><li><a href="https://wiki.byrdocs.org/exam/25-26-1-%E9%AB%98%E9%98%B6%E7%BB%BC%E5%90%88%E8%8B%B1%E8%AF%AD-%E6%9C%9F%E6%9C%AB" target="_blank" rel="noopener">25-26-1 高阶综合英语期末 · 维基真题</a> <span class="dim">阅读/写作原文，优先做这套</span></li><li><a href="https://byrdocs.org/files/b3d01c220ba05359a301752a9725fe88.pdf" target="_blank" rel="noopener">25-26-1 高阶综合英语期末 PDF</a> <span class="dim">原题，约8MB</span></li><li><a href="https://wiki.byrdocs.org/exam/24-25-1-%E9%AB%98%E9%98%B6%E7%BB%BC%E5%90%88%E8%8B%B1%E8%AF%AD-%E6%9C%9F%E6%9C%AB" target="_blank" rel="noopener">24-25-1 高阶综合英语期末 · 维基真题</a> <span class="dim">网页版原题</span></li><li><a href="https://wiki.byrdocs.org/exam/25-26-1-%E8%BF%9B%E9%98%B6%E7%BB%BC%E5%90%88%E8%8B%B1%E8%AF%AD%EF%BC%88%E4%B8%8A%EF%BC%89-%E6%9C%9F%E6%9C%AB" target="_blank" rel="noopener">25-26-1 进阶综合英语（上）期末 · 维基真题</a> <span class="dim">题型结构相同，多练一套</span></li><li><a href="https://byrdocs.org/files/2177d5e8fcf11759f120fc23a63befd7.pdf" target="_blank" rel="noopener">课本《新工科大学英语》</a> <span class="dim">约719MB很大，慎下；先确认是不是你的教材</span></li><li><a href="https://byrdocs.org/files/1af8dcccf2c8b4255f1a86d4e691ae29.pdf" target="_blank" rel="noopener">《全新版大学高阶英语 综合教程 学生用书3》</a> <span class="dim">约67MB</span></li></ul></div><div class="res-sub" data-subject="思政"><h3>思政（上册·开卷）</h3><p class="dim">按《思想道德与法治》查：课本1本+期末真题2套（24-25、25-26，原题无答案），无复习提纲/课件资料。开卷拼定位速度：先给课本做章节索引标签，往年题练查法。</p><ul><li><a href="https://wiki.byrdocs.org/exam/25-26-1-%E6%80%9D%E6%83%B3%E9%81%93%E5%BE%B7%E4%B8%8E%E6%B3%95%E6%B2%BB-%E6%9C%9F%E6%9C%AB" target="_blank" rel="noopener">25-26-1 思想道德与法治期末 · 维基真题</a> <span class="dim">单选20+多选10+简答30+论述20+材料20</span></li><li><a href="https://wiki.byrdocs.org/exam/24-25-1-%E6%80%9D%E6%83%B3%E9%81%93%E5%BE%B7%E4%B8%8E%E6%B3%95%E6%B2%BB-%E6%9C%9F%E6%9C%AB" target="_blank" rel="noopener">24-25-1 思想道德与法治期末 · 维基真题</a> <span class="dim">单选15+多选15+简答15+辨析10+论述30+材料20</span></li><li><a href="https://byrdocs.org/files/428187ce4a8635d5472693f597e45014.pdf" target="_blank" rel="noopener">课本《思想道德与法治：2023年版》</a> <span class="dim">约49MB；开卷带纸质书，电子版用来做索引</span></li></ul></div><div class="res-sub" data-subject="计算导论与程序设计"><h3>计算导论与程序设计</h3><p class="dim">真题14份（多为维基网页版）+课本1本+资料1份含本学年第三次机考题库。期末先做25-26计算机学院卷。</p><ul><li><a href="https://wiki.byrdocs.org/exam/25-26-1-%E8%AE%A1%E7%AE%97%E5%AF%BC%E8%AE%BA%E4%B8%8E%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1-%E6%9C%9F%E6%9C%AB%EF%BC%88%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E9%99%A2-%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E5%AE%89%E5%85%A8%E5%AD%A6%E9%99%A2-%E6%9C%AA%E6%9D%A5%E5%AD%A6%E9%99%A2%EF%BC%89" target="_blank" rel="noopener">25-26-1 期末（计算机学院-网安-未来学院）· 维基真题</a> <span class="dim">与你学院口径一致，优先</span></li><li><a href="https://wiki.byrdocs.org/exam/24-25-1-%E8%AE%A1%E7%AE%97%E5%AF%BC%E8%AE%BA%E4%B8%8E%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1-%E6%9C%9F%E6%9C%AB" target="_blank" rel="noopener">24-25-1 期末 · 维基真题</a> <span class="dim">网页版原题</span></li><li><a href="https://wiki.byrdocs.org/exam/26-27-1-%E8%AE%A1%E7%AE%97%E5%AF%BC%E8%AE%BA%E4%B8%8E%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1-%E6%9C%9F%E4%B8%AD" target="_blank" rel="noopener">26-27-1 期中 · 维基真题</a> <span class="dim">本学年期中</span></li><li><a href="https://byrdocs.org/files/fdc1117fe259350cded604c72e862a0a.pdf" target="_blank" rel="noopener">2026-2027第一学期第三次机考（计算机学院）题库 PDF</a> <span class="dim">就是你考的那次机考资料</span></li><li><a href="https://byrdocs.org/files/34dcff3d4e7faaaa747a5e2c0adf5ff8.pdf" target="_blank" rel="noopener">课本《计算机导论与程序设计基础》北邮出版社</a> <span class="dim">2006年版较旧，概念题查阅用</span></li></ul></div></div></section>
 <div class="toolbar">
 <button id="prev">← 前一天</button><input type="date" id="datepick" min="2026-12-31" max="2027-01-15">
 <button id="next">后一天 →</button><button id="all">看全部16天</button>
@@ -540,13 +553,13 @@ printf("%d\n", ans);</code></pre>
 <div class="stitle"><h3>第3节 · 英语：阅读精读限时 + 词汇</h3>
 <div class="schips"><span class="subj">英语</span><span class="tag tag-选做">选做</span><span class="tag tag-high">高频</span><span class="mins">⏱ 50分钟</span></div></div>
 <label class="done"><input type="checkbox" data-done="2027-01-02-2"> 完成</label></header>
-<div class="teach"><h4>目标与知识点</h4><p>英语真题结构：听力25%、阅读30%（匹配10+精读20）、写作15%、翻译10%、选词10%、词汇结构10%。阅读+听力占55%是基本盘，词汇结构每题0.5分性价比最低，别刷语法。</p><p>精读套路：先看题干圈关键词（人名、数字、专有名词），回原文定位那一句，答案基本是那句的同义改写；选项里出现原文原词但意思反了的是陷阱。限时：每篇精读控制在12分钟内。</p></div>
-<div class="formula"><h4>公式速记</h4><p>定位词→原文句→同义改写；写作120–180词/30分钟，模板提前背2篇</p></div>
+<div class="teach"><h4>目标与知识点</h4><p>英语期末确切结构（老师题型表，120分钟）：听力25分20分钟（News Report 7题、Long Conversation 8题、Passage 10题，各1分）；词汇结构10分10分钟（20题×0.5）；阅读30分35分钟（Matching 1篇10题×1、Close Reading 2篇共10题×2）；Word Bank选词10分10分钟（10题×1）；汉译英10分20分钟；写作15分25分钟。时间纪律：每部分到点就走，词汇结构每题0.5分最不值钱，卡住直接猜。</p><p>今天练阅读35分钟配比：Matching先扫10个题干关键词回段落匹配（约12分钟），Close Reading每篇约11分钟。精读套路：先看题干圈关键词（人名、数字、专有名词），回原文定位那一句，答案基本是那句的同义改写，每题2分值得定位；选项里出现原文原词但意思反了的是陷阱。</p></div>
+<div class="formula"><h4>公式速记</h4><p>阅读35分钟：Matching约12分钟+Close Reading每篇约11分钟；定位词→原文句→同义改写</p></div>
 
-<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-02-2-p0" data-subject="英语" data-text="自测：任选一篇真题精读，限时12分钟做完5题，对答案后把错题定位句抄下来。 阅读精读限时 + 词汇">
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-02-2-p0" data-subject="英语" data-text="自测：点资料直达25-26高阶真题，Matching+Close Reading整套限时35分钟做完，对答案后把错题定位句抄下来。 阅读精读限时 + 词汇">
 <div class="meta">英语 · 阅读精读限时 + 词汇 · 基础 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题1.</b> 自测：任选一篇真题精读，限时12分钟做完5题，对答案后把错题定位句抄下来。</p>
-<details><summary>提示</summary><p>定位词→原文句→同义改写；写作120–180词/30分钟，模板提前背2篇</p></details>
+<p class="q"><b>题1.</b> 自测：点资料直达25-26高阶真题，Matching+Close Reading整套限时35分钟做完，对答案后把错题定位句抄下来。</p>
+<details><summary>提示</summary><p>阅读35分钟：Matching约12分钟+Close Reading每篇约11分钟；定位词→原文句→同义改写</p></details>
 <details><summary>关键步骤</summary><p>记录错因：定位错/同义改写没认出/生词。</p></details>
 <details><summary>完整解答（先做后看）</summary><p>记录错因：定位错/同义改写没认出/生词。生词只记影响定位的。</p></details>
 <div class="markrow" role="group" aria-label="自评">
@@ -554,7 +567,7 @@ printf("%d\n", ans);</code></pre>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-02-2-p1" data-subject="英语" data-text="写作模板默写：开头段两句（背景+观点），写出来。 阅读精读限时 + 词汇">
 <div class="meta">英语 · 阅读精读限时 + 词汇 · 基础 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
 <p class="q"><b>题2.</b> 写作模板默写：开头段两句（背景+观点），写出来。</p>
-<details><summary>提示</summary><p>定位词→原文句→同义改写；写作120–180词/30分钟，模板提前背2篇</p></details>
+<details><summary>提示</summary><p>阅读35分钟：Matching约12分钟+Close Reading每篇约11分钟；定位词→原文句→同义改写</p></details>
 <details><summary>关键步骤</summary><p>参考：With the rapid development of ___, ___ has become a topic of wide concern. In my view, ___。</p></details>
 <details><summary>完整解答（先做后看）</summary><p>参考：With the rapid development of ___, ___ has become a topic of wide concern. In my view, ___。</p></details>
 <div class="markrow" role="group" aria-label="自评">
@@ -859,26 +872,26 @@ if (top != 0) {
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>交叉项忘劈一半，A 写成 [[2,2],[2,2]] 就全错</li><li>标准形写成 λ 的平方</li></ul></div>
-</article><article class="card session" id="2027-01-05-2" data-subject="英语" data-high="1" data-text="听力Section C + 阅读 英语">
+</article><article class="card session" id="2027-01-05-2" data-subject="英语" data-high="0" data-text="听力三部分 + 选词/词汇限时 英语">
 <header class="shead"><div class="snum"><small>第</small>3<small>节</small></div>
-<div class="stitle"><h3>第3节 · 英语：听力Section C + 阅读</h3>
-<div class="schips"><span class="subj">英语</span><span class="tag tag-选做">选做</span><span class="tag tag-high">高频</span><span class="mins">⏱ 50分钟</span></div></div>
+<div class="stitle"><h3>第3节 · 英语：听力三部分 + 选词/词汇限时</h3>
+<div class="schips"><span class="subj">英语</span><span class="tag tag-选做">选做</span><span class="mins">⏱ 50分钟</span></div></div>
 <label class="done"><input type="checkbox" data-done="2027-01-05-2"> 完成</label></header>
-<div class="teach"><h4>目标与知识点</h4><p>听力占25%，Section C 占10%是单项最大。套路：播放前快速扫选项，预测问题问什么（时间/地点/原因/态度）；听到转折词 but/however 后面往往是答案。没听清立刻放弃跟下一题，纠结一题丢一片。</p><p>今天做1套听力C段+1篇精读，限时完成，对答案只记错因类别。</p></div>
-<div class="formula"><h4>公式速记</h4><p>听前扫选项预测；转折后是重点；阅读定位同义改写</p></div>
+<div class="teach"><h4>目标与知识点</h4><p>英语期末确切结构（老师题型表，120分钟）：听力25分20分钟（News Report 7题、Long Conversation 8题、Passage 10题，各1分）；词汇结构10分10分钟（20题×0.5）；阅读30分35分钟（Matching 1篇10题×1、Close Reading 2篇共10题×2）；Word Bank选词10分10分钟（10题×1）；汉译英10分20分钟；写作15分25分钟。时间纪律：每部分到点就走，词汇结构每题0.5分最不值钱，卡住直接猜。</p><p>听力20分钟25题没法回头：News Report抓导语五要素（谁/何时/何地/何事），Long Conversation听转折和态度，Passage先扫选项预测、听到but/however后是重点。没听清立刻放弃跟下一题，纠结一题丢一片。今天：听力整套20分钟（真题无音频就用课本/平时听力材料同题型练）+Word Bank选词10分钟（先标词性，空格前后词性对号入座）+词汇结构10分钟20题（30秒一题，不会就猜）。</p></div>
+<div class="formula"><h4>公式速记</h4><p>听力20分钟不回头；选词先标词性；词汇30秒一题不会就猜</p></div>
 
-<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-05-2-p0" data-subject="英语" data-text="自测：听力C段一套限时做完，统计错题数和错因（没听清/选项干扰/走神）。 听力Section C + 阅读">
-<div class="meta">英语 · 听力Section C + 阅读 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题1.</b> 自测：听力C段一套限时做完，统计错题数和错因（没听清/选项干扰/走神）。</p>
-<details><summary>提示</summary><p>听前扫选项预测；转折后是重点；阅读定位同义改写</p></details>
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-05-2-p0" data-subject="英语" data-text="自测：听力25题限时20分钟做完，统计错题数和错因（没听清/选项干扰/走神）；再限时10分钟做一套Word Bank选词。 听力三部分 + 选词/词汇限时">
+<div class="meta">英语 · 听力三部分 + 选词/词汇限时 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 自测：听力25题限时20分钟做完，统计错题数和错因（没听清/选项干扰/走神）；再限时10分钟做一套Word Bank选词。</p>
+<details><summary>提示</summary><p>听力20分钟不回头；选词先标词性；词汇30秒一题不会就猜</p></details>
 <details><summary>关键步骤</summary><p>自己记录；走神类错靠扫选项预测治。</p></details>
 <details><summary>完整解答（先做后看）</summary><p>自己记录；走神类错靠扫选项预测治。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
-<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-05-2-p1" data-subject="英语" data-text="翻译练句式：把「随着科技发展，线上学习越来越普及」译成英文。 听力Section C + 阅读">
-<div class="meta">英语 · 听力Section C + 阅读 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-05-2-p1" data-subject="英语" data-text="翻译练句式：把「随着科技发展，线上学习越来越普及」译成英文。 听力三部分 + 选词/词汇限时">
+<div class="meta">英语 · 听力三部分 + 选词/词汇限时 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
 <p class="q"><b>题2.</b> 翻译练句式：把「随着科技发展，线上学习越来越普及」译成英文。</p>
-<details><summary>提示</summary><p>听前扫选项预测；转折后是重点；阅读定位同义改写</p></details>
+<details><summary>提示</summary><p>听力20分钟不回头；选词先标词性；词汇30秒一题不会就猜</p></details>
 <details><summary>关键步骤</summary><p>参考：With the development of technology, online learning is becoming increasingly popular.</p></details>
 <details><summary>完整解答（先做后看）</summary><p>参考：With the development of technology, online learning is becoming increasingly popular.</p></details>
 <div class="markrow" role="group" aria-label="自评">
@@ -990,24 +1003,32 @@ for (int i = 0; i &lt; rows; i++) {
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>visited 数组没清零（多组数据时）</li><li>池化窗口边界写成 i&lt;rows 越界</li></ul></div>
 </article></section><section class="day" id="day-2027-01-07" data-date="2027-01-07">
-<h2 class="dayhead"><span class="datechip">2027-01-07</span> 周四 <small>思政提纲 + 公式默写 + 概念自测 · 还书截止</small></h2><article class="card session" id="2027-01-07-0" data-subject="思政" data-high="0" data-text="思政提纲过一遍划重点 思政">
+<h2 class="dayhead"><span class="datechip">2027-01-07</span> 周四 <small>思政开卷索引 + 公式默写 + 概念自测 · 还书截止</small></h2><article class="card session" id="2027-01-07-0" data-subject="思政" data-high="0" data-text="思政开卷：给课本做定位索引 思政">
 <header class="shead"><div class="snum"><small>第</small>1<small>节</small></div>
-<div class="stitle"><h3>第1节 · 思政：思政提纲过一遍划重点</h3>
+<div class="stitle"><h3>第1节 · 思政：思政开卷：给课本做定位索引</h3>
 <div class="schips"><span class="subj">思政</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟</span></div></div>
 <label class="done"><input type="checkbox" data-done="2027-01-07-0"> 完成</label></header>
-<div class="teach"><h4>目标与知识点</h4><p>思政考前集中背，今天只过提纲划重点：把章节标题和每节核心论断列出来，标出老师强调过的。不要今天就逐字背，1月10日和考前再背。</p></div>
-<div class="formula"><h4>公式速记</h4><p>先框架后细节；核心论断+关键词</p></div>
+<div class="teach"><h4>目标与知识点</h4><p>思政上册开卷考，不拼背诵拼定位速度。往年题型（BYR Docs两套期末）：客观题约30分（单选+多选，考核心论断原话）、简答约15–30分、辨析/论述约30分、材料分析20分。客观题开卷也来不及逐题翻书，核心论断要眼熟；简答论述靠快速定位章节+答题框架。</p><p>今天只做一件事：翻课本目录，给每章贴标签/记索引——章节→关键词→核心论断在哪一节。重点章：人生观与人生价值、理想信念、中国精神与爱国主义、社会主义核心价值观、道德（核心/原则/集体主义）、法治（法律本质/法治道路/法治思维）。再点开资料直达里25-26真题，掐表练3道客观题的查书速度。</p></div>
+<div class="formula"><h4>公式速记</h4><p>开卷三件套：章节索引标签 + 核心论断眼熟 + 答题框架（论断→展开→联系实际）</p></div>
 
-<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-07-0-p0" data-subject="思政" data-text="默写提纲：不看书列出各章标题和每章一句话核心。 思政提纲过一遍划重点">
-<div class="meta">思政 · 思政提纲过一遍划重点 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题1.</b> 默写提纲：不看书列出各章标题和每章一句话核心。</p>
-<details><summary>提示</summary><p>先框架后细节；核心论断+关键词</p></details>
-<details><summary>关键步骤</summary><p>自己对照提纲检查，列不出的章节标红，1月10日重点背。</p></details>
-<details><summary>完整解答（先做后看）</summary><p>自己对照提纲检查，列不出的章节标红，1月10日重点背。</p></details>
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-07-0-p0" data-subject="思政" data-text="掐表：从25-26真题随机挑5道单选，只准翻课本找答案，记总用时。 思政开卷：给课本做定位索引">
+<div class="meta">思政 · 思政开卷：给课本做定位索引 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 掐表：从25-26真题随机挑5道单选，只准翻课本找答案，记总用时。</p>
+<details><summary>提示</summary><p>开卷三件套：章节索引标签 + 核心论断眼熟 + 答题框架（论断→展开→联系实际）</p></details>
+<details><summary>关键步骤</summary><p>目标每题1分钟内定位。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>目标每题1分钟内定位。超时的题记下关键词，补进章节索引。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-07-0-p1" data-subject="思政" data-text="列索引表：每章写3个关键词（如理想信念章：精神之钙/个人理想与社会理想/艰苦奋斗），贴到课本对应页。 思政开卷：给课本做定位索引">
+<div class="meta">思政 · 思政开卷：给课本做定位索引 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 列索引表：每章写3个关键词（如理想信念章：精神之钙/个人理想与社会理想/艰苦奋斗），贴到课本对应页。</p>
+<details><summary>提示</summary><p>开卷三件套：章节索引标签 + 核心论断眼熟 + 答题框架（论断→展开→联系实际）</p></details>
+<details><summary>关键步骤</summary><p>自己对照目录检查，漏章补上；这张表1月10日打印速查页带去考场前再过一遍。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>自己对照目录检查，漏章补上；这张表1月10日打印速查页带去考场前再过一遍。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
-<div class="pitfalls"><h4>易错点</h4><ul><li>逐字背诵性价比低，记关键词自己组织语言</li></ul></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>开卷≠不用复习：客观题逐题翻书必超时</li><li>只带书不做索引，考场翻不到等于没带</li></ul></div>
 </article><article class="card session" id="2027-01-07-1" data-subject="数学分析" data-high="0" data-text="公式默写：积分与微分方程 数学分析">
 <header class="shead"><div class="snum"><small>第</small>2<small>节</small></div>
 <div class="stitle"><h3>第2节 · 数学分析：公式默写：积分与微分方程</h3>
@@ -1061,32 +1082,32 @@ for (int i = 0; i &lt; rows; i++) {
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>行列式某行乘 k 只乘一次，矩阵乘 k 是每行都乘</li><li>伴随矩阵要转置</li></ul></div>
 </article></section><section class="day" id="day-2027-01-08" data-date="2027-01-08">
-<h2 class="dayhead"><span class="datechip">2027-01-08</span> 周五 <small>英语模拟 + 机考易错点 · 健身</small></h2><article class="card session" id="2027-01-08-0" data-subject="英语" data-high="1" data-text="英语模拟：阅读+写作限时 英语">
+<h2 class="dayhead"><span class="datechip">2027-01-08</span> 周五 <small>英语模拟 + 机考易错点 · 健身</small></h2><article class="card session" id="2027-01-08-0" data-subject="英语" data-high="0" data-text="英语模拟：按120分钟结构限时 英语">
 <header class="shead"><div class="snum"><small>第</small>1<small>节</small></div>
-<div class="stitle"><h3>第1节 · 英语：英语模拟：阅读+写作限时</h3>
-<div class="schips"><span class="subj">英语</span><span class="tag tag-必做">必做</span><span class="tag tag-high">高频</span><span class="mins">⏱ 50分钟</span></div></div>
+<div class="stitle"><h3>第1节 · 英语：英语模拟：按120分钟结构限时</h3>
+<div class="schips"><span class="subj">英语</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟</span></div></div>
 <label class="done"><input type="checkbox" data-done="2027-01-08-0"> 完成</label></header>
-<div class="teach"><h4>目标与知识点</h4><p>按真题比例限时：阅读精读1篇12分钟，写作120–180词30分钟。写作模板结构：开头背景+观点，中段两理由各配一句例子，结尾重申。模板句背熟，考场只填内容词。</p></div>
-<div class="formula"><h4>公式速记</h4><p>写作：观点—理由1+例—理由2+例—结论；120–180词</p></div>
+<div class="teach"><h4>目标与知识点</h4><p>英语期末确切结构（老师题型表，120分钟）：听力25分20分钟（News Report 7题、Long Conversation 8题、Passage 10题，各1分）；词汇结构10分10分钟（20题×0.5）；阅读30分35分钟（Matching 1篇10题×1、Close Reading 2篇共10题×2）；Word Bank选词10分10分钟（10题×1）；汉译英10分20分钟；写作15分25分钟。时间纪律：每部分到点就走，词汇结构每题0.5分最不值钱，卡住直接猜。</p><p>今天模拟笔试部分（除听力）：词汇10分钟→阅读35分钟→选词10分钟→汉译英20分钟→写作25分钟，严格到点换部分。汉译英先拆主干再补修饰，关键词译准比句式花哨重要。写作模板：开头背景+观点，中段两理由各配一句例子，结尾重申；25分钟含5分钟列提纲检查。</p></div>
+<div class="formula"><h4>公式速记</h4><p>笔试100分钟：词汇10+阅读35+选词10+翻译20+写作25，到点就走</p></div>
 
-<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-08-0-p0" data-subject="英语" data-text="限时30分钟写一篇：Should college students take part-time jobs? 120–180词。 英语模拟：阅读+写作限时">
-<div class="meta">英语 · 英语模拟：阅读+写作限时 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题1.</b> 限时30分钟写一篇：Should college students take part-time jobs? 120–180词。</p>
-<details><summary>提示</summary><p>写作：观点—理由1+例—理由2+例—结论；120–180词</p></details>
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-08-0-p0" data-subject="英语" data-text="限时25分钟写一篇：Should college students take part-time jobs? 按题面词数要求。 英语模拟：按120分钟结构限时">
+<div class="meta">英语 · 英语模拟：按120分钟结构限时 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 限时25分钟写一篇：Should college students take part-time jobs? 按题面词数要求。</p>
+<details><summary>提示</summary><p>笔试100分钟：词汇10+阅读35+选词10+翻译20+写作25，到点就走</p></details>
 <details><summary>关键步骤</summary><p>自查：词数、每段主题句、模板句是否自然。</p></details>
 <details><summary>完整解答（先做后看）</summary><p>自查：词数、每段主题句、模板句是否自然。写完拍照发 Alan 按点判。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
-<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-08-0-p1" data-subject="英语" data-text="阅读错题复盘：把今天错题的定位句和正确选项对应关系写出来。 英语模拟：阅读+写作限时">
-<div class="meta">英语 · 英语模拟：阅读+写作限时 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-08-0-p1" data-subject="英语" data-text="阅读错题复盘：把今天错题的定位句和正确选项对应关系写出来。 英语模拟：按120分钟结构限时">
+<div class="meta">英语 · 英语模拟：按120分钟结构限时 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
 <p class="q"><b>题2.</b> 阅读错题复盘：把今天错题的定位句和正确选项对应关系写出来。</p>
-<details><summary>提示</summary><p>写作：观点—理由1+例—理由2+例—结论；120–180词</p></details>
+<details><summary>提示</summary><p>笔试100分钟：词汇10+阅读35+选词10+翻译20+写作25，到点就走</p></details>
 <details><summary>关键步骤</summary><p>自己记录错因类别。</p></details>
 <details><summary>完整解答（先做后看）</summary><p>自己记录错因类别。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
-<div class="pitfalls"><h4>易错点</h4><ul><li>写作超时挤占阅读时间</li><li>模板句和内容脱节、语法错误连篇</li></ul></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>写作超时挤占阅读时间</li><li>模板句和内容脱节、语法错误连篇</li><li>翻译逐字硬译丢主干</li></ul></div>
 </article><article class="card session" id="2027-01-08-1" data-subject="机试" data-high="0" data-text="机考易错点清单过一遍 机试">
 <header class="shead"><div class="snum"><small>第</small>2<small>节</small></div>
 <div class="stitle"><h3>第2节 · 机试：机考易错点清单过一遍</h3>
@@ -1281,24 +1302,32 @@ int check(long long h) {
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>含参数题漏讨论临界值</li><li>基础解系个数写错</li></ul></div>
 </article></section><section class="day" id="day-2027-01-10" data-date="2027-01-10">
-<h2 class="dayhead"><span class="datechip">2027-01-10</span> 周日 <small>缓冲轻量：思政背诵 + 作文模板 + 早睡</small></h2><article class="card session" id="2027-01-10-0" data-subject="思政" data-high="0" data-text="思政背诵：核心论断+关键词 思政">
+<h2 class="dayhead"><span class="datechip">2027-01-10</span> 周日 <small>缓冲轻量：思政开卷速查 + 作文模板 + 早睡</small></h2><article class="card session" id="2027-01-10-0" data-subject="思政" data-high="0" data-text="思政开卷速查：索引+答题框架演练 思政">
 <header class="shead"><div class="snum"><small>第</small>1<small>节</small></div>
-<div class="stitle"><h3>第1节 · 思政：思政背诵：核心论断+关键词</h3>
+<div class="stitle"><h3>第1节 · 思政：思政开卷速查：索引+答题框架演练</h3>
 <div class="schips"><span class="subj">思政</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟</span></div></div>
 <label class="done"><input type="checkbox" data-done="2027-01-10-0"> 完成</label></header>
-<div class="teach"><h4>目标与知识点</h4><p>按1月7日划的重点背：每章核心论断+关键词，能自己组织成段即可。明天13:30考，今天背一遍，明天上午再过一遍清单。</p></div>
-<div class="formula"><h4>公式速记</h4><p>关键词记忆法，不逐字背</p></div>
+<div class="teach"><h4>目标与知识点</h4><p>明天13:30开卷考，今天不背诵，做两件事：①把1月7日的章节索引整理成一页速查（章节→关键词→核心论断），打印或抄在纸上，考前过一遍；②练答题框架：简答=核心论断+分点展开，论述=论断+展开+结合自身实际，材料分析=材料关键词对应哪章论断+大学生怎么做。往年材料题都落到艰苦奋斗、践行核心价值观、法治公平正义这类落点。</p><p>客观题高频论断眼熟清单：社会主义道德核心是为人民服务、集体主义是原则、中国特色社会主义最本质特征是党的领导、宪法是总依据、人生观核心是人生目的、爱国主义本质是爱国爱党爱社会主义统一。看到能秒选，不用翻书。</p></div>
+<div class="formula"><h4>公式速记</h4><p>简答：论断+分点；论述：论断+展开+自身实际；材料：材料关键词→章节论断→怎么做</p></div>
 
-<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-10-0-p0" data-subject="思政" data-text="合上书默写各章核心论断关键词，列不出标红。 思政背诵：核心论断+关键词">
-<div class="meta">思政 · 思政背诵：核心论断+关键词 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题1.</b> 合上书默写各章核心论断关键词，列不出标红。</p>
-<details><summary>提示</summary><p>关键词记忆法，不逐字背</p></details>
-<details><summary>关键步骤</summary><p>自己对照检查，标红处睡前再看一遍。</p></details>
-<details><summary>完整解答（先做后看）</summary><p>自己对照检查，标红处睡前再看一遍。</p></details>
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-10-0-p0" data-subject="思政" data-text="用框架口头答一题：结合自身实际，谈理想信念为什么是精神之钙（往年论述题型）。 思政开卷速查：索引+答题框架演练">
+<div class="meta">思政 · 思政开卷速查：索引+答题框架演练 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 用框架口头答一题：结合自身实际，谈理想信念为什么是精神之钙（往年论述题型）。</p>
+<details><summary>提示</summary><p>简答：论断+分点；论述：论断+展开+自身实际；材料：材料关键词→章节论断→怎么做</p></details>
+<details><summary>关键步骤</summary><p>结构：理想信念是精神世界核心→缺钙后果→青年怎么做+自身例子。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>结构：理想信念是精神世界核心→缺钙后果→青年怎么做+自身例子。能顺下来即可，不逐字背。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-10-0-p1" data-subject="思政" data-text="检查课本标签和速查页是否齐全，书放进考试袋。 思政开卷速查：索引+答题框架演练">
+<div class="meta">思政 · 思政开卷速查：索引+答题框架演练 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 检查课本标签和速查页是否齐全，书放进考试袋。</p>
+<details><summary>提示</summary><p>简答：论断+分点；论述：论断+展开+自身实际；材料：材料关键词→章节论断→怎么做</p></details>
+<details><summary>关键步骤</summary><p>开卷忘带书最致命，今晚就装好。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>开卷忘带书最致命，今晚就装好。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
-<div class="pitfalls"><h4>易错点</h4><ul><li>熬夜背思政挤占睡眠，明天两科</li></ul></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>熬夜挤占睡眠，明天两科</li><li>速查页只写索引和框架，不抄整段课文</li></ul></div>
 </article><article class="card session" id="2027-01-10-1" data-subject="英语" data-high="0" data-text="作文模板默写 + 听力热身 英语">
 <header class="shead"><div class="snum"><small>第</small>2<small>节</small></div>
 <div class="stitle"><h3>第2节 · 英语：作文模板默写 + 听力热身</h3>
@@ -1341,37 +1370,37 @@ int check(long long h) {
 <div class="stitle"><h3>第1节 · 考试：08:00 英语 N105</h3>
 <div class="schips"><span class="subj">考试</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟</span></div></div>
 <label class="done"><input type="checkbox" data-done="2027-01-11-0"> 完成</label></header>
-<div class="teach"><h4>目标与知识点</h4><p>考前只看作文模板和阅读套路，不做新题。阅读先定位后选项，写作留足30分钟。</p></div>
-<div class="formula"><h4>公式速记</h4><p>阅读定位同义改写；写作120–180词</p></div>
+<div class="teach"><h4>目标与知识点</h4><p>考前只看作文模板和阅读套路，不做新题。120分钟分配：听力20→词汇10→阅读35→选词10→翻译20→写作25，每部分到点就走。</p></div>
+<div class="formula"><h4>公式速记</h4><p>听力20/词汇10/阅读35/选词10/翻译20/写作25</p></div>
 
 <div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-11-0-p0" data-subject="考试" data-text="考前默念：阅读套路三步是什么？ 08:00 英语 N105">
 <div class="meta">考试 · 08:00 英语 N105 · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
 <p class="q"><b>题1.</b> 考前默念：阅读套路三步是什么？</p>
-<details><summary>提示</summary><p>阅读定位同义改写；写作120–180词</p></details>
+<details><summary>提示</summary><p>听力20/词汇10/阅读35/选词10/翻译20/写作25</p></details>
 <details><summary>关键步骤</summary><p>圈定位词→回原文句→选同义改写。</p></details>
 <details><summary>完整解答（先做后看）</summary><p>圈定位词→回原文句→选同义改写。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>在一题上耗太久</li></ul></div>
-</article><article class="card session" id="2027-01-11-1" data-subject="考试" data-high="0" data-text="13:30 思政 N118 考试">
+</article><article class="card session" id="2027-01-11-1" data-subject="考试" data-high="0" data-text="13:30 思政 N118（开卷） 考试">
 <header class="shead"><div class="snum"><small>第</small>2<small>节</small></div>
-<div class="stitle"><h3>第2节 · 考试：13:30 思政 N118</h3>
+<div class="stitle"><h3>第2节 · 考试：13:30 思政 N118（开卷）</h3>
 <div class="schips"><span class="subj">考试</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟</span></div></div>
 <label class="done"><input type="checkbox" data-done="2027-01-11-1"> 完成</label></header>
-<div class="teach"><h4>目标与知识点</h4><p>中午休息，下午思政。答题先写核心论断再展开，关键词齐全。</p></div>
-<div class="formula"><h4>公式速记</h4><p>论断+关键词+展开</p></div>
+<div class="teach"><h4>目标与知识点</h4><p>中午休息，下午思政开卷。带课本+速查索引。客观题先做眼熟的，拿不准的标记后统一翻书；简答论述先定位章节再按框架写，关键词齐全、结合实际。</p></div>
+<div class="formula"><h4>公式速记</h4><p>客观题秒选优先；主观题论断+展开+实际</p></div>
 
-<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-11-1-p0" data-subject="考试" data-text="考前过一遍标红章节关键词。 13:30 思政 N118">
-<div class="meta">考试 · 13:30 思政 N118 · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题1.</b> 考前过一遍标红章节关键词。</p>
-<details><summary>提示</summary><p>论断+关键词+展开</p></details>
-<details><summary>关键步骤</summary><p>只看清单，不展开背。</p></details>
-<details><summary>完整解答（先做后看）</summary><p>只看清单，不展开背。</p></details>
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-11-1-p0" data-subject="考试" data-text="考前过一遍章节索引和速查页。 13:30 思政 N118（开卷）">
+<div class="meta">考试 · 13:30 思政 N118（开卷） · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 考前过一遍章节索引和速查页。</p>
+<details><summary>提示</summary><p>客观题秒选优先；主观题论断+展开+实际</p></details>
+<details><summary>关键步骤</summary><p>只看索引，不展开背；确认课本带了。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>只看索引，不展开背；确认课本带了。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
-<div class="pitfalls"><h4>易错点</h4><ul><li>空题不写：写相关论断也有分</li></ul></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>空题不写：写相关论断也有分</li><li>在一道客观题上翻书超过2分钟先跳过</li></ul></div>
 </article><article class="card session" id="2027-01-11-2" data-subject="数学分析" data-high="0" data-text="晚：数分错题本1节，早睡 数学分析">
 <header class="shead"><div class="snum"><small>第</small>3<small>节</small></div>
 <div class="stitle"><h3>第3节 · 数学分析：晚：数分错题本1节，早睡</h3>
@@ -1650,7 +1679,7 @@ printf("%d\n", ans);</code></pre>
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>别删浏览器数据前先导出</li></ul></div>
 </article></section>
-<section class="panel" id="cheat"><h2>考场速查（可打印）</h2><div class="cheat-grid"><div class="cheat-sub"><h3>数学分析</h3><p><b>导数、微分与泰勒展开</b>：\(e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+o(x^3)\)；\(\sin x=x-\frac{x^3}{6}+o(x^3)\)；\(\cos x=1-\frac{x^2}{2}+o(x^2)\)；\(\ln(1+x)=x-\frac{x^2}{2}+o(x^2)\)；\(\frac1{1-x}=1+x+x^2+o(x^2)\)</p><p class="dim">易错：展开阶数不够：分母是几阶，分子至少展开到几阶；o(x^n) 不是一个数，是比 x^n 更高阶的小量，不能约掉乱算</p><p><b>不定积分与定积分计算（强制框架）</b>：\(\int_a^b f=F(b)-F(a)\)；换元必换限；分部积分 \(\int u\,dv=uv-\int v\,du\)</p><p class="dim">易错：换元不换限、或换限后又代回原变量重复算；∫ln x dx 的原函数是 x ln x − x，不是 (ln x)/2</p><p><b>旋转体体积：垫圈法（真题4/4）</b>：绕x轴：\(V=\pi\int_a^b f(x)^2dx\)；垫圈：\(V=\pi\int_a^b(R^2-r^2)dx\)；面积 \(A=\int_a^b|f-g|dx\)（别和体积混）</p><p class="dim">易错：半径要平方，漏平方是最常见错；上下曲线谁是 R 谁是 r：离轴远的是 R；积分限是区域的 x 范围，先求交点</p><p><b>旋转体体积：壳层法（绕 y 轴优先）</b>：壳层：\(V=2\pi\int_a^b x\,f(x)dx\)（绕y轴）；口诀：绕谁轴、切片垂直于谁用垫圈，平行于谁用壳层</p><p class="dim">易错：壳层法 x 是到旋转轴的距离，绕 x=1 转时距离是 |x−1|；高是竖条长度，上下两曲线时高=上−下</p><p><b>极值、拐点、渐近线（真题3/4）</b>：极值：f′变号；拐点：f″变号；水平渐近线 \(\lim_{x\to\infty}f(x)=c\)</p><p class="dim">易错：f′=0 的点不一定是极值，要看变号；拐点要写坐标 (x0,f(x0))，不只写 x0</p><p><b>变上限积分求导 + 反常积分判别</b>：\(\frac{d}{dx}\int_a^{\varphi(x)}f(t)dt=f(\varphi(x))\varphi'(x)\)；p判别：无穷远 p&gt;1 收敛，瑕点 p&lt;1 收敛</p><p class="dim">易错：变上限求导漏链式因子 φ′(x)；p判别两个方向记反</p><p><b>公式默写：积分与微分方程</b>：可分离：\(\int\frac{dy}{h(y)}=\int g(x)dx\)；一阶线性通解公式见讲解</p><p class="dim">易错：分离变量时漏掉 h(y)=0 的常数解；通解漏 +C</p><p><b>数分模拟（一）：填空限时</b>：填空先想套路再动笔：等价无穷小、泰勒、p判别、变上限</p><p class="dim">易错：填空算对过程写错答案：最后检查符号和系数</p><p><b>数分模拟（二）：解答大题</b>：大题先写公式框架再计算，算错不全丢</p><p class="dim">易错：跳步导致一步错全题错；关键步分行写</p><p><b>晚：数分错题本1节，早睡</b>：垫圈/壳层/p判别/变上限求导 四件套</p><p class="dim">易错：今晚不做新难题</p></div><div class="cheat-sub"><h3>线性代数</h3><p><b>向量组与线性方程组</b>：通解 = 特解 + \(k_1\xi_1+\cdots+k_{n-r}\xi_{n-r}\)；有解 ⟺ \(r(A)=r(A|b)\)；唯一解 ⟺ \(r(A)=n\)</p><p class="dim">易错：通解漏写特解，或把特解也乘系数 k；自由变量选完要逐个令一个为1、其余为0求基础解系</p><p><b>特征值与特征向量（整链第一环）</b>：\(|A-\lambda E|=0\) 求 λ；\((A-\lambda E)x=0\) 求方向；实对称矩阵特征值全实数、不同 λ 的特征向量正交</p><p class="dim">易错：特征向量不能是零向量，写通解时系数 k≠0；重特征值要看 (A−λE)x=0 的基础解系个数够不够</p><p><b>特征值整链：正交对角化</b>：\(P^{-1}AP=\mathrm{diag}(\lambda_1,\dots,\lambda_n)\)；P 列顺序 ↔ 对角元顺序；正交矩阵 \(P^{-1}=P^T\)</p><p class="dim">易错：单位化漏除模长；P 的列和对角元顺序对不上；重特征值时同 λ 向量要正交化，不能直接拼</p><p><b>二次型化标准形</b>：交叉项系数/2 放 A 的非对角；标准形系数=特征值；正定 ⟺ λ 全&gt;0</p><p class="dim">易错：交叉项忘劈一半，A 写成 [[2,2],[2,2]] 就全错；标准形写成 λ 的平方</p><p><b>概念题自测：行列式与逆矩阵</b>：2阶逆：\(\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}^{-1}=\frac1{ad-bc}\begin{pmatrix}d&amp;-b\\-c&amp;a\end{pmatrix}\)</p><p class="dim">易错：行列式某行乘 k 只乘一次，矩阵乘 k 是每行都乘；伴随矩阵要转置</p><p><b>线代错题重做：方程组结构</b>：有解 ⟺ r(A)=r(A|b)；通解结构默写</p><p class="dim">易错：含参数题漏讨论临界值；基础解系个数写错</p><p><b>晚：线代公式+错题1节</b>：整链四步+通解结构</p><p class="dim">易错：单位化漏除模长</p><p><b>线代往年题错题重做（一）</b>：整链限时，步骤分行</p><p class="dim">易错：P列顺序与对角元对应</p><p><b>线代往年题错题重做（二）</b>：r(A) vs r(A|b) 判有解</p><p class="dim">易错：参数临界值漏讨论</p></div><div class="cheat-sub"><h3>机试</h3><p><b>机考错题重做：栈消去 + 计数进位</b>：栈：与栈顶配对则 pop，否则 push；进位：\(cnt[x+1] \mathrel{+}= cnt[x]/2\)，扫描上界要留到 200099（n、ai≤200000 还会继续进位）</p><p class="dim">易错：计数进位输出的是最大盒子编号 anx，不是 cnt[anx]（你上次错在这里）；扫描上界 200003 不够，进位能一路涨上去；栈题别用反复标记删除，会超时</p><p><b>栈限时2题（保底模板）</b>：配对类问题统一套路：栈顶配对则弹，否则入栈/判错</p><p class="dim">易错：空栈时来右括号要先判空再取栈顶，防越界；最后忘了检查栈是否为空</p><p><b>机试模拟：字符串去重 + 矩阵遍历</b>：去重：visited 标记+首次输出；矩阵：rows/cols 分开，非方阵自测</p><p class="dim">易错：visited 数组没清零（多组数据时）；池化窗口边界写成 i&lt;rows 越界</p><p><b>机考易错点清单过一遍</b>：提交前30秒扫：格式符/函数名/循环等号/行列上界/溢出/清零</p><p class="dim">易错：long long 用 %d 输出（账本错过）；strcmp 比较字符串用 == 代替</p><p><b>二分答案+模拟：游戏通关重做</b>：check 模拟：补给 min(U,h+a)；伤害 h&lt;U/2 时扣 2|a| 否则扣 |a|；h&lt;0 失败</p><p class="dim">易错：半血条件是严格低于 U/2，等于不翻倍；补给封顶 U 别漏；2*a[i] 乘号别漏（上次的错）</p><p><b>机试模板默写：栈/计数/二分</b>：识别信号三条默念</p><p class="dim">易错：二分配套不混</p><p><b>下午：机试限时模拟1套</b>：自测：样例+边界+非方阵</p><p class="dim">易错：多组数据清零；long long %lld</p><p><b>晚：只看易错点清单</b>：格式符/函数名/循环等号/行列上界/溢出/清零</p><p class="dim">易错：今晚不写新题</p><p><b>考前：模板与扫描清单</b>：先看范围，再定套路，最后写代码</p><p class="dim">易错：没看数据范围就开 int 溢出</p></div><div class="cheat-sub"><h3>混合小测</h3><p><b>30分钟混合小测（数分+线代）</b>：定积分先写 \(F(b)-F(a)\) 框架；特征值先解 \(|A-\lambda E|=0\)</p><p class="dim">易错：漏减下限（账本里错过两次）；凑微分漏链式因子</p></div><div class="cheat-sub"><h3>错题回顾</h3><p><b>错题账本到期项过一遍</b>：识别信号：相邻消去→栈；相同合并→计数进位；求最小值且越大越容易→二分答案+模拟</p><p class="dim">易错：只看不说不算复习，要能自己讲出来；粗心错不是不会，是提交前没扫</p></div><div class="cheat-sub"><h3>英语</h3><p><b>阅读精读限时 + 词汇</b>：定位词→原文句→同义改写；写作120–180词/30分钟，模板提前背2篇</p><p class="dim">易错：凭印象选，不回原文定位；在一道题上耗超过3分钟，先跳过</p><p><b>听力Section C + 阅读</b>：听前扫选项预测；转折后是重点；阅读定位同义改写</p><p class="dim">易错：听力边听边纠结上一题；阅读选项原词陷阱</p><p><b>英语模拟：阅读+写作限时</b>：写作：观点—理由1+例—理由2+例—结论；120–180词</p><p class="dim">易错：写作超时挤占阅读时间；模板句和内容脱节、语法错误连篇</p><p><b>作文模板默写 + 听力热身</b>：模板：背景—观点—理由×2—结论；现象类：描述—原因—建议</p><p class="dim">易错：今晚别刷新题，保状态</p></div><div class="cheat-sub"><h3>周测</h3><p><b>周测（一）：数分+线代混合，限时50分钟</b>：先易后难，卡住超过8分钟先跳</p><p class="dim">易错：周测错题不归类等于白测</p><p><b>周测（二）：机试模板默写，限时50分钟</b>：二分答案模板：lo 不可行、hi 可行，mid=(lo+hi)/2，可行则 hi=mid 否则 lo=mid+1（按题意调整）</p><p class="dim">易错：二分两套配套不能混：区间写法和更新规则要配套；模拟函数里血量封顶 U、半血伤害翻倍别漏</p></div><div class="cheat-sub"><h3>错题归类</h3><p><b>周测错题归类，排第二周重点</b>：错因四类：概念/计算/审题/方法；先补方法不会，再治计算失误</p><p class="dim">易错：把方法不会误记成粗心，下周还会错</p></div><div class="cheat-sub"><h3>思政</h3><p><b>思政提纲过一遍划重点</b>：先框架后细节；核心论断+关键词</p><p class="dim">易错：逐字背诵性价比低，记关键词自己组织语言</p><p><b>思政背诵：核心论断+关键词</b>：关键词记忆法，不逐字背</p><p class="dim">易错：熬夜背思政挤占睡眠，明天两科</p></div></div></section>
+<section class="panel" id="cheat"><h2>考场速查（可打印）</h2><div class="cheat-grid"><div class="cheat-sub"><h3>数学分析</h3><p><b>导数、微分与泰勒展开</b>：\(e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+o(x^3)\)；\(\sin x=x-\frac{x^3}{6}+o(x^3)\)；\(\cos x=1-\frac{x^2}{2}+o(x^2)\)；\(\ln(1+x)=x-\frac{x^2}{2}+o(x^2)\)；\(\frac1{1-x}=1+x+x^2+o(x^2)\)</p><p class="dim">易错：展开阶数不够：分母是几阶，分子至少展开到几阶；o(x^n) 不是一个数，是比 x^n 更高阶的小量，不能约掉乱算</p><p><b>不定积分与定积分计算（强制框架）</b>：\(\int_a^b f=F(b)-F(a)\)；换元必换限；分部积分 \(\int u\,dv=uv-\int v\,du\)</p><p class="dim">易错：换元不换限、或换限后又代回原变量重复算；∫ln x dx 的原函数是 x ln x − x，不是 (ln x)/2</p><p><b>旋转体体积：垫圈法（真题4/4）</b>：绕x轴：\(V=\pi\int_a^b f(x)^2dx\)；垫圈：\(V=\pi\int_a^b(R^2-r^2)dx\)；面积 \(A=\int_a^b|f-g|dx\)（别和体积混）</p><p class="dim">易错：半径要平方，漏平方是最常见错；上下曲线谁是 R 谁是 r：离轴远的是 R；积分限是区域的 x 范围，先求交点</p><p><b>旋转体体积：壳层法（绕 y 轴优先）</b>：壳层：\(V=2\pi\int_a^b x\,f(x)dx\)（绕y轴）；口诀：绕谁轴、切片垂直于谁用垫圈，平行于谁用壳层</p><p class="dim">易错：壳层法 x 是到旋转轴的距离，绕 x=1 转时距离是 |x−1|；高是竖条长度，上下两曲线时高=上−下</p><p><b>极值、拐点、渐近线（真题3/4）</b>：极值：f′变号；拐点：f″变号；水平渐近线 \(\lim_{x\to\infty}f(x)=c\)</p><p class="dim">易错：f′=0 的点不一定是极值，要看变号；拐点要写坐标 (x0,f(x0))，不只写 x0</p><p><b>变上限积分求导 + 反常积分判别</b>：\(\frac{d}{dx}\int_a^{\varphi(x)}f(t)dt=f(\varphi(x))\varphi'(x)\)；p判别：无穷远 p&gt;1 收敛，瑕点 p&lt;1 收敛</p><p class="dim">易错：变上限求导漏链式因子 φ′(x)；p判别两个方向记反</p><p><b>公式默写：积分与微分方程</b>：可分离：\(\int\frac{dy}{h(y)}=\int g(x)dx\)；一阶线性通解公式见讲解</p><p class="dim">易错：分离变量时漏掉 h(y)=0 的常数解；通解漏 +C</p><p><b>数分模拟（一）：填空限时</b>：填空先想套路再动笔：等价无穷小、泰勒、p判别、变上限</p><p class="dim">易错：填空算对过程写错答案：最后检查符号和系数</p><p><b>数分模拟（二）：解答大题</b>：大题先写公式框架再计算，算错不全丢</p><p class="dim">易错：跳步导致一步错全题错；关键步分行写</p><p><b>晚：数分错题本1节，早睡</b>：垫圈/壳层/p判别/变上限求导 四件套</p><p class="dim">易错：今晚不做新难题</p></div><div class="cheat-sub"><h3>线性代数</h3><p><b>向量组与线性方程组</b>：通解 = 特解 + \(k_1\xi_1+\cdots+k_{n-r}\xi_{n-r}\)；有解 ⟺ \(r(A)=r(A|b)\)；唯一解 ⟺ \(r(A)=n\)</p><p class="dim">易错：通解漏写特解，或把特解也乘系数 k；自由变量选完要逐个令一个为1、其余为0求基础解系</p><p><b>特征值与特征向量（整链第一环）</b>：\(|A-\lambda E|=0\) 求 λ；\((A-\lambda E)x=0\) 求方向；实对称矩阵特征值全实数、不同 λ 的特征向量正交</p><p class="dim">易错：特征向量不能是零向量，写通解时系数 k≠0；重特征值要看 (A−λE)x=0 的基础解系个数够不够</p><p><b>特征值整链：正交对角化</b>：\(P^{-1}AP=\mathrm{diag}(\lambda_1,\dots,\lambda_n)\)；P 列顺序 ↔ 对角元顺序；正交矩阵 \(P^{-1}=P^T\)</p><p class="dim">易错：单位化漏除模长；P 的列和对角元顺序对不上；重特征值时同 λ 向量要正交化，不能直接拼</p><p><b>二次型化标准形</b>：交叉项系数/2 放 A 的非对角；标准形系数=特征值；正定 ⟺ λ 全&gt;0</p><p class="dim">易错：交叉项忘劈一半，A 写成 [[2,2],[2,2]] 就全错；标准形写成 λ 的平方</p><p><b>概念题自测：行列式与逆矩阵</b>：2阶逆：\(\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}^{-1}=\frac1{ad-bc}\begin{pmatrix}d&amp;-b\\-c&amp;a\end{pmatrix}\)</p><p class="dim">易错：行列式某行乘 k 只乘一次，矩阵乘 k 是每行都乘；伴随矩阵要转置</p><p><b>线代错题重做：方程组结构</b>：有解 ⟺ r(A)=r(A|b)；通解结构默写</p><p class="dim">易错：含参数题漏讨论临界值；基础解系个数写错</p><p><b>晚：线代公式+错题1节</b>：整链四步+通解结构</p><p class="dim">易错：单位化漏除模长</p><p><b>线代往年题错题重做（一）</b>：整链限时，步骤分行</p><p class="dim">易错：P列顺序与对角元对应</p><p><b>线代往年题错题重做（二）</b>：r(A) vs r(A|b) 判有解</p><p class="dim">易错：参数临界值漏讨论</p></div><div class="cheat-sub"><h3>机试</h3><p><b>机考错题重做：栈消去 + 计数进位</b>：栈：与栈顶配对则 pop，否则 push；进位：\(cnt[x+1] \mathrel{+}= cnt[x]/2\)，扫描上界要留到 200099（n、ai≤200000 还会继续进位）</p><p class="dim">易错：计数进位输出的是最大盒子编号 anx，不是 cnt[anx]（你上次错在这里）；扫描上界 200003 不够，进位能一路涨上去；栈题别用反复标记删除，会超时</p><p><b>栈限时2题（保底模板）</b>：配对类问题统一套路：栈顶配对则弹，否则入栈/判错</p><p class="dim">易错：空栈时来右括号要先判空再取栈顶，防越界；最后忘了检查栈是否为空</p><p><b>机试模拟：字符串去重 + 矩阵遍历</b>：去重：visited 标记+首次输出；矩阵：rows/cols 分开，非方阵自测</p><p class="dim">易错：visited 数组没清零（多组数据时）；池化窗口边界写成 i&lt;rows 越界</p><p><b>机考易错点清单过一遍</b>：提交前30秒扫：格式符/函数名/循环等号/行列上界/溢出/清零</p><p class="dim">易错：long long 用 %d 输出（账本错过）；strcmp 比较字符串用 == 代替</p><p><b>二分答案+模拟：游戏通关重做</b>：check 模拟：补给 min(U,h+a)；伤害 h&lt;U/2 时扣 2|a| 否则扣 |a|；h&lt;0 失败</p><p class="dim">易错：半血条件是严格低于 U/2，等于不翻倍；补给封顶 U 别漏；2*a[i] 乘号别漏（上次的错）</p><p><b>机试模板默写：栈/计数/二分</b>：识别信号三条默念</p><p class="dim">易错：二分配套不混</p><p><b>下午：机试限时模拟1套</b>：自测：样例+边界+非方阵</p><p class="dim">易错：多组数据清零；long long %lld</p><p><b>晚：只看易错点清单</b>：格式符/函数名/循环等号/行列上界/溢出/清零</p><p class="dim">易错：今晚不写新题</p><p><b>考前：模板与扫描清单</b>：先看范围，再定套路，最后写代码</p><p class="dim">易错：没看数据范围就开 int 溢出</p></div><div class="cheat-sub"><h3>混合小测</h3><p><b>30分钟混合小测（数分+线代）</b>：定积分先写 \(F(b)-F(a)\) 框架；特征值先解 \(|A-\lambda E|=0\)</p><p class="dim">易错：漏减下限（账本里错过两次）；凑微分漏链式因子</p></div><div class="cheat-sub"><h3>错题回顾</h3><p><b>错题账本到期项过一遍</b>：识别信号：相邻消去→栈；相同合并→计数进位；求最小值且越大越容易→二分答案+模拟</p><p class="dim">易错：只看不说不算复习，要能自己讲出来；粗心错不是不会，是提交前没扫</p></div><div class="cheat-sub"><h3>英语</h3><p><b>阅读精读限时 + 词汇</b>：阅读35分钟：Matching约12分钟+Close Reading每篇约11分钟；定位词→原文句→同义改写</p><p class="dim">易错：凭印象选，不回原文定位；在一道题上耗超过3分钟，先跳过</p><p><b>听力三部分 + 选词/词汇限时</b>：听力20分钟不回头；选词先标词性；词汇30秒一题不会就猜</p><p class="dim">易错：听力边听边纠结上一题；阅读选项原词陷阱</p><p><b>英语模拟：按120分钟结构限时</b>：笔试100分钟：词汇10+阅读35+选词10+翻译20+写作25，到点就走</p><p class="dim">易错：写作超时挤占阅读时间；模板句和内容脱节、语法错误连篇；翻译逐字硬译丢主干</p><p><b>作文模板默写 + 听力热身</b>：模板：背景—观点—理由×2—结论；现象类：描述—原因—建议</p><p class="dim">易错：今晚别刷新题，保状态</p></div><div class="cheat-sub"><h3>周测</h3><p><b>周测（一）：数分+线代混合，限时50分钟</b>：先易后难，卡住超过8分钟先跳</p><p class="dim">易错：周测错题不归类等于白测</p><p><b>周测（二）：机试模板默写，限时50分钟</b>：二分答案模板：lo 不可行、hi 可行，mid=(lo+hi)/2，可行则 hi=mid 否则 lo=mid+1（按题意调整）</p><p class="dim">易错：二分两套配套不能混：区间写法和更新规则要配套；模拟函数里血量封顶 U、半血伤害翻倍别漏</p></div><div class="cheat-sub"><h3>错题归类</h3><p><b>周测错题归类，排第二周重点</b>：错因四类：概念/计算/审题/方法；先补方法不会，再治计算失误</p><p class="dim">易错：把方法不会误记成粗心，下周还会错</p></div><div class="cheat-sub"><h3>思政</h3><p><b>思政开卷：给课本做定位索引</b>：开卷三件套：章节索引标签 + 核心论断眼熟 + 答题框架（论断→展开→联系实际）</p><p class="dim">易错：开卷≠不用复习：客观题逐题翻书必超时；只带书不做索引，考场翻不到等于没带</p><p><b>思政开卷速查：索引+答题框架演练</b>：简答：论断+分点；论述：论断+展开+自身实际；材料：材料关键词→章节论断→怎么做</p><p class="dim">易错：熬夜挤占睡眠，明天两科；速查页只写索引和框架，不抄整段课文</p></div></div></section>
 <p class="dim">排期留缓冲：1月1日、1月10日轻量；考前48小时不塞新章节，只回炉错题与速记。最后一晚只看清单。后续增量：改 content.py 跑 build.py 重新生成，只替换 review/index.html，不动 lanqiao/ptroj。</p>
 </div>
 <script>
