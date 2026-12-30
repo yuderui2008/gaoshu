@@ -288,38 +288,123 @@ body.exam-mode .session[data-high="0"]{display:none}
   body{font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+/* ===== 单页分板块重排（2026-12-30） ===== */
+.wrap{max-width:980px;padding-top:0}
+section.block,div.block{scroll-margin-top:72px;margin:26px 0 0}
+.block-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 2px 12px;
+  padding-bottom:10px;border-bottom:2px solid var(--border)}
+.block-no{flex:0 0 auto;align-self:center;width:30px;height:30px;border-radius:9px;display:inline-flex;
+  align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;
+  background:linear-gradient(135deg,#2f6fed,#9333ea)}
+.block-head h2{font-size:21px}
+.block-head .block-desc{color:var(--text2);font-size:13px}
+.topnav{position:sticky;top:0;z-index:50;display:flex;gap:6px;align-items:center;overflow-x:auto;
+  padding:10px 4px;margin:0 -4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a,.topnav button{flex:0 0 auto;min-height:40px;padding:8px 15px;border-radius:999px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);
+  font-size:14px;font-weight:700;display:inline-flex;align-items:center;box-shadow:var(--shadow)}
+.topnav a:hover{text-decoration:none;border-color:var(--accent);color:var(--accent)}
+.topnav .nav-brand{background:linear-gradient(120deg,#1d4ed8,#9333ea);color:#fff;border-color:transparent}
+.topnav .nav-brand:hover{color:#fff}
+.topnav #exammode-nav{background:linear-gradient(120deg,#dc2626,#ea580c);border-color:transparent;color:#fff}
+.hero{margin-top:6px;padding:22px 24px 18px}
+.exams{margin-bottom:0}
+#today-panel{margin:0}
+.toolbar{position:static;margin:0 0 14px}
+.toolbar .tb-group{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1 1 auto}
+.day{display:block;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  margin:10px 0;box-shadow:var(--shadow);overflow:hidden;scroll-margin-top:72px}
+body.showall .day{display:block}
+.day>summary.dayhead{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin:0;padding:14px 16px;min-height:56px;font-size:16px;font-weight:700}
+.day>summary.dayhead::-webkit-details-marker{display:none}
+.day>summary.dayhead::after{content:"展开 ▾";margin-left:auto;flex:0 0 auto;font-size:12.5px;font-weight:700;
+  color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:4px 12px}
+.day[open]>summary.dayhead::after{content:"收起 ▴"}
+.day[open]>summary.dayhead{border-bottom:1px solid var(--border);background:var(--surface2)}
+.day-wd{font-size:15px}
+.dayhead small{color:var(--text2);font-size:12.5px;font-weight:400;flex:1 1 180px}
+.day-meta{display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap}
+.day-subj{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;
+  background:var(--scbg,#e8edf5);color:var(--sc,#475569)}
+.day-count{font-size:12px;color:var(--text2);font-weight:600;white-space:nowrap}
+.day-body{padding:2px 14px 14px}
+.day-body .card{margin:12px 0 0;padding:18px 20px}
+.session{scroll-margin-top:72px}
+.subj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.subj-card{flex-direction:column;align-items:flex-start;gap:2px;text-align:left;height:auto;
+  padding:16px;border-radius:var(--radius);border:1px solid var(--border);border-top:5px solid var(--sc,#64748b);
+  background:var(--surface);box-shadow:var(--shadow)}
+.subj-card:hover{border-color:var(--sc,var(--accent));color:var(--text)}
+.subj-card-name{font-size:17px;font-weight:800;color:var(--sc,var(--accent))}
+.subj-card-meta{font-size:13px;color:var(--text2)}
+.subj-card-go{font-size:12.5px;font-weight:700;color:var(--accent);margin-top:6px}
+.res-sub{scroll-margin-top:72px}
+#materials .res-grid,#cheat .cheat-grid{margin-top:0}
+.prob{padding:12px 15px 11px;margin:10px 0}
+.q{font-size:15.5px}
+details summary{min-height:38px;padding:8px 13px}
+.markrow button{min-height:42px}
+.card,.panel{padding:18px 20px}
+@media (max-width:640px){
+  .wrap{padding-top:0}
+  section.block,div.block{margin-top:22px;scroll-margin-top:66px}
+  .day{scroll-margin-top:66px}
+  .day>summary.dayhead{padding:12px}
+  .dayhead small{flex-basis:100%;order:3}
+  .day-meta{order:4}
+  .day-body{padding:2px 8px 10px}
+  .day-body .card{padding:15px 13px}
+  .subj-grid{grid-template-columns:1fr 1fr}
+  .block-head h2{font-size:19px}
+}
 @media print{
-  .toolbar,.exams,#today-panel,#resources,.probs,.teach,pre,button,.hero,.done,.markrow{display:none!important}
+  .topnav,.block-head,.toolbar,.exams,#today-panel,#resources,#plan,#subjects,#materials,#countdown,#today,.probs,.teach,pre,button,.hero,.done,.markrow{display:none!important}
   body{background:#fff}body::before{display:none}
   .day{display:none!important}
-  #cheat{display:block!important;box-shadow:none;border:none}
+  #cheat{display:block!important;margin:0}
+  #cheat .panel{box-shadow:none;border:none;padding:0}
   .card{box-shadow:none}
   .cheat-grid{grid-template-columns:1fr 1fr}
 }
 </style></head><body><div class="wrap">
-<header class="hero"><h1>期末复习 · 一站式教练</h1>
-<p>打开就知道今天学什么，学完用自测验证。每天3节×50分钟，共239题分基础103/进阶83/真题难度53三档，先做题后看折叠答案；标「模糊/错了」的题自动进回炉清单。内容为自整理摘要，考点频次据 <a href="https://byrdocs.org/?c=all">BYR Docs</a> 真题分析，题目自编不照抄原题；不确定处标待核对。自用不推广。</p></header>
-<div class="exams" id="exams"></div>
-<div class="panel" id="today-panel"><h2 style="margin-top:0">今天补什么</h2>
+<nav class="topnav" aria-label="板块导航">
+<a class="nav-brand" href="#top">期末复习</a>
+<a href="#today">今日</a><a href="#countdown">倒计时</a><a href="#plan">按天计划</a>
+<a href="#subjects">科目</a><a href="#materials">资料直达</a>
+<button type="button" id="exammode-nav">考前模式</button><a href="#cheat">速查</a>
+</nav>
+<header class="hero" id="top"><h1>期末复习 · 一站式教练</h1>
+<p>一个页面放下全部内容，分板块往下刷。每天3节×50分钟，共239题分基础103/进阶83/真题难度53三档，先做题后看折叠答案；标「模糊/错了」的题自动进回炉清单。内容为自整理摘要，考点频次据 <a href="https://byrdocs.org/?c=all">BYR Docs</a> 真题分析，题目自编不照抄原题。自用不推广。</p></header>
+
+<section class="block" id="countdown">
+<div class="block-head"><span class="block-no">1</span><h2>考试倒计时</h2><span class="block-desc">五科日期 · 时间 · 教室</span></div>
+<div class="exams" id="exams"></div></section>
+
+<section class="block" id="today">
+<div class="block-head"><span class="block-no">2</span><h2>今天补什么</h2><span class="block-desc">今日三节 · 覆盖率 · 回炉清单</span></div>
+<div class="panel" id="today-panel">
 <div id="today-info"></div><div id="stats"></div>
 <progress id="prog" value="0" max="100"></progress>
-<h3>回炉清单（模糊/错了 · 次日与考前48小时重做）</h3><div id="relist"></div></div>
-<section class="panel" id="resources"><h2>资料直达 · BYR Docs</h2>
-<p class="dim">真题原文、课本、讲义单独成页：五科共30条直达链接（数分第4版确切教材、线代、英语、思政上册开卷、计算导论），点科目直达对应板块。本站只放自整理摘要和链接，不复制整卷原文。</p>
-<div class="res-nav"><a class="res-chip" data-subject="数学分析" href="materials.html#res-math">工科数学分析（上） · 6条</a><a class="res-chip" data-subject="线性代数" href="materials.html#res-linalg">线性代数 · 10条</a><a class="res-chip" data-subject="英语" href="materials.html#res-english">英语 · 6条</a><a class="res-chip" data-subject="思政" href="materials.html#res-politics">思政（上册·开卷） · 3条</a><a class="res-chip" data-subject="机试" href="materials.html#res-computing">计算导论与程序设计 · 5条</a></div>
-<a class="res-entry-btn" href="materials.html">打开资料直达页 →</a></section>
+<h3>回炉清单（模糊/错了 · 次日与考前48小时重做）</h3><div id="relist"></div></div></section>
+
+<section class="block" id="plan">
+<div class="block-head"><span class="block-no">3</span><h2>16天计划</h2><span class="block-desc">默认只展开今天，点日期展开/收起；可搜索、按难度/科目/错题筛选</span></div>
 <div class="toolbar">
 <button id="prev">← 前一天</button><input type="date" id="datepick" min="2026-12-31" max="2027-01-15">
-<button id="next">后一天 →</button><button id="all">看全部16天</button>
+<button id="next">后一天 →</button><button id="all">展开全部16天</button>
 <input type="search" id="search" placeholder="搜索知识点/题目">
 <select id="filter"><option value="">全部</option><option value="wrong">只看错题</option><option value="fuzzy">只看模糊</option>
 <option value="diff:基础">难度：基础</option><option value="diff:进阶">难度：进阶</option><option value="diff:真题难度">难度：真题难度</option>
-<option value="数学分析">数学分析</option><option value="线性代数">线性代数</option><option value="机试">机试</option><option value="英语">英语</option></select>
+<option value="数学分析">数学分析</option><option value="线性代数">线性代数</option><option value="机试">机试</option><option value="英语">英语</option><option value="思政">思政</option><option value="周测">周测</option><option value="混合小测">混合小测</option><option value="错题回顾">错题回顾</option><option value="考试">考试</option></select>
 <button id="exammode">考前模式</button><button onclick="window.print()">打印速记页</button>
 <button id="export">导出进度</button><label class="btn">导入<input type="file" id="import" accept=".json" hidden></label>
 </div>
-<section class="day" id="day-2026-12-31" data-date="2026-12-31">
-<h2 class="dayhead"><span class="datechip">2026-12-31</span> 周四 <small>补套路第一天 · 健身A日照常</small></h2><article class="card session" id="2026-12-31-0" data-subject="数学分析" data-high="0" data-text="导数、微分与泰勒展开 数学分析">
+<details class="day" id="day-2026-12-31" data-date="2026-12-31">
+<summary class="dayhead"><span class="datechip">2026-12-31</span><span class="day-wd">周四</span><small>补套路第一天 · 健身A日照常</small><span class="day-meta"><span class="day-subj" data-subject="数学分析">数学分析</span><span class="day-subj" data-subject="线性代数">线性代数</span><span class="day-subj" data-subject="机试">机试</span><span class="day-count">3节 · 21题</span></span></summary><div class="day-body"><article class="card session" id="2026-12-31-0" data-subject="数学分析" data-high="0" data-text="导数、微分与泰勒展开 数学分析">
 <header class="shead"><div class="snum"><small>第</small>1<small>节</small></div>
 <div class="stitle"><h3>第1节 · 数学分析：导数、微分与泰勒展开</h3>
 <div class="schips"><span class="subj">数学分析</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟 · 7题（基础→进阶→真题难度）</span></div></div>
@@ -575,8 +660,8 @@ printf("%d\n", ans);</code></pre>
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>计数进位输出的是最大盒子编号 anx，不是 cnt[anx]（你上次错在这里）</li><li>扫描上界 200003 不够，进位能一路涨上去</li><li>栈题别用反复标记删除，会超时</li></ul></div>
-</article></section><section class="day" id="day-2027-01-01" data-date="2027-01-01">
-<h2 class="dayhead"><span class="datechip">2027-01-01</span> 周五 <small>缓冲日：轻量小测 + 错题回顾，其余休息</small></h2><article class="card session" id="2027-01-01-0" data-subject="混合小测" data-high="0" data-text="30分钟混合小测（数分+线代） 混合小测">
+</article></div></details><details class="day" id="day-2027-01-01" data-date="2027-01-01">
+<summary class="dayhead"><span class="datechip">2027-01-01</span><span class="day-wd">周五</span><small>缓冲日：轻量小测 + 错题回顾，其余休息</small><span class="day-meta"><span class="day-subj" data-subject="混合小测">混合小测</span><span class="day-subj" data-subject="错题回顾">错题回顾</span><span class="day-subj" data-subject="休息">休息</span><span class="day-count">3节 · 11题</span></span></summary><div class="day-body"><article class="card session" id="2027-01-01-0" data-subject="混合小测" data-high="0" data-text="30分钟混合小测（数分+线代） 混合小测">
 <header class="shead"><div class="snum"><small>第</small>1<small>节</small></div>
 <div class="stitle"><h3>第1节 · 混合小测：30分钟混合小测（数分+线代）</h3>
 <div class="schips"><span class="subj">混合小测</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟 · 6题（基础→进阶→真题难度）</span></div></div>
@@ -732,8 +817,8 @@ printf("%d\n", ans);</code></pre>
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>别因为元旦把三节全补上，明天会崩</li></ul></div>
-</article></section><section class="day" id="day-2027-01-02" data-date="2027-01-02">
-<h2 class="dayhead"><span class="datechip">2027-01-02</span> 周六 <small>积分计算 + 特征值入门 + 英语阅读 · 健身</small></h2><article class="card session" id="2027-01-02-0" data-subject="数学分析" data-high="0" data-text="不定积分与定积分计算（强制框架） 数学分析">
+</article></div></details><details class="day" id="day-2027-01-02" data-date="2027-01-02">
+<summary class="dayhead"><span class="datechip">2027-01-02</span><span class="day-wd">周六</span><small>积分计算 + 特征值入门 + 英语阅读 · 健身</small><span class="day-meta"><span class="day-subj" data-subject="数学分析">数学分析</span><span class="day-subj" data-subject="线性代数">线性代数</span><span class="day-subj" data-subject="英语">英语</span><span class="day-count">3节 · 20题</span></span></summary><div class="day-body"><article class="card session" id="2027-01-02-0" data-subject="数学分析" data-high="0" data-text="不定积分与定积分计算（强制框架） 数学分析">
 <header class="shead"><div class="snum"><small>第</small>1<small>节</small></div>
 <div class="stitle"><h3>第1节 · 数学分析：不定积分与定积分计算（强制框架）</h3>
 <div class="schips"><span class="subj">数学分析</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟 · 7题（基础→进阶→真题难度）</span></div></div>
@@ -923,8 +1008,8 @@ printf("%d\n", ans);</code></pre>
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>凭印象选，不回原文定位</li><li>在一道题上耗超过3分钟，先跳过</li></ul></div>
-</article></section><section class="day" id="day-2027-01-03" data-date="2027-01-03">
-<h2 class="dayhead"><span class="datechip">2027-01-03</span> 周日 <small>周测日 · 上午剪头发</small></h2><article class="card session" id="2027-01-03-0" data-subject="周测" data-high="0" data-text="周测（一）：数分+线代混合，限时50分钟 周测">
+</article></div></details><details class="day" id="day-2027-01-03" data-date="2027-01-03">
+<summary class="dayhead"><span class="datechip">2027-01-03</span><span class="day-wd">周日</span><small>周测日 · 上午剪头发</small><span class="day-meta"><span class="day-subj" data-subject="周测">周测</span><span class="day-subj" data-subject="周测">周测</span><span class="day-subj" data-subject="错题归类">错题归类</span><span class="day-count">3节 · 17题</span></span></summary><div class="day-body"><article class="card session" id="2027-01-03-0" data-subject="周测" data-high="0" data-text="周测（一）：数分+线代混合，限时50分钟 周测">
 <header class="shead"><div class="snum"><small>第</small>1<small>节</small></div>
 <div class="stitle"><h3>第1节 · 周测：周测（一）：数分+线代混合，限时50分钟</h3>
 <div class="schips"><span class="subj">周测</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟 · 7题（基础→进阶→真题难度）</span></div></div>
@@ -1205,8 +1290,8 @@ D. char s[]="abc"; sizeof(s)=4，strlen(s)=3</p>
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>把方法不会误记成粗心，下周还会错</li></ul></div>
-</article></section><section class="day" id="day-2027-01-04" data-date="2027-01-04">
-<h2 class="dayhead"><span class="datechip">2027-01-04</span> 周一 <small>数分积分应用整块 · 健身</small></h2><article class="card session" id="2027-01-04-0" data-subject="数学分析" data-high="1" data-text="旋转体体积：垫圈法（真题4/4） 数学分析">
+</article></div></details><details class="day" id="day-2027-01-04" data-date="2027-01-04">
+<summary class="dayhead"><span class="datechip">2027-01-04</span><span class="day-wd">周一</span><small>数分积分应用整块 · 健身</small><span class="day-meta"><span class="day-subj" data-subject="数学分析">数学分析</span><span class="day-subj" data-subject="数学分析">数学分析</span><span class="day-subj" data-subject="机试">机试</span><span class="day-count">3节 · 20题</span></span></summary><div class="day-body"><article class="card session" id="2027-01-04-0" data-subject="数学分析" data-high="1" data-text="旋转体体积：垫圈法（真题4/4） 数学分析">
 <header class="shead"><div class="snum"><small>第</small>1<small>节</small></div>
 <div class="stitle"><h3>第1节 · 数学分析：旋转体体积：垫圈法（真题4/4）</h3>
 <div class="schips"><span class="subj">数学分析</span><span class="tag tag-必做">必做</span><span class="tag tag-high">高频</span><span class="mins">⏱ 50分钟 · 7题（基础→进阶→真题难度）</span></div></div>
@@ -1495,8 +1580,8 @@ D. 3、1，栈内 5 7</p>
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>空栈时来右括号要先判空再取栈顶，防越界</li><li>最后忘了检查栈是否为空</li></ul></div>
-</article></section><section class="day" id="day-2027-01-05" data-date="2027-01-05">
-<h2 class="dayhead"><span class="datechip">2027-01-05</span> 周二 <small>线代整链 + 英语 · 晚劳动学时提醒</small></h2><article class="card session" id="2027-01-05-0" data-subject="线性代数" data-high="1" data-text="特征值整链：正交对角化 线性代数">
+</article></div></details><details class="day" id="day-2027-01-05" data-date="2027-01-05">
+<summary class="dayhead"><span class="datechip">2027-01-05</span><span class="day-wd">周二</span><small>线代整链 + 英语 · 晚劳动学时提醒</small><span class="day-meta"><span class="day-subj" data-subject="线性代数">线性代数</span><span class="day-subj" data-subject="线性代数">线性代数</span><span class="day-subj" data-subject="英语">英语</span><span class="day-count">3节 · 18题</span></span></summary><div class="day-body"><article class="card session" id="2027-01-05-0" data-subject="线性代数" data-high="1" data-text="特征值整链：正交对角化 线性代数">
 <header class="shead"><div class="snum"><small>第</small>1<small>节</small></div>
 <div class="stitle"><h3>第1节 · 线性代数：特征值整链：正交对角化</h3>
 <div class="schips"><span class="subj">线性代数</span><span class="tag tag-必做">必做</span><span class="tag tag-high">高频</span><span class="mins">⏱ 50分钟 · 6题（基础→进阶→真题难度）</span></div></div>
@@ -1670,8 +1755,8 @@ D. 3、1，栈内 5 7</p>
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>听力边听边纠结上一题</li><li>阅读选项原词陷阱</li></ul></div>
-</article></section><section class="day" id="day-2027-01-06" data-date="2027-01-06">
-<h2 class="dayhead"><span class="datechip">2027-01-06</span> 周三 <small>数分专题 + 二次型 + 机试模拟 · 健身</small></h2><article class="card session" id="2027-01-06-0" data-subject="数学分析" data-high="0" data-text="极值、拐点、渐近线（真题3/4） 数学分析">
+</article></div></details><details class="day" id="day-2027-01-06" data-date="2027-01-06">
+<summary class="dayhead"><span class="datechip">2027-01-06</span><span class="day-wd">周三</span><small>数分专题 + 二次型 + 机试模拟 · 健身</small><span class="day-meta"><span class="day-subj" data-subject="数学分析">数学分析</span><span class="day-subj" data-subject="数学分析">数学分析</span><span class="day-subj" data-subject="机试">机试</span><span class="day-count">3节 · 19题</span></span></summary><div class="day-body"><article class="card session" id="2027-01-06-0" data-subject="数学分析" data-high="0" data-text="极值、拐点、渐近线（真题3/4） 数学分析">
 <header class="shead"><div class="snum"><small>第</small>1<small>节</small></div>
 <div class="stitle"><h3>第1节 · 数学分析：极值、拐点、渐近线（真题3/4）</h3>
 <div class="schips"><span class="subj">数学分析</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟 · 6题（基础→进阶→真题难度）</span></div></div>
@@ -1935,8 +2020,8 @@ for (int i = 0; i &lt; rows; i++) {
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>visited 数组没清零（多组数据时）</li><li>池化窗口边界写成 i&lt;rows 越界</li></ul></div>
-</article></section><section class="day" id="day-2027-01-07" data-date="2027-01-07">
-<h2 class="dayhead"><span class="datechip">2027-01-07</span> 周四 <small>思政开卷索引 + 公式默写 + 概念自测 · 还书截止</small></h2><article class="card session" id="2027-01-07-0" data-subject="思政" data-high="0" data-text="思政开卷：给课本做定位索引 思政">
+</article></div></details><details class="day" id="day-2027-01-07" data-date="2027-01-07">
+<summary class="dayhead"><span class="datechip">2027-01-07</span><span class="day-wd">周四</span><small>思政开卷索引 + 公式默写 + 概念自测 · 还书截止</small><span class="day-meta"><span class="day-subj" data-subject="思政">思政</span><span class="day-subj" data-subject="数学分析">数学分析</span><span class="day-subj" data-subject="线性代数">线性代数</span><span class="day-count">3节 · 17题</span></span></summary><div class="day-body"><article class="card session" id="2027-01-07-0" data-subject="思政" data-high="0" data-text="思政开卷：给课本做定位索引 思政">
 <header class="shead"><div class="snum"><small>第</small>1<small>节</small></div>
 <div class="stitle"><h3>第1节 · 思政：思政开卷：给课本做定位索引</h3>
 <div class="schips"><span class="subj">思政</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟 · 5题（基础→进阶→真题难度）</span></div></div>
@@ -2102,8 +2187,8 @@ for (int i = 0; i &lt; rows; i++) {
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>行列式某行乘 k 只乘一次，矩阵乘 k 是每行都乘</li><li>伴随矩阵要转置</li></ul></div>
-</article></section><section class="day" id="day-2027-01-08" data-date="2027-01-08">
-<h2 class="dayhead"><span class="datechip">2027-01-08</span> 周五 <small>英语模拟 + 机考易错点 · 健身</small></h2><article class="card session" id="2027-01-08-0" data-subject="英语" data-high="0" data-text="英语模拟：按120分钟结构限时 英语">
+</article></div></details><details class="day" id="day-2027-01-08" data-date="2027-01-08">
+<summary class="dayhead"><span class="datechip">2027-01-08</span><span class="day-wd">周五</span><small>英语模拟 + 机考易错点 · 健身</small><span class="day-meta"><span class="day-subj" data-subject="英语">英语</span><span class="day-subj" data-subject="机试">机试</span><span class="day-subj" data-subject="机试">机试</span><span class="day-count">3节 · 18题</span></span></summary><div class="day-body"><article class="card session" id="2027-01-08-0" data-subject="英语" data-high="0" data-text="英语模拟：按120分钟结构限时 英语">
 <header class="shead"><div class="snum"><small>第</small>1<small>节</small></div>
 <div class="stitle"><h3>第1节 · 英语：英语模拟：按120分钟结构限时</h3>
 <div class="schips"><span class="subj">英语</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟 · 5题（基础→进阶→真题难度）</span></div></div>
@@ -2429,8 +2514,8 @@ int check(long long h) {
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>半血条件是严格低于 U/2，等于不翻倍</li><li>补给封顶 U 别漏</li><li>2*a[i] 乘号别漏（上次的错）</li></ul></div>
-</article></section><section class="day" id="day-2027-01-09" data-date="2027-01-09">
-<h2 class="dayhead"><span class="datechip">2027-01-09</span> 周六 <small>数分模拟 + 线代错题重做</small></h2><article class="card session" id="2027-01-09-0" data-subject="数学分析" data-high="0" data-text="数分模拟（一）：填空限时 数学分析">
+</article></div></details><details class="day" id="day-2027-01-09" data-date="2027-01-09">
+<summary class="dayhead"><span class="datechip">2027-01-09</span><span class="day-wd">周六</span><small>数分模拟 + 线代错题重做</small><span class="day-meta"><span class="day-subj" data-subject="数学分析">数学分析</span><span class="day-subj" data-subject="数学分析">数学分析</span><span class="day-subj" data-subject="线性代数">线性代数</span><span class="day-count">3节 · 21题</span></span></summary><div class="day-body"><article class="card session" id="2027-01-09-0" data-subject="数学分析" data-high="0" data-text="数分模拟（一）：填空限时 数学分析">
 <header class="shead"><div class="snum"><small>第</small>1<small>节</small></div>
 <div class="stitle"><h3>第1节 · 数学分析：数分模拟（一）：填空限时</h3>
 <div class="schips"><span class="subj">数学分析</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟 · 9题（基础→进阶→真题难度）</span></div></div>
@@ -2638,8 +2723,8 @@ int check(long long h) {
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>含参数题漏讨论临界值</li><li>基础解系个数写错</li></ul></div>
-</article></section><section class="day" id="day-2027-01-10" data-date="2027-01-10">
-<h2 class="dayhead"><span class="datechip">2027-01-10</span> 周日 <small>缓冲轻量：思政开卷速查 + 作文模板 + 早睡</small></h2><article class="card session" id="2027-01-10-0" data-subject="思政" data-high="0" data-text="思政开卷速查：索引+答题框架演练 思政">
+</article></div></details><details class="day" id="day-2027-01-10" data-date="2027-01-10">
+<summary class="dayhead"><span class="datechip">2027-01-10</span><span class="day-wd">周日</span><small>缓冲轻量：思政开卷速查 + 作文模板 + 早睡</small><span class="day-meta"><span class="day-subj" data-subject="思政">思政</span><span class="day-subj" data-subject="英语">英语</span><span class="day-subj" data-subject="休息">休息</span><span class="day-count">3节 · 10题</span></span></summary><div class="day-body"><article class="card session" id="2027-01-10-0" data-subject="思政" data-high="0" data-text="思政开卷速查：索引+答题框架演练 思政">
 <header class="shead"><div class="snum"><small>第</small>1<small>节</small></div>
 <div class="stitle"><h3>第1节 · 思政：思政开卷速查：索引+答题框架演练</h3>
 <div class="schips"><span class="subj">思政</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟 · 5题（基础→进阶→真题难度）</span></div></div>
@@ -2749,8 +2834,8 @@ int check(long long h) {
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>别临时改作息</li></ul></div>
-</article></section><section class="day" id="day-2027-01-11" data-date="2027-01-11">
-<h2 class="dayhead"><span class="datechip">2027-01-11</span> 周一 <small>考试日：英语+思政，晚只看数分错题</small></h2><article class="card session" id="2027-01-11-0" data-subject="考试" data-high="0" data-text="08:00 英语 N105 考试">
+</article></div></details><details class="day" id="day-2027-01-11" data-date="2027-01-11">
+<summary class="dayhead"><span class="datechip">2027-01-11</span><span class="day-wd">周一</span><small>考试日：英语+思政，晚只看数分错题</small><span class="day-meta"><span class="day-subj" data-subject="考试">考试</span><span class="day-subj" data-subject="考试">考试</span><span class="day-subj" data-subject="数学分析">数学分析</span><span class="day-count">3节 · 8题</span></span></summary><div class="day-body"><article class="card session" id="2027-01-11-0" data-subject="考试" data-high="0" data-text="08:00 英语 N105 考试">
 <header class="shead"><div class="snum"><small>第</small>1<small>节</small></div>
 <div class="stitle"><h3>第1节 · 考试：08:00 英语 N105</h3>
 <div class="schips"><span class="subj">考试</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟 · 1题（基础→进阶→真题难度）</span></div></div>
@@ -2844,8 +2929,8 @@ int check(long long h) {
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>今晚不做新难题</li></ul></div>
-</article></section><section class="day" id="day-2027-01-12" data-date="2027-01-12">
-<h2 class="dayhead"><span class="datechip">2027-01-12</span> 周二 <small>考试日：数学分析，晚线代公式</small></h2><article class="card session" id="2027-01-12-0" data-subject="考试" data-high="0" data-text="08:00 数学分析 N108 考试">
+</article></div></details><details class="day" id="day-2027-01-12" data-date="2027-01-12">
+<summary class="dayhead"><span class="datechip">2027-01-12</span><span class="day-wd">周二</span><small>考试日：数学分析，晚线代公式</small><span class="day-meta"><span class="day-subj" data-subject="考试">考试</span><span class="day-subj" data-subject="休息">休息</span><span class="day-subj" data-subject="线性代数">线性代数</span><span class="day-count">3节 · 6题</span></span></summary><div class="day-body"><article class="card session" id="2027-01-12-0" data-subject="考试" data-high="0" data-text="08:00 数学分析 N108 考试">
 <header class="shead"><div class="snum"><small>第</small>1<small>节</small></div>
 <div class="stitle"><h3>第1节 · 考试：08:00 数学分析 N108</h3>
 <div class="schips"><span class="subj">考试</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟 · 1题（基础→进阶→真题难度）</span></div></div>
@@ -2923,8 +3008,8 @@ int check(long long h) {
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>单位化漏除模长</li></ul></div>
-</article></section><section class="day" id="day-2027-01-13" data-date="2027-01-13">
-<h2 class="dayhead"><span class="datechip">2027-01-13</span> 周三 <small>线代错题重做 + 机试模板默写</small></h2><article class="card session" id="2027-01-13-0" data-subject="线性代数" data-high="0" data-text="线代往年题错题重做（一） 线性代数">
+</article></div></details><details class="day" id="day-2027-01-13" data-date="2027-01-13">
+<summary class="dayhead"><span class="datechip">2027-01-13</span><span class="day-wd">周三</span><small>线代错题重做 + 机试模板默写</small><span class="day-meta"><span class="day-subj" data-subject="线性代数">线性代数</span><span class="day-subj" data-subject="线性代数">线性代数</span><span class="day-subj" data-subject="机试">机试</span><span class="day-count">3节 · 16题</span></span></summary><div class="day-body"><article class="card session" id="2027-01-13-0" data-subject="线性代数" data-high="0" data-text="线代往年题错题重做（一） 线性代数">
 <header class="shead"><div class="snum"><small>第</small>1<small>节</small></div>
 <div class="stitle"><h3>第1节 · 线性代数：线代往年题错题重做（一）</h3>
 <div class="schips"><span class="subj">线性代数</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟 · 6题（基础→进阶→真题难度）</span></div></div>
@@ -3133,8 +3218,8 @@ D. char s[3] = "abc"; 合法且 strlen(s)=3</p>
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>二分配套不混</li></ul></div>
-</article></section><section class="day" id="day-2027-01-14" data-date="2027-01-14">
-<h2 class="dayhead"><span class="datechip">2027-01-14</span> 周四 <small>考试日：线性代数，下午机试模拟</small></h2><article class="card session" id="2027-01-14-0" data-subject="考试" data-high="0" data-text="08:00 线性代数 S118 考试">
+</article></div></details><details class="day" id="day-2027-01-14" data-date="2027-01-14">
+<summary class="dayhead"><span class="datechip">2027-01-14</span><span class="day-wd">周四</span><small>考试日：线性代数，下午机试模拟</small><span class="day-meta"><span class="day-subj" data-subject="考试">考试</span><span class="day-subj" data-subject="机试">机试</span><span class="day-subj" data-subject="机试">机试</span><span class="day-count">3节 · 11题</span></span></summary><div class="day-body"><article class="card session" id="2027-01-14-0" data-subject="考试" data-high="0" data-text="08:00 线性代数 S118 考试">
 <header class="shead"><div class="snum"><small>第</small>1<small>节</small></div>
 <div class="stitle"><h3>第1节 · 考试：08:00 线性代数 S118</h3>
 <div class="schips"><span class="subj">考试</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟 · 1题（基础→进阶→真题难度）</span></div></div>
@@ -3344,8 +3429,8 @@ D. int 用 %lld</p>
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>今晚不写新题</li></ul></div>
-</article></section><section class="day" id="day-2027-01-15" data-date="2027-01-15">
-<h2 class="dayhead"><span class="datechip">2027-01-15</span> 周五 <small>考试日：计算导论机试 N113 10:40</small></h2><article class="card session" id="2027-01-15-0" data-subject="机试" data-high="0" data-text="考前：模板与扫描清单 机试">
+</article></div></details><details class="day" id="day-2027-01-15" data-date="2027-01-15">
+<summary class="dayhead"><span class="datechip">2027-01-15</span><span class="day-wd">周五</span><small>考试日：计算导论机试 N113 10:40</small><span class="day-meta"><span class="day-subj" data-subject="机试">机试</span><span class="day-subj" data-subject="考试">考试</span><span class="day-subj" data-subject="休息">休息</span><span class="day-count">3节 · 6题</span></span></summary><div class="day-body"><article class="card session" id="2027-01-15-0" data-subject="机试" data-high="0" data-text="考前：模板与扫描清单 机试">
 <header class="shead"><div class="snum"><small>第</small>1<small>节</small></div>
 <div class="stitle"><h3>第1节 · 机试：考前：模板与扫描清单</h3>
 <div class="schips"><span class="subj">机试</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟 · 4题（基础→进阶→真题难度）</span></div></div>
@@ -3446,9 +3531,25 @@ D. int 用 %lld</p>
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
 <div class="pitfalls"><h4>易错点</h4><ul><li>别删浏览器数据前先导出</li></ul></div>
-</article></section>
-<section class="panel" id="cheat"><h2>考场速查（可打印）</h2><div class="cheat-grid"><div class="cheat-sub"><h3>数学分析</h3><p><b>导数、微分与泰勒展开</b>：\(e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+o(x^3)\)；\(\sin x=x-\frac{x^3}{6}+o(x^3)\)；\(\cos x=1-\frac{x^2}{2}+o(x^2)\)；\(\ln(1+x)=x-\frac{x^2}{2}+o(x^2)\)；\(\frac1{1-x}=1+x+x^2+o(x^2)\)</p><p class="dim">易错：展开阶数不够：分母是几阶，分子至少展开到几阶；o(x^n) 不是一个数，是比 x^n 更高阶的小量，不能约掉乱算</p><p><b>不定积分与定积分计算（强制框架）</b>：\(\int_a^b f=F(b)-F(a)\)；换元必换限；分部积分 \(\int u\,dv=uv-\int v\,du\)</p><p class="dim">易错：换元不换限、或换限后又代回原变量重复算；∫ln x dx 的原函数是 x ln x − x，不是 (ln x)/2</p><p><b>旋转体体积：垫圈法（真题4/4）</b>：绕x轴：\(V=\pi\int_a^b f(x)^2dx\)；垫圈：\(V=\pi\int_a^b(R^2-r^2)dx\)；面积 \(A=\int_a^b|f-g|dx\)（别和体积混）</p><p class="dim">易错：半径要平方，漏平方是最常见错；上下曲线谁是 R 谁是 r：离轴远的是 R；积分限是区域的 x 范围，先求交点</p><p><b>旋转体体积：壳层法（绕 y 轴优先）</b>：壳层：\(V=2\pi\int_a^b x\,f(x)dx\)（绕y轴）；口诀：绕谁轴、切片垂直于谁用垫圈，平行于谁用壳层</p><p class="dim">易错：壳层法 x 是到旋转轴的距离，绕 x=1 转时距离是 |x−1|；高是竖条长度，上下两曲线时高=上−下</p><p><b>极值、拐点、渐近线（真题3/4）</b>：极值：f′变号；拐点：f″变号；水平渐近线 \(\lim_{x\to\infty}f(x)=c\)</p><p class="dim">易错：f′=0 的点不一定是极值，要看变号；拐点要写坐标 (x0,f(x0))，不只写 x0</p><p><b>变上限积分求导 + 反常积分判别</b>：\(\frac{d}{dx}\int_a^{\varphi(x)}f(t)dt=f(\varphi(x))\varphi'(x)\)；p判别：无穷远 p&gt;1 收敛，瑕点 p&lt;1 收敛</p><p class="dim">易错：变上限求导漏链式因子 φ′(x)；p判别两个方向记反</p><p><b>公式默写：积分与微分方程</b>：可分离：\(\int\frac{dy}{h(y)}=\int g(x)dx\)；一阶线性通解公式见讲解</p><p class="dim">易错：分离变量时漏掉 h(y)=0 的常数解；通解漏 +C</p><p><b>数分模拟（一）：填空限时</b>：填空先想套路再动笔：等价无穷小、泰勒、p判别、变上限</p><p class="dim">易错：填空算对过程写错答案：最后检查符号和系数</p><p><b>数分模拟（二）：解答大题</b>：大题先写公式框架再计算，算错不全丢</p><p class="dim">易错：跳步导致一步错全题错；关键步分行写</p><p><b>晚：数分错题本1节，早睡</b>：垫圈/壳层/p判别/变上限求导 四件套</p><p class="dim">易错：今晚不做新难题</p></div><div class="cheat-sub"><h3>线性代数</h3><p><b>向量组与线性方程组</b>：通解 = 特解 + \(k_1\xi_1+\cdots+k_{n-r}\xi_{n-r}\)；有解 ⟺ \(r(A)=r(A|b)\)；唯一解 ⟺ \(r(A)=n\)</p><p class="dim">易错：通解漏写特解，或把特解也乘系数 k；自由变量选完要逐个令一个为1、其余为0求基础解系</p><p><b>特征值与特征向量（整链第一环）</b>：\(|A-\lambda E|=0\) 求 λ；\((A-\lambda E)x=0\) 求方向；实对称矩阵特征值全实数、不同 λ 的特征向量正交</p><p class="dim">易错：特征向量不能是零向量，写通解时系数 k≠0；重特征值要看 (A−λE)x=0 的基础解系个数够不够</p><p><b>特征值整链：正交对角化</b>：\(P^{-1}AP=\mathrm{diag}(\lambda_1,\dots,\lambda_n)\)；P 列顺序 ↔ 对角元顺序；正交矩阵 \(P^{-1}=P^T\)</p><p class="dim">易错：单位化漏除模长；P 的列和对角元顺序对不上；重特征值时同 λ 向量要正交化，不能直接拼</p><p><b>二次型化标准形</b>：交叉项系数/2 放 A 的非对角；标准形系数=特征值；正定 ⟺ λ 全&gt;0</p><p class="dim">易错：交叉项忘劈一半，A 写成 [[2,2],[2,2]] 就全错；标准形写成 λ 的平方</p><p><b>概念题自测：行列式与逆矩阵</b>：2阶逆：\(\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}^{-1}=\frac1{ad-bc}\begin{pmatrix}d&amp;-b\\-c&amp;a\end{pmatrix}\)</p><p class="dim">易错：行列式某行乘 k 只乘一次，矩阵乘 k 是每行都乘；伴随矩阵要转置</p><p><b>线代错题重做：方程组结构</b>：有解 ⟺ r(A)=r(A|b)；通解结构默写</p><p class="dim">易错：含参数题漏讨论临界值；基础解系个数写错</p><p><b>晚：线代公式+错题1节</b>：整链四步+通解结构</p><p class="dim">易错：单位化漏除模长</p><p><b>线代往年题错题重做（一）</b>：整链限时，步骤分行</p><p class="dim">易错：P列顺序与对角元对应</p><p><b>线代往年题错题重做（二）</b>：r(A) vs r(A|b) 判有解</p><p class="dim">易错：参数临界值漏讨论</p></div><div class="cheat-sub"><h3>机试</h3><p><b>机考错题重做：栈消去 + 计数进位</b>：栈：与栈顶配对则 pop，否则 push；进位：\(cnt[x+1] \mathrel{+}= cnt[x]/2\)，扫描上界要留到 200099（n、ai≤200000 还会继续进位）</p><p class="dim">易错：计数进位输出的是最大盒子编号 anx，不是 cnt[anx]（你上次错在这里）；扫描上界 200003 不够，进位能一路涨上去；栈题别用反复标记删除，会超时</p><p><b>栈限时2题（保底模板）</b>：配对类问题统一套路：栈顶配对则弹，否则入栈/判错</p><p class="dim">易错：空栈时来右括号要先判空再取栈顶，防越界；最后忘了检查栈是否为空</p><p><b>机试模拟：字符串去重 + 矩阵遍历</b>：去重：visited 标记+首次输出；矩阵：rows/cols 分开，非方阵自测</p><p class="dim">易错：visited 数组没清零（多组数据时）；池化窗口边界写成 i&lt;rows 越界</p><p><b>机考易错点清单过一遍</b>：提交前30秒扫：格式符/函数名/循环等号/行列上界/溢出/清零</p><p class="dim">易错：long long 用 %d 输出（账本错过）；strcmp 比较字符串用 == 代替</p><p><b>二分答案+模拟：游戏通关重做</b>：check 模拟：补给 min(U,h+a)；伤害 h&lt;U/2 时扣 2|a| 否则扣 |a|；h&lt;0 失败</p><p class="dim">易错：半血条件是严格低于 U/2，等于不翻倍；补给封顶 U 别漏；2*a[i] 乘号别漏（上次的错）</p><p><b>机试模板默写：栈/计数/二分</b>：识别信号三条默念</p><p class="dim">易错：二分配套不混</p><p><b>下午：机试限时模拟1套</b>：自测：样例+边界+非方阵</p><p class="dim">易错：多组数据清零；long long %lld</p><p><b>晚：只看易错点清单</b>：格式符/函数名/循环等号/行列上界/溢出/清零</p><p class="dim">易错：今晚不写新题</p><p><b>考前：模板与扫描清单</b>：先看范围，再定套路，最后写代码</p><p class="dim">易错：没看数据范围就开 int 溢出</p></div><div class="cheat-sub"><h3>混合小测</h3><p><b>30分钟混合小测（数分+线代）</b>：定积分先写 \(F(b)-F(a)\) 框架；特征值先解 \(|A-\lambda E|=0\)</p><p class="dim">易错：漏减下限（账本里错过两次）；凑微分漏链式因子</p></div><div class="cheat-sub"><h3>错题回顾</h3><p><b>错题账本到期项过一遍</b>：识别信号：相邻消去→栈；相同合并→计数进位；求最小值且越大越容易→二分答案+模拟</p><p class="dim">易错：只看不说不算复习，要能自己讲出来；粗心错不是不会，是提交前没扫</p></div><div class="cheat-sub"><h3>英语</h3><p><b>阅读精读限时 + 词汇</b>：阅读35分钟：Matching约12分钟+Close Reading每篇约11分钟；定位词→原文句→同义改写</p><p class="dim">易错：凭印象选，不回原文定位；在一道题上耗超过3分钟，先跳过</p><p><b>听力三部分 + 选词/词汇限时</b>：听力20分钟不回头；选词先标词性；词汇30秒一题不会就猜</p><p class="dim">易错：听力边听边纠结上一题；阅读选项原词陷阱</p><p><b>英语模拟：按120分钟结构限时</b>：笔试100分钟：词汇10+阅读35+选词10+翻译20+写作25，到点就走</p><p class="dim">易错：写作超时挤占阅读时间；模板句和内容脱节、语法错误连篇；翻译逐字硬译丢主干</p><p><b>作文模板默写 + 听力热身</b>：模板：背景—观点—理由×2—结论；现象类：描述—原因—建议</p><p class="dim">易错：今晚别刷新题，保状态</p></div><div class="cheat-sub"><h3>周测</h3><p><b>周测（一）：数分+线代混合，限时50分钟</b>：先易后难，卡住超过8分钟先跳</p><p class="dim">易错：周测错题不归类等于白测</p><p><b>周测（二）：机试模板默写，限时50分钟</b>：二分答案模板：lo 不可行、hi 可行，mid=(lo+hi)/2，可行则 hi=mid 否则 lo=mid+1（按题意调整）</p><p class="dim">易错：二分两套配套不能混：区间写法和更新规则要配套；模拟函数里血量封顶 U、半血伤害翻倍别漏</p></div><div class="cheat-sub"><h3>错题归类</h3><p><b>周测错题归类，排第二周重点</b>：错因四类：概念/计算/审题/方法；先补方法不会，再治计算失误</p><p class="dim">易错：把方法不会误记成粗心，下周还会错</p></div><div class="cheat-sub"><h3>思政</h3><p><b>思政开卷：给课本做定位索引</b>：开卷三件套：章节索引标签 + 核心论断眼熟 + 答题框架（论断→展开→联系实际）</p><p class="dim">易错：开卷≠不用复习：客观题逐题翻书必超时；只带书不做索引，考场翻不到等于没带</p><p><b>思政开卷速查：索引+答题框架演练</b>：简答：论断+分点；论述：论断+展开+自身实际；材料：材料关键词→章节论断→怎么做</p><p class="dim">易错：熬夜挤占睡眠，明天两科；速查页只写索引和框架，不抄整段课文</p></div></div></section>
-<p class="dim">排期留缓冲：1月1日、1月10日轻量；考前48小时不塞新章节，只回炉错题与速记。最后一晚只看清单。后续增量：改 content.py 跑 build.py 重新生成，只替换 review/index.html 与 review/materials.html，不动 lanqiao/ptroj。</p>
+</article></div></details>
+</section>
+
+<section class="block" id="subjects">
+<div class="block-head"><span class="block-no">4</span><h2>按科目刷题</h2><span class="block-desc">点一科，跳回计划区只看该科</span></div>
+<div class="subj-grid"><button type="button" class="subj-card" data-subject="数学分析" data-filter-subject="数学分析"><span class="subj-card-name">数学分析</span><span class="subj-card-meta">10节 · 68题</span><span class="subj-card-go">按科刷题 →</span></button><button type="button" class="subj-card" data-subject="线性代数" data-filter-subject="线性代数"><span class="subj-card-name">线性代数</span><span class="subj-card-meta">9节 · 54题</span><span class="subj-card-go">按科刷题 →</span></button><button type="button" class="subj-card" data-subject="英语" data-filter-subject="英语"><span class="subj-card-name">英语</span><span class="subj-card-meta">4节 · 21题</span><span class="subj-card-go">按科刷题 →</span></button><button type="button" class="subj-card" data-subject="机试" data-filter-subject="机试"><span class="subj-card-name">机试</span><span class="subj-card-meta">9节 · 50题</span><span class="subj-card-go">按科刷题 →</span></button><button type="button" class="subj-card" data-subject="思政" data-filter-subject="思政"><span class="subj-card-name">思政</span><span class="subj-card-meta">2节 · 10题</span><span class="subj-card-go">按科刷题 →</span></button><button type="button" class="subj-card" data-subject="周测" data-filter-subject="周测"><span class="subj-card-name">周测</span><span class="subj-card-meta">2节 · 13题</span><span class="subj-card-go">按科刷题 →</span></button><button type="button" class="subj-card" data-subject="混合小测" data-filter-subject="混合小测"><span class="subj-card-name">混合小测</span><span class="subj-card-meta">1节 · 6题</span><span class="subj-card-go">按科刷题 →</span></button><button type="button" class="subj-card" data-subject="错题回顾" data-filter-subject="错题回顾"><span class="subj-card-name">错题回顾</span><span class="subj-card-meta">1节 · 4题</span><span class="subj-card-go">按科刷题 →</span></button><button type="button" class="subj-card" data-subject="考试" data-filter-subject="考试"><span class="subj-card-name">考试</span><span class="subj-card-meta">5节 · 5题</span><span class="subj-card-go">按科刷题 →</span></button></div></section>
+
+<section class="block" id="materials"><span id="resources"></span>
+<div class="block-head"><span class="block-no">5</span><h2>资料直达 · BYR Docs</h2><span class="block-desc">五科共30条真题/课本/讲义直达链接，已并入本页</span></div>
+<div class="panel" style="margin:0">
+<p class="dim" style="margin-top:0">数分第4版确切教材、线代、英语、思政上册开卷、计算导论。点科目跳到对应资料卡；本站只放自整理摘要和链接，不复制整卷原文。BYR Docs 共收录书籍419、试题943、资料172份，主站：<a href="https://byrdocs.org/?c=all" target="_blank" rel="noopener">byrdocs.org</a>。</p>
+<div class="res-nav"><a class="res-chip" data-subject="数学分析" href="#res-math">工科数学分析（上） · 6条</a><a class="res-chip" data-subject="线性代数" href="#res-linalg">线性代数 · 10条</a><a class="res-chip" data-subject="英语" href="#res-english">英语 · 6条</a><a class="res-chip" data-subject="思政" href="#res-politics">思政（上册·开卷） · 3条</a><a class="res-chip" data-subject="机试" href="#res-computing">计算导论与程序设计 · 5条</a></div>
+<div class="res-grid"><div class="res-sub" id="res-math" data-subject="数学分析"><h3>工科数学分析（上） <span class="res-count">6 条</span></h3><p class="dim">教材已确认：《工科数学分析基础 上册》第4版（马知恩、王绵森，高等教育出版社2025）。真题为工科数学分析（上）本课程卷（与数学分析（上）是不同课程）：期末2套+本学年期中。</p><ul><li><a href="https://byrdocs.org/files/100a950a1672e7fca3d9c8e55788b045.pdf" target="_blank" rel="noopener">教材《工科数学分析基础 上册》第4版（确切教材）</a> <span class="dim">马知恩、王绵森，高等教育出版社2025，ISBN 978-7-04-065253-6，PDF约144MB</span></li><li><a href="https://byrdocs.org/files/44bc6d4d52be12e46679c2166987a256.pdf" target="_blank" rel="noopener">《工科数学分析基础教学辅导书 上册》</a> <span class="dim">武忠祥，高等教育出版社2006，配套第2版教材：内容剖析+典型例题+习题选解，约13MB；与第4版章节可能不完全对应，按知识点查用</span></li><li><a href="https://byrdocs.org/files/017e5829174d10f0da9698e3b3064ac8.pdf" target="_blank" rel="noopener">25-26-1 工科数学分析（上）期末 PDF</a> <span class="dim">原题，无答案</span></li><li><a href="https://wiki.byrdocs.org/exam/24-25-1-%E5%B7%A5%E7%A7%91%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%EF%BC%88%E4%B8%8A%EF%BC%89-%E6%9C%9F%E6%9C%AB" target="_blank" rel="noopener">24-25-1 工科数学分析（上）期末 · 维基真题</a> <span class="dim">网页版原题+答案，先做后对</span></li><li><a href="https://byrdocs.org/files/9e0b827e78035eba4effa82a1ec0890e.pdf" target="_blank" rel="noopener">24-25-1 工科数学分析（上）期末 PDF（原题+答案）</a> <span class="dim">带答案，约3MB</span></li><li><a href="https://wiki.byrdocs.org/exam/26-27-1-%E5%B7%A5%E7%A7%91%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%EF%BC%88%E4%B8%8A%EF%BC%89-%E6%9C%9F%E4%B8%AD" target="_blank" rel="noopener">26-27-1 工科数学分析（上）期中 · 维基真题</a> <span class="dim">本学年期中，原题+答案</span></li></ul></div><div class="res-sub" id="res-linalg" data-subject="线性代数"><h3>线性代数 <span class="res-count">10 条</span></h3><p class="dim">教材按yu确认的《线性代数 上》核查：BYR Docs无此题名教材（搜「线性代数上」零命中），北邮版最接近的是《线性代数与几何》第2版（刘吉佑、莫骄，北京邮电大学出版社），请对照封面作者确认；配套学习辅导含练习题答案与提示。真题30份+讲义、公式归纳，25-26 A/B卷都有。</p><ul><li><a href="https://wiki.byrdocs.org/exam/25-26-1-%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0-%E6%9C%9F%E6%9C%AB%EF%BC%88A%E5%8D%B7%EF%BC%89" target="_blank" rel="noopener">25-26-1 线性代数期末A卷 · 维基真题</a> <span class="dim">网页版原题</span></li><li><a href="https://wiki.byrdocs.org/exam/25-26-1-%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0-%E6%9C%9F%E6%9C%AB%EF%BC%88B%E5%8D%B7%EF%BC%89" target="_blank" rel="noopener">25-26-1 线性代数期末B卷 · 维基真题</a> <span class="dim">网页版原题</span></li><li><a href="https://byrdocs.org/files/0b6a4748529508ba326f72bfa9286834.pdf" target="_blank" rel="noopener">25-26-1 线性代数期末 PDF（原题+答案）</a> <span class="dim">带答案</span></li><li><a href="https://wiki.byrdocs.org/exam/24-25-1-%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0-%E6%9C%9F%E6%9C%AB" target="_blank" rel="noopener">24-25-1 线性代数期末 · 维基真题</a> <span class="dim">网页版原题</span></li><li><a href="https://wiki.byrdocs.org/exam/23-24-1-%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0-%E6%9C%9F%E6%9C%AB%EF%BC%88A%E5%8D%B7%EF%BC%89" target="_blank" rel="noopener">23-24-1 线性代数期末A卷 · 维基真题</a> <span class="dim">网页版原题</span></li><li><a href="https://byrdocs.org/files/2f86b1c34727833d3572761e99368818.pdf" target="_blank" rel="noopener">线性代数讲义（课件）</a> <span class="dim">约1MB，过一遍框架</span></li><li><a href="https://byrdocs.org/files/0a989899a0724b171007e4adcb5f3917.pdf" target="_blank" rel="noopener">线性代数公式归纳（知识点）</a> <span class="dim">约0.2MB，考前速查</span></li><li><a href="https://byrdocs.org/files/950abd598f29ecf5fbae8fc3b0092588.pdf" target="_blank" rel="noopener">教材《线性代数与几何》第2版（北邮版，待对照封面）</a> <span class="dim">刘吉佑、莫骄，北京邮电大学出版社2018，ISBN 978-7-5635-5587-1，PDF约80MB</span></li><li><a href="https://byrdocs.org/files/cea6f356655a3c870392f19d8b0720fb.pdf" target="_blank" rel="noopener">《线性代数与几何学习辅导》</a> <span class="dim">刘吉佑、莫骄、李亚杰，北京邮电大学出版社2014，配套教辅：内容提要+典型例题+练习题答案与提示，约50MB</span></li><li><a href="https://byrdocs.org/files/28c11c43cdb4e7eab2618a8f25ca15c9.pdf" target="_blank" rel="noopener">《线性代数/Linear Algebra》（北邮双语版，备选对照）</a> <span class="dim">张文博等，北京邮电大学出版社2019，ISBN 978-7-5635-5460-7，约68MB；若你的教材是双语版用这本</span></li></ul></div><div class="res-sub" id="res-english" data-subject="英语"><h3>英语 <span class="res-count">6 条</span></h3><p class="dim">真题14份+课本12本+资料4份。高阶综合英语只有24-25、25-26两套期末（原题无答案），阅读听力原文都在PDF/维基里，点开限时做。</p><ul><li><a href="https://wiki.byrdocs.org/exam/25-26-1-%E9%AB%98%E9%98%B6%E7%BB%BC%E5%90%88%E8%8B%B1%E8%AF%AD-%E6%9C%9F%E6%9C%AB" target="_blank" rel="noopener">25-26-1 高阶综合英语期末 · 维基真题</a> <span class="dim">阅读/写作原文，优先做这套</span></li><li><a href="https://byrdocs.org/files/b3d01c220ba05359a301752a9725fe88.pdf" target="_blank" rel="noopener">25-26-1 高阶综合英语期末 PDF</a> <span class="dim">原题，约8MB</span></li><li><a href="https://wiki.byrdocs.org/exam/24-25-1-%E9%AB%98%E9%98%B6%E7%BB%BC%E5%90%88%E8%8B%B1%E8%AF%AD-%E6%9C%9F%E6%9C%AB" target="_blank" rel="noopener">24-25-1 高阶综合英语期末 · 维基真题</a> <span class="dim">网页版原题</span></li><li><a href="https://wiki.byrdocs.org/exam/25-26-1-%E8%BF%9B%E9%98%B6%E7%BB%BC%E5%90%88%E8%8B%B1%E8%AF%AD%EF%BC%88%E4%B8%8A%EF%BC%89-%E6%9C%9F%E6%9C%AB" target="_blank" rel="noopener">25-26-1 进阶综合英语（上）期末 · 维基真题</a> <span class="dim">题型结构相同，多练一套</span></li><li><a href="https://byrdocs.org/files/2177d5e8fcf11759f120fc23a63befd7.pdf" target="_blank" rel="noopener">课本《新工科大学英语》</a> <span class="dim">约719MB很大，慎下；先确认是不是你的教材</span></li><li><a href="https://byrdocs.org/files/1af8dcccf2c8b4255f1a86d4e691ae29.pdf" target="_blank" rel="noopener">《全新版大学高阶英语 综合教程 学生用书3》</a> <span class="dim">约67MB</span></li></ul></div><div class="res-sub" id="res-politics" data-subject="思政"><h3>思政（上册·开卷） <span class="res-count">3 条</span></h3><p class="dim">按《思想道德与法治》查：课本1本+期末真题2套（24-25、25-26，原题无答案），无复习提纲/课件资料。开卷拼定位速度：先给课本做章节索引标签，往年题练查法。</p><ul><li><a href="https://wiki.byrdocs.org/exam/25-26-1-%E6%80%9D%E6%83%B3%E9%81%93%E5%BE%B7%E4%B8%8E%E6%B3%95%E6%B2%BB-%E6%9C%9F%E6%9C%AB" target="_blank" rel="noopener">25-26-1 思想道德与法治期末 · 维基真题</a> <span class="dim">单选20+多选10+简答30+论述20+材料20</span></li><li><a href="https://wiki.byrdocs.org/exam/24-25-1-%E6%80%9D%E6%83%B3%E9%81%93%E5%BE%B7%E4%B8%8E%E6%B3%95%E6%B2%BB-%E6%9C%9F%E6%9C%AB" target="_blank" rel="noopener">24-25-1 思想道德与法治期末 · 维基真题</a> <span class="dim">单选15+多选15+简答15+辨析10+论述30+材料20</span></li><li><a href="https://byrdocs.org/files/428187ce4a8635d5472693f597e45014.pdf" target="_blank" rel="noopener">课本《思想道德与法治：2023年版》</a> <span class="dim">约49MB；开卷带纸质书，电子版用来做索引</span></li></ul></div><div class="res-sub" id="res-computing" data-subject="机试"><h3>计算导论与程序设计 <span class="res-count">5 条</span></h3><p class="dim">真题14份（多为维基网页版）+课本1本+资料1份含本学年第三次机考题库。期末先做25-26计算机学院卷。</p><ul><li><a href="https://wiki.byrdocs.org/exam/25-26-1-%E8%AE%A1%E7%AE%97%E5%AF%BC%E8%AE%BA%E4%B8%8E%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1-%E6%9C%9F%E6%9C%AB%EF%BC%88%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%AD%A6%E9%99%A2-%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E5%AE%89%E5%85%A8%E5%AD%A6%E9%99%A2-%E6%9C%AA%E6%9D%A5%E5%AD%A6%E9%99%A2%EF%BC%89" target="_blank" rel="noopener">25-26-1 期末（计算机学院-网安-未来学院）· 维基真题</a> <span class="dim">与你学院口径一致，优先</span></li><li><a href="https://wiki.byrdocs.org/exam/24-25-1-%E8%AE%A1%E7%AE%97%E5%AF%BC%E8%AE%BA%E4%B8%8E%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1-%E6%9C%9F%E6%9C%AB" target="_blank" rel="noopener">24-25-1 期末 · 维基真题</a> <span class="dim">网页版原题</span></li><li><a href="https://wiki.byrdocs.org/exam/26-27-1-%E8%AE%A1%E7%AE%97%E5%AF%BC%E8%AE%BA%E4%B8%8E%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1-%E6%9C%9F%E4%B8%AD" target="_blank" rel="noopener">26-27-1 期中 · 维基真题</a> <span class="dim">本学年期中</span></li><li><a href="https://byrdocs.org/files/fdc1117fe259350cded604c72e862a0a.pdf" target="_blank" rel="noopener">2026-2027第一学期第三次机考（计算机学院）题库 PDF</a> <span class="dim">就是你考的那次机考资料</span></li><li><a href="https://byrdocs.org/files/34dcff3d4e7faaaa747a5e2c0adf5ff8.pdf" target="_blank" rel="noopener">课本《计算机导论与程序设计基础》北邮出版社</a> <span class="dim">2006年版较旧，概念题查阅用</span></li></ul></div></div></div></section>
+
+<section class="block" id="cheat">
+<div class="block-head"><span class="block-no">6</span><h2>考场速查</h2><span class="block-desc">公式速记 + 易错点，可打印</span></div>
+<div class="panel" style="margin:0"><div class="cheat-grid"><div class="cheat-sub"><h3>数学分析</h3><p><b>导数、微分与泰勒展开</b>：\(e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+o(x^3)\)；\(\sin x=x-\frac{x^3}{6}+o(x^3)\)；\(\cos x=1-\frac{x^2}{2}+o(x^2)\)；\(\ln(1+x)=x-\frac{x^2}{2}+o(x^2)\)；\(\frac1{1-x}=1+x+x^2+o(x^2)\)</p><p class="dim">易错：展开阶数不够：分母是几阶，分子至少展开到几阶；o(x^n) 不是一个数，是比 x^n 更高阶的小量，不能约掉乱算</p><p><b>不定积分与定积分计算（强制框架）</b>：\(\int_a^b f=F(b)-F(a)\)；换元必换限；分部积分 \(\int u\,dv=uv-\int v\,du\)</p><p class="dim">易错：换元不换限、或换限后又代回原变量重复算；∫ln x dx 的原函数是 x ln x − x，不是 (ln x)/2</p><p><b>旋转体体积：垫圈法（真题4/4）</b>：绕x轴：\(V=\pi\int_a^b f(x)^2dx\)；垫圈：\(V=\pi\int_a^b(R^2-r^2)dx\)；面积 \(A=\int_a^b|f-g|dx\)（别和体积混）</p><p class="dim">易错：半径要平方，漏平方是最常见错；上下曲线谁是 R 谁是 r：离轴远的是 R；积分限是区域的 x 范围，先求交点</p><p><b>旋转体体积：壳层法（绕 y 轴优先）</b>：壳层：\(V=2\pi\int_a^b x\,f(x)dx\)（绕y轴）；口诀：绕谁轴、切片垂直于谁用垫圈，平行于谁用壳层</p><p class="dim">易错：壳层法 x 是到旋转轴的距离，绕 x=1 转时距离是 |x−1|；高是竖条长度，上下两曲线时高=上−下</p><p><b>极值、拐点、渐近线（真题3/4）</b>：极值：f′变号；拐点：f″变号；水平渐近线 \(\lim_{x\to\infty}f(x)=c\)</p><p class="dim">易错：f′=0 的点不一定是极值，要看变号；拐点要写坐标 (x0,f(x0))，不只写 x0</p><p><b>变上限积分求导 + 反常积分判别</b>：\(\frac{d}{dx}\int_a^{\varphi(x)}f(t)dt=f(\varphi(x))\varphi'(x)\)；p判别：无穷远 p&gt;1 收敛，瑕点 p&lt;1 收敛</p><p class="dim">易错：变上限求导漏链式因子 φ′(x)；p判别两个方向记反</p><p><b>公式默写：积分与微分方程</b>：可分离：\(\int\frac{dy}{h(y)}=\int g(x)dx\)；一阶线性通解公式见讲解</p><p class="dim">易错：分离变量时漏掉 h(y)=0 的常数解；通解漏 +C</p><p><b>数分模拟（一）：填空限时</b>：填空先想套路再动笔：等价无穷小、泰勒、p判别、变上限</p><p class="dim">易错：填空算对过程写错答案：最后检查符号和系数</p><p><b>数分模拟（二）：解答大题</b>：大题先写公式框架再计算，算错不全丢</p><p class="dim">易错：跳步导致一步错全题错；关键步分行写</p><p><b>晚：数分错题本1节，早睡</b>：垫圈/壳层/p判别/变上限求导 四件套</p><p class="dim">易错：今晚不做新难题</p></div><div class="cheat-sub"><h3>线性代数</h3><p><b>向量组与线性方程组</b>：通解 = 特解 + \(k_1\xi_1+\cdots+k_{n-r}\xi_{n-r}\)；有解 ⟺ \(r(A)=r(A|b)\)；唯一解 ⟺ \(r(A)=n\)</p><p class="dim">易错：通解漏写特解，或把特解也乘系数 k；自由变量选完要逐个令一个为1、其余为0求基础解系</p><p><b>特征值与特征向量（整链第一环）</b>：\(|A-\lambda E|=0\) 求 λ；\((A-\lambda E)x=0\) 求方向；实对称矩阵特征值全实数、不同 λ 的特征向量正交</p><p class="dim">易错：特征向量不能是零向量，写通解时系数 k≠0；重特征值要看 (A−λE)x=0 的基础解系个数够不够</p><p><b>特征值整链：正交对角化</b>：\(P^{-1}AP=\mathrm{diag}(\lambda_1,\dots,\lambda_n)\)；P 列顺序 ↔ 对角元顺序；正交矩阵 \(P^{-1}=P^T\)</p><p class="dim">易错：单位化漏除模长；P 的列和对角元顺序对不上；重特征值时同 λ 向量要正交化，不能直接拼</p><p><b>二次型化标准形</b>：交叉项系数/2 放 A 的非对角；标准形系数=特征值；正定 ⟺ λ 全&gt;0</p><p class="dim">易错：交叉项忘劈一半，A 写成 [[2,2],[2,2]] 就全错；标准形写成 λ 的平方</p><p><b>概念题自测：行列式与逆矩阵</b>：2阶逆：\(\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}^{-1}=\frac1{ad-bc}\begin{pmatrix}d&amp;-b\\-c&amp;a\end{pmatrix}\)</p><p class="dim">易错：行列式某行乘 k 只乘一次，矩阵乘 k 是每行都乘；伴随矩阵要转置</p><p><b>线代错题重做：方程组结构</b>：有解 ⟺ r(A)=r(A|b)；通解结构默写</p><p class="dim">易错：含参数题漏讨论临界值；基础解系个数写错</p><p><b>晚：线代公式+错题1节</b>：整链四步+通解结构</p><p class="dim">易错：单位化漏除模长</p><p><b>线代往年题错题重做（一）</b>：整链限时，步骤分行</p><p class="dim">易错：P列顺序与对角元对应</p><p><b>线代往年题错题重做（二）</b>：r(A) vs r(A|b) 判有解</p><p class="dim">易错：参数临界值漏讨论</p></div><div class="cheat-sub"><h3>机试</h3><p><b>机考错题重做：栈消去 + 计数进位</b>：栈：与栈顶配对则 pop，否则 push；进位：\(cnt[x+1] \mathrel{+}= cnt[x]/2\)，扫描上界要留到 200099（n、ai≤200000 还会继续进位）</p><p class="dim">易错：计数进位输出的是最大盒子编号 anx，不是 cnt[anx]（你上次错在这里）；扫描上界 200003 不够，进位能一路涨上去；栈题别用反复标记删除，会超时</p><p><b>栈限时2题（保底模板）</b>：配对类问题统一套路：栈顶配对则弹，否则入栈/判错</p><p class="dim">易错：空栈时来右括号要先判空再取栈顶，防越界；最后忘了检查栈是否为空</p><p><b>机试模拟：字符串去重 + 矩阵遍历</b>：去重：visited 标记+首次输出；矩阵：rows/cols 分开，非方阵自测</p><p class="dim">易错：visited 数组没清零（多组数据时）；池化窗口边界写成 i&lt;rows 越界</p><p><b>机考易错点清单过一遍</b>：提交前30秒扫：格式符/函数名/循环等号/行列上界/溢出/清零</p><p class="dim">易错：long long 用 %d 输出（账本错过）；strcmp 比较字符串用 == 代替</p><p><b>二分答案+模拟：游戏通关重做</b>：check 模拟：补给 min(U,h+a)；伤害 h&lt;U/2 时扣 2|a| 否则扣 |a|；h&lt;0 失败</p><p class="dim">易错：半血条件是严格低于 U/2，等于不翻倍；补给封顶 U 别漏；2*a[i] 乘号别漏（上次的错）</p><p><b>机试模板默写：栈/计数/二分</b>：识别信号三条默念</p><p class="dim">易错：二分配套不混</p><p><b>下午：机试限时模拟1套</b>：自测：样例+边界+非方阵</p><p class="dim">易错：多组数据清零；long long %lld</p><p><b>晚：只看易错点清单</b>：格式符/函数名/循环等号/行列上界/溢出/清零</p><p class="dim">易错：今晚不写新题</p><p><b>考前：模板与扫描清单</b>：先看范围，再定套路，最后写代码</p><p class="dim">易错：没看数据范围就开 int 溢出</p></div><div class="cheat-sub"><h3>混合小测</h3><p><b>30分钟混合小测（数分+线代）</b>：定积分先写 \(F(b)-F(a)\) 框架；特征值先解 \(|A-\lambda E|=0\)</p><p class="dim">易错：漏减下限（账本里错过两次）；凑微分漏链式因子</p></div><div class="cheat-sub"><h3>错题回顾</h3><p><b>错题账本到期项过一遍</b>：识别信号：相邻消去→栈；相同合并→计数进位；求最小值且越大越容易→二分答案+模拟</p><p class="dim">易错：只看不说不算复习，要能自己讲出来；粗心错不是不会，是提交前没扫</p></div><div class="cheat-sub"><h3>英语</h3><p><b>阅读精读限时 + 词汇</b>：阅读35分钟：Matching约12分钟+Close Reading每篇约11分钟；定位词→原文句→同义改写</p><p class="dim">易错：凭印象选，不回原文定位；在一道题上耗超过3分钟，先跳过</p><p><b>听力三部分 + 选词/词汇限时</b>：听力20分钟不回头；选词先标词性；词汇30秒一题不会就猜</p><p class="dim">易错：听力边听边纠结上一题；阅读选项原词陷阱</p><p><b>英语模拟：按120分钟结构限时</b>：笔试100分钟：词汇10+阅读35+选词10+翻译20+写作25，到点就走</p><p class="dim">易错：写作超时挤占阅读时间；模板句和内容脱节、语法错误连篇；翻译逐字硬译丢主干</p><p><b>作文模板默写 + 听力热身</b>：模板：背景—观点—理由×2—结论；现象类：描述—原因—建议</p><p class="dim">易错：今晚别刷新题，保状态</p></div><div class="cheat-sub"><h3>周测</h3><p><b>周测（一）：数分+线代混合，限时50分钟</b>：先易后难，卡住超过8分钟先跳</p><p class="dim">易错：周测错题不归类等于白测</p><p><b>周测（二）：机试模板默写，限时50分钟</b>：二分答案模板：lo 不可行、hi 可行，mid=(lo+hi)/2，可行则 hi=mid 否则 lo=mid+1（按题意调整）</p><p class="dim">易错：二分两套配套不能混：区间写法和更新规则要配套；模拟函数里血量封顶 U、半血伤害翻倍别漏</p></div><div class="cheat-sub"><h3>错题归类</h3><p><b>周测错题归类，排第二周重点</b>：错因四类：概念/计算/审题/方法；先补方法不会，再治计算失误</p><p class="dim">易错：把方法不会误记成粗心，下周还会错</p></div><div class="cheat-sub"><h3>思政</h3><p><b>思政开卷：给课本做定位索引</b>：开卷三件套：章节索引标签 + 核心论断眼熟 + 答题框架（论断→展开→联系实际）</p><p class="dim">易错：开卷≠不用复习：客观题逐题翻书必超时；只带书不做索引，考场翻不到等于没带</p><p><b>思政开卷速查：索引+答题框架演练</b>：简答：论断+分点；论述：论断+展开+自身实际；材料：材料关键词→章节论断→怎么做</p><p class="dim">易错：熬夜挤占睡眠，明天两科；速查页只写索引和框架，不抄整段课文</p></div></div></div></section>
+
+<p class="dim" style="margin-top:22px">排期留缓冲：1月1日、1月10日轻量；考前48小时不塞新章节，只回炉错题与速记。最后一晚只看清单。后续增量：改 content.py / extra_*.py 跑 build.py 重新生成，只替换 review/index.html 与 review/materials.html，不动 lanqiao/ptroj。</p>
 </div>
 <script>
 const EXAMS=[["英语", "2027-01-11", "08:00", "N105"], ["思政", "2027-01-11", "13:30", "N118"], ["工科数学分析（上）", "2027-01-12", "08:00", "N108"], ["线性代数", "2027-01-14", "08:00", "S118"], ["计算导论机试", "2027-01-15", "10:40", "N113"]], DATES=["2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08", "2027-01-09", "2027-01-10", "2027-01-11", "2027-01-12", "2027-01-13", "2027-01-14", "2027-01-15"];
@@ -3457,9 +3558,12 @@ let state=JSON.parse(localStorage.getItem(KEY)||'{"done":{},"marks":{}}');
 const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let cur=DATES.includes(todayStr())?todayStr():(todayStr()<DATES[0]?DATES[0]:DATES[DATES.length-1]);
-function showDay(){document.body.classList.remove('showall');
-document.querySelectorAll('.day').forEach(el=>el.classList.toggle('show',el.dataset.date===cur));
-document.getElementById('datepick').value=cur;renderToday();window.scrollTo(0,0)}
+let allOpen=false;
+function setAllBtn(){document.getElementById('all').textContent=allOpen?'只展开今天':'展开全部16天'}
+function showDay(scroll){allOpen=false;setAllBtn();
+document.querySelectorAll('.day').forEach(el=>el.open=el.dataset.date===cur);
+document.getElementById('datepick').value=cur;renderToday();
+if(scroll)document.getElementById('day-'+cur).scrollIntoView({behavior:'smooth',block:'start'})}
 function daysLeft(ds){return Math.ceil((new Date(ds+'T00:00:00')-new Date(todayStr()+'T00:00:00'))/864e5)}
 document.getElementById('exams').innerHTML=EXAMS.map(e=>{
 const n=daysLeft(e[1]);return `<div class="exam"><div class="exam-name">${e[0]}</div><div class="exam-meta">${e[1].slice(5)} ${e[2]} · ${e[3]} 教室</div><div class="cd">${n>0?'还剩 <span class="cd-num">'+n+'</span> 天':n===0?'就是今天':'已考完'}</div></div>`}).join('');
@@ -3484,20 +3588,32 @@ const paint=()=>{p.querySelectorAll('[data-mark]').forEach(b=>b.className=state.
 p.querySelector('.markstate').textContent=state.marks[pid]?'已标：'+{ok:'会了',fuzzy:'模糊',wrong:'错了'}[state.marks[pid]]:''};
 p.querySelectorAll('[data-mark]').forEach(b=>b.onclick=()=>{state.marks[pid]=b.dataset.mark;save();paint();renderToday()});
 paint()});
-document.getElementById('prev').onclick=()=>{const i=DATES.indexOf(cur);if(i>0){cur=DATES[i-1];showDay()}};
-document.getElementById('next').onclick=()=>{const i=DATES.indexOf(cur);if(i<DATES.length-1){cur=DATES[i+1];showDay()}};
-document.getElementById('datepick').onchange=e=>{if(DATES.includes(e.target.value)){cur=e.target.value;showDay()}};
-document.getElementById('all').onclick=()=>document.body.classList.toggle('showall');
-document.getElementById('exammode').onclick=e=>{document.body.classList.toggle('exam-mode');
-e.target.textContent=document.body.classList.contains('exam-mode')?'退出考前模式':'考前模式'};
+document.getElementById('prev').onclick=()=>{const i=DATES.indexOf(cur);if(i>0){cur=DATES[i-1];showDay(true)}};
+document.getElementById('next').onclick=()=>{const i=DATES.indexOf(cur);if(i<DATES.length-1){cur=DATES[i+1];showDay(true)}};
+document.getElementById('datepick').onchange=e=>{if(DATES.includes(e.target.value)){cur=e.target.value;showDay(true)}};
+document.getElementById('all').onclick=()=>{allOpen=!allOpen;setAllBtn();
+document.querySelectorAll('.day').forEach(el=>el.open=allOpen||el.dataset.date===cur)};
+function toggleExam(){const on=document.body.classList.toggle('exam-mode');
+['exammode','exammode-nav'].forEach(id=>document.getElementById(id).textContent=on?'退出考前模式':'考前模式');
+if(on){allOpen=true;setAllBtn();document.querySelectorAll('.day').forEach(el=>el.open=[...el.querySelectorAll('.session')].some(s=>s.dataset.high==='1'));
+document.getElementById('plan').scrollIntoView({behavior:'smooth'})}
+else showDay(false)}
+document.getElementById('exammode').onclick=toggleExam;
+document.getElementById('exammode-nav').onclick=toggleExam;
+document.querySelectorAll('[data-filter-subject]').forEach(b=>b.onclick=()=>{
+document.getElementById('search').value='';
+document.getElementById('filter').value=b.dataset.filterSubject;applyFilter();
+document.getElementById('plan').scrollIntoView({behavior:'smooth'})});
 function applyFilter(){const q=document.getElementById('search').value.trim(),f=document.getElementById('filter').value;
-if(q||f)document.body.classList.add('showall');
 document.querySelectorAll('.session').forEach(s=>{
 let vis=!q||s.textContent.includes(q);
 if(f&&['wrong','fuzzy'].includes(f))vis=vis&&[...s.querySelectorAll('.prob')].some(p=>state.marks[p.dataset.pid]===f);
 else if(f&&f.startsWith('diff:'))vis=vis&&[...s.querySelectorAll('.prob')].some(p=>p.dataset.diff===f.slice(5));
 else if(f)vis=vis&&s.dataset.subject===f;
-s.style.display=vis?'':'none'})}
+s.style.display=vis?'':'none'});
+if(q||f){document.querySelectorAll('.day').forEach(d=>{
+d.open=[...d.querySelectorAll('.session')].some(s=>s.style.display!=='none')})}
+else showDay(false)}
 document.getElementById('search').oninput=applyFilter;
 document.getElementById('filter').onchange=applyFilter;
 document.getElementById('export').onclick=()=>{const a=document.createElement('a');
@@ -3505,7 +3621,9 @@ a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/j
 a.download='review-progress.json';a.click()};
 document.getElementById('import').onchange=e=>{const file=e.target.files[0];if(!file)return;
 file.text().then(t=>{state=JSON.parse(t);save();location.reload()})};
-showDay();
+showDay(false);
+if(location.hash.startsWith('#day-')){const d=document.querySelector(location.hash);
+if(d){cur=d.dataset.date;showDay(false);d.scrollIntoView()}}
 window.addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,
 {delimiters:[{left:'\\(',right:'\\)',display:false},{left:'$$',right:'$$',display:true}],throwOnError:false})});
 </script></body></html>
