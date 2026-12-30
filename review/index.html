@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>期末复习 · 一站式</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;font:15px/1.75 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#1e293b;
+background:linear-gradient(160deg,#e0e7ff,#fdf2f8 45%,#ecfeff);background-attachment:fixed}
+.wrap{max-width:920px;margin:0 auto;padding:14px}
+h1{font-size:24px;margin:8px 0 2px} h2{margin:26px 0 8px} h2 small{color:#64748b;font-size:13px;font-weight:400}
+h3{font-size:16px;margin:4px 0} h4{margin:14px 0 4px;color:#4338ca}
+.card,.panel{background:rgba(255,255,255,.94);border:1px solid #e2e8f0;border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:0 2px 10px rgba(79,70,229,.07)}
+.exams{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.exam{background:#fff;border-radius:12px;padding:12px;border-top:4px solid #6366f1}
+.exam b{font-size:17px} .cd{font-size:22px;font-weight:800;color:#dc2626}
+.tag{font-size:12px;border-radius:999px;padding:2px 9px;background:#e0e7ff;color:#3730a3}
+.tag-选做{background:#fef3c7;color:#92400e} .tag-缓冲{background:#dcfce7;color:#166534} .tag-high{background:#fee2e2;color:#991b1b}
+header .done{float:right} .mins{color:#94a3b8;font-size:12px}
+.formula{background:#eef2ff;border-radius:10px;padding:8px 14px}
+.pitfalls{background:#fff7ed;border-radius:10px;padding:8px 14px}
+.prob{border-top:1px dashed #cbd5e1;padding:10px 0} .meta{font-size:12px;color:#94a3b8}
+details{margin:4px 0} summary{cursor:pointer;color:#4f46e5;font-weight:600}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px;overflow-x:auto;font-size:13px;line-height:1.6}
+button,.btn{border:1px solid #c7d2fe;background:#fff;border-radius:9px;padding:7px 13px;cursor:pointer;font-size:14px}
+button.on-ok{background:#dcfce7} button.on-fuzzy{background:#fef3c7} button.on-wrong{background:#fee2e2}
+.toolbar{position:sticky;top:0;z-index:9;background:rgba(255,255,255,.95);padding:10px;border-radius:0 0 14px 14px;display:flex;gap:8px;flex-wrap:wrap}
+input[type=search],select{padding:8px;border:1px solid #cbd5e1;border-radius:9px;font-size:14px}
+.day{display:none} .day.show{display:block} body.showall .day{display:block}
+body.exam-mode .teach,body.exam-mode .probs,body.exam-mode pre{display:none}
+body.exam-mode .session[data-high="0"]{display:none}
+.katex-display{overflow-x:auto} .dim{color:#64748b;font-size:13px}
+progress{width:100%;height:14px}
+@media print{.toolbar,.exams,#today-panel,.probs,.teach,pre,button{display:none!important}
+body{background:#fff} .day{display:none!important} #cheat{display:block!important} .card{box-shadow:none}}
+</style></head><body><div class="wrap">
+<h1>期末复习 · 一站式教练</h1>
+<p class="dim">打开就知道今天学什么，学完用自测验证。每天3节×50分钟，先做题后看折叠答案；标「模糊/错了」的题自动进回炉清单。内容为自整理摘要，考点频次据 <a href="https://byrdocs.org/?c=all">BYR Docs</a> 真题分析，题目自编不照抄原题；不确定处标待核对。自用不推广。</p>
+<div class="exams" id="exams"></div>
+<div class="panel" id="today-panel"><h2 style="margin-top:0">今天补什么</h2>
+<div id="today-info"></div><div id="stats"></div>
+<progress id="prog" value="0" max="100"></progress>
+<h3>回炉清单（模糊/错了 · 次日与考前48小时重做）</h3><div id="relist"></div></div>
+<div class="toolbar">
+<button id="prev">← 前一天</button><input type="date" id="datepick" min="2026-12-31" max="2027-01-15">
+<button id="next">后一天 →</button><button id="all">看全部16天</button>
+<input type="search" id="search" placeholder="搜索知识点/题目">
+<select id="filter"><option value="">全部</option><option value="wrong">只看错题</option><option value="fuzzy">只看模糊</option>
+<option value="数学分析">数学分析</option><option value="线性代数">线性代数</option><option value="机试">机试</option><option value="英语">英语</option></select>
+<button id="exammode">考前模式</button><button onclick="window.print()">打印速记页</button>
+<button id="export">导出进度</button><label class="btn">导入<input type="file" id="import" accept=".json" hidden></label>
+</div>
+<section class="day" id="day-2026-12-31" data-date="2026-12-31">
+<h2>2026-12-31 周四 <small>补套路第一天 · 健身A日照常</small></h2><article class="card session" id="2026-12-31-0" data-subject="数学分析" data-high="0" data-text="导数、微分与泰勒展开 数学分析">
+<header><label class="done"><input type="checkbox" data-done="2026-12-31-0"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第1节 · 数学分析：导数、微分与泰勒展开</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>先想直觉：泰勒展开就是在一点附近用多项式冒充原函数，离得越近越像。求极限时把函数换成它的多项式，低阶项抵消后剩下谁谁说了算。</p><p>例：\(e^x=1+x+\frac{x^2}{2}+\frac{x^3}{6}+o(x^3)\)。所以 \(e^x-1-x-\frac{x^2}{2}\) 只剩 \(\frac{x^3}{6}\) 量级，除以 \(x^3\) 趋于 \(\frac16\)。做题顺序：先写展开到需要的阶，再抵消，最后看最低次项。</p></div>
+<div class="formula"><h4>公式速记</h4><p>\(e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+o(x^3)\)；\(\sin x=x-\frac{x^3}{6}+o(x^3)\)；\(\cos x=1-\frac{x^2}{2}+o(x^2)\)；\(\ln(1+x)=x-\frac{x^2}{2}+o(x^2)\)；\(\frac1{1-x}=1+x+x^2+o(x^2)\)</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2026-12-31-0-p0" data-subject="数学分析" data-text="求 \(\lim_{x\to0}\frac{e^x-1-x-x^2/2}{x^3}\)。 导数、微分与泰勒展开">
+<div class="meta">数学分析 · 导数、微分与泰勒展开 · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 求 \(\lim_{x\to0}\frac{e^x-1-x-x^2/2}{x^3}\)。</p>
+<details><summary>提示</summary><p>\(e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+o(x^3)\)；\(\sin x=x-\frac{x^3}{6}+o(x^3)\)；\(\cos x=1-\frac{x^2}{2}+o(x^2)\)；\(\ln(1+x)=x-\frac{x^2}{2}+o(x^2)\)；\(\frac1{1-x}=1+x+x^2+o(x^2)\)</p></details>
+<details><summary>关键步骤</summary><p>展开 \(e^x=1+x+\frac{x^2}{2}+\frac{x^3}{6}+o(x^3)\)，分子剩 \(\frac{x^3}{6}+o(x^3)\)，极限 \(=\frac16\)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>展开 \(e^x=1+x+\frac{x^2}{2}+\frac{x^3}{6}+o(x^3)\)，分子剩 \(\frac{x^3}{6}+o(x^3)\)，极限 \(=\frac16\)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2026-12-31-0-p1" data-subject="数学分析" data-text="写出 \(\sin x\) 在 0 处的 3 阶泰勒公式（佩亚诺余项），并求 \(\lim_{x\to0}\frac{\sin x-x}{x^3}\)。 导数、微分与泰勒展开">
+<div class="meta">数学分析 · 导数、微分与泰勒展开 · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 写出 \(\sin x\) 在 0 处的 3 阶泰勒公式（佩亚诺余项），并求 \(\lim_{x\to0}\frac{\sin x-x}{x^3}\)。</p>
+<details><summary>提示</summary><p>\(e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+o(x^3)\)；\(\sin x=x-\frac{x^3}{6}+o(x^3)\)；\(\cos x=1-\frac{x^2}{2}+o(x^2)\)；\(\ln(1+x)=x-\frac{x^2}{2}+o(x^2)\)；\(\frac1{1-x}=1+x+x^2+o(x^2)\)</p></details>
+<details><summary>关键步骤</summary><p>\(\sin x=x-\frac{x^3}{6}+o(x^3)\)；分子 \(=-\frac{x^3}{6}+o(x^3)\)，极限 \(=-\frac16\)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>\(\sin x=x-\frac{x^3}{6}+o(x^3)\)；分子 \(=-\frac{x^3}{6}+o(x^3)\)，极限 \(=-\frac16\)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2026-12-31-0-p2" data-subject="数学分析" data-text="\(f(x)=x^3-3x\)，求单调区间与极值。 导数、微分与泰勒展开">
+<div class="meta">数学分析 · 导数、微分与泰勒展开 · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题3.</b> \(f(x)=x^3-3x\)，求单调区间与极值。</p>
+<details><summary>提示</summary><p>\(e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+o(x^3)\)；\(\sin x=x-\frac{x^3}{6}+o(x^3)\)；\(\cos x=1-\frac{x^2}{2}+o(x^2)\)；\(\ln(1+x)=x-\frac{x^2}{2}+o(x^2)\)；\(\frac1{1-x}=1+x+x^2+o(x^2)\)</p></details>
+<details><summary>关键步骤</summary><p>\(f'=3x^2-3=3(x-1)(x+1)\)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>\(f'=3x^2-3=3(x-1)(x+1)\)。\((-\infty,-1)\) 增、\((-1,1)\) 减、\((1,+\infty)\) 增；极大值 \(f(-1)=2\)，极小值 \(f(1)=-2\)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>展开阶数不够：分母是几阶，分子至少展开到几阶</li><li>o(x^n) 不是一个数，是比 x^n 更高阶的小量，不能约掉乱算</li></ul></div>
+</article><article class="card session" id="2026-12-31-1" data-subject="线性代数" data-high="0" data-text="向量组与线性方程组 线性代数">
+<header><label class="done"><input type="checkbox" data-done="2026-12-31-1"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第2节 · 线性代数：向量组与线性方程组</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>线性相关说人话：一组向量里有人能被别人拼出来，就是相关；谁也拼不出谁，就是无关。两个向量相关 ⟺ 成比例；三个向量先看有没有成比例的一对，再用行列式/秩判断。</p><p>方程组通解永远是这个结构：一个特解 + 齐次方程的全部解。齐次解由自由变量个数决定：未知数 n 个、秩 r，自由变量 n−r 个，基础解系就有 n−r 个向量。</p></div>
+<div class="formula"><h4>公式速记</h4><p>通解 = 特解 + \(k_1\xi_1+\cdots+k_{n-r}\xi_{n-r}\)；有解 ⟺ \(r(A)=r(A|b)\)；唯一解 ⟺ \(r(A)=n\)</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2026-12-31-1-p0" data-subject="线性代数" data-text="判断 \((1,2,3),(2,4,6),(1,0,1)\) 是否线性相关。 向量组与线性方程组">
+<div class="meta">线性代数 · 向量组与线性方程组 · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 判断 \((1,2,3),(2,4,6),(1,0,1)\) 是否线性相关。</p>
+<details><summary>提示</summary><p>通解 = 特解 + \(k_1\xi_1+\cdots+k_{n-r}\xi_{n-r}\)；有解 ⟺ \(r(A)=r(A|b)\)；唯一解 ⟺ \(r(A)=n\)</p></details>
+<details><summary>关键步骤</summary><p>相关：第二个 = 第一个的 2 倍，有人能被拼出来。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>相关：第二个 = 第一个的 2 倍，有人能被拼出来。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2026-12-31-1-p1" data-subject="线性代数" data-text="解方程组 \(x+y+z=6,\ x-y+z=2,\ 2x+y-z=1\)。 向量组与线性方程组">
+<div class="meta">线性代数 · 向量组与线性方程组 · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 解方程组 \(x+y+z=6,\ x-y+z=2,\ 2x+y-z=1\)。</p>
+<details><summary>提示</summary><p>通解 = 特解 + \(k_1\xi_1+\cdots+k_{n-r}\xi_{n-r}\)；有解 ⟺ \(r(A)=r(A|b)\)；唯一解 ⟺ \(r(A)=n\)</p></details>
+<details><summary>关键步骤</summary><p>前两式相减得 \(2y=4,y=2\)；代入得 \(x+z=4,\ 2x-z=-1\)，解得 \(x=1,z=3\)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>前两式相减得 \(2y=4,y=2\)；代入得 \(x+z=4,\ 2x-z=-1\)，解得 \(x=1,z=3\)。唯一解 \((1,2,3)\)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2026-12-31-1-p2" data-subject="线性代数" data-text="齐次方程组系数矩阵秩为 2、未知数 4 个，基础解系含几个向量？ 向量组与线性方程组">
+<div class="meta">线性代数 · 向量组与线性方程组 · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题3.</b> 齐次方程组系数矩阵秩为 2、未知数 4 个，基础解系含几个向量？</p>
+<details><summary>提示</summary><p>通解 = 特解 + \(k_1\xi_1+\cdots+k_{n-r}\xi_{n-r}\)；有解 ⟺ \(r(A)=r(A|b)\)；唯一解 ⟺ \(r(A)=n\)</p></details>
+<details><summary>关键步骤</summary><p>\(4-2=2\) 个。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>\(4-2=2\) 个。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>通解漏写特解，或把特解也乘系数 k</li><li>自由变量选完要逐个令一个为1、其余为0求基础解系</li></ul></div>
+</article><article class="card session" id="2026-12-31-2" data-subject="机试" data-high="1" data-text="机考错题重做：栈消去 + 计数进位 机试">
+<header><label class="done"><input type="checkbox" data-done="2026-12-31-2"> 完成</label>
+<span class="tag tag-选做">选做</span><span class="tag tag-high">高频</span>
+<h3>第3节 · 机试：机考错题重做：栈消去 + 计数进位</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>栈消去的识别信号：相邻反向就抵消、且抵消后新的相邻还可能继续抵消（连锁）。只和栈顶比：和栈顶反向就弹出栈顶，否则入栈。例 U U R L D：U入、U入、R入、L和R抵消弹出、D入，剩 UUD……注意方向定义以题面为准，核心是只看栈顶。</p><p>计数进位（类2048）：两个相同 x 合并成 x+1，本质是二进制进位。分盒计数 cnt[x]，从小到大扫，cnt[x+1]+=cnt[x]/2，最后找最大的非空盒子。例 1,1,2,3,3：两个1变一个2，两个2变一个3，两个3变一个4，答案4。</p></div>
+<div class="formula"><h4>公式速记</h4><p>栈：与栈顶配对则 pop，否则 push；进位：\(cnt[x+1] \mathrel{+}= cnt[x]/2\)，扫描上界要留到 200099（n、ai≤200000 还会继续进位）</p></div>
+<pre><code>// 计数进位核心（类2048）
+for (int x = 0; x &lt;= 200099; x++) {
+    if (cnt[x] &gt;= 2) {
+        cnt[x + 1] += cnt[x] / 2;
+        cnt[x] %= 2;
+    }
+    if (cnt[x] &gt; 0) {
+        ans = x;
+    }
+}
+printf("%d\n", ans);</code></pre>
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2026-12-31-2-p0" data-subject="机试" data-text="有效路径：方向串 UURLD，U/D、L/R 互为反向，相邻反向消去（可连锁），求最终串。 机考错题重做：栈消去 + 计数进位">
+<div class="meta">机试 · 机考错题重做：栈消去 + 计数进位 · 基础 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 有效路径：方向串 UURLD，U/D、L/R 互为反向，相邻反向消去（可连锁），求最终串。</p>
+<details><summary>提示</summary><p>栈：与栈顶配对则 pop，否则 push；进位：\(cnt[x+1] \mathrel{+}= cnt[x]/2\)，扫描上界要留到 200099（n、ai≤200000 还会继续进位）</p></details>
+<details><summary>关键步骤</summary><p>U入栈、U入栈、R入栈、L与栈顶R消去、D入栈 → UUD。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>U入栈、U入栈、R入栈、L与栈顶R消去、D入栈 → UUD。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2026-12-31-2-p1" data-subject="机试" data-text="类2048：n=5，数列 1 1 2 3 3，两个相同 x 合并成 x+1，求能得到的最大数。 机考错题重做：栈消去 + 计数进位">
+<div class="meta">机试 · 机考错题重做：栈消去 + 计数进位 · 基础 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 类2048：n=5，数列 1 1 2 3 3，两个相同 x 合并成 x+1，求能得到的最大数。</p>
+<details><summary>提示</summary><p>栈：与栈顶配对则 pop，否则 push；进位：\(cnt[x+1] \mathrel{+}= cnt[x]/2\)，扫描上界要留到 200099（n、ai≤200000 还会继续进位）</p></details>
+<details><summary>关键步骤</summary><p>两个1→2，两个2→3，两个3→4，答案 4。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>两个1→2，两个2→3，两个3→4，答案 4。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2026-12-31-2-p2" data-subject="机试" data-text="计数进位代码里为什么扫描要到 200099 而不是 200000？ 机考错题重做：栈消去 + 计数进位">
+<div class="meta">机试 · 机考错题重做：栈消去 + 计数进位 · 基础 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题3.</b> 计数进位代码里为什么扫描要到 200099 而不是 200000？</p>
+<details><summary>提示</summary><p>栈：与栈顶配对则 pop，否则 push；进位：\(cnt[x+1] \mathrel{+}= cnt[x]/2\)，扫描上界要留到 200099（n、ai≤200000 还会继续进位）</p></details>
+<details><summary>关键步骤</summary><p>200000 个 200000 能不断进位，最大值会超过 200000（约涨 log2(200000)≈18 层），上界留余量防越界漏算。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>200000 个 200000 能不断进位，最大值会超过 200000（约涨 log2(200000)≈18 层），上界留余量防越界漏算。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>计数进位输出的是最大盒子编号 anx，不是 cnt[anx]（你上次错在这里）</li><li>扫描上界 200003 不够，进位能一路涨上去</li><li>栈题别用反复标记删除，会超时</li></ul></div>
+</article></section><section class="day" id="day-2027-01-01" data-date="2027-01-01">
+<h2>2027-01-01 周五 <small>缓冲日：轻量小测 + 错题回顾，其余休息</small></h2><article class="card session" id="2027-01-01-0" data-subject="混合小测" data-high="0" data-text="30分钟混合小测（数分+线代） 混合小测">
+<header><label class="done"><input type="checkbox" data-done="2027-01-01-0"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第1节 · 混合小测：30分钟混合小测（数分+线代）</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>缓冲日只做这一节的题，限时30分钟，不看答案。做完对答案，错的记进错题本，明天第一节先重做。</p></div>
+<div class="formula"><h4>公式速记</h4><p>定积分先写 \(F(b)-F(a)\) 框架；特征值先解 \(|A-\lambda E|=0\)</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-01-0-p0" data-subject="混合小测" data-text="计算 \(\int_0^1 2x e^{x^2}\,dx\)。 30分钟混合小测（数分+线代）">
+<div class="meta">混合小测 · 30分钟混合小测（数分+线代） · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 计算 \(\int_0^1 2x e^{x^2}\,dx\)。</p>
+<details><summary>提示</summary><p>定积分先写 \(F(b)-F(a)\) 框架；特征值先解 \(|A-\lambda E|=0\)</p></details>
+<details><summary>关键步骤</summary><p>凑微分：\(=\int_0^1 e^{x^2}d(x^2)=[e^{x^2}]_0^1=e-1\)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>凑微分：\(=\int_0^1 e^{x^2}d(x^2)=[e^{x^2}]_0^1=e-1\)。注意写全 F(1)−F(0)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-01-0-p1" data-subject="混合小测" data-text="计算 \(\int_1^2 \frac{dx}{x}\)，并指出只代上限会错成什么。 30分钟混合小测（数分+线代）">
+<div class="meta">混合小测 · 30分钟混合小测（数分+线代） · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 计算 \(\int_1^2 \frac{dx}{x}\)，并指出只代上限会错成什么。</p>
+<details><summary>提示</summary><p>定积分先写 \(F(b)-F(a)\) 框架；特征值先解 \(|A-\lambda E|=0\)</p></details>
+<details><summary>关键步骤</summary><p>\(=[\ln x]_1^2=\ln2-\ln1=\ln2\)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>\(=[\ln x]_1^2=\ln2-\ln1=\ln2\)。只代上限得 ln2 这次碰巧对，因为 ln1=0；下限不是0/1时必错。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-01-0-p2" data-subject="混合小测" data-text="矩阵 \(A=\begin{pmatrix}2&amp;0\\0&amp;3\end{pmatrix}\) 的特征值是什么？ 30分钟混合小测（数分+线代）">
+<div class="meta">混合小测 · 30分钟混合小测（数分+线代） · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题3.</b> 矩阵 \(A=\begin{pmatrix}2&0\\0&3\end{pmatrix}\) 的特征值是什么？</p>
+<details><summary>提示</summary><p>定积分先写 \(F(b)-F(a)\) 框架；特征值先解 \(|A-\lambda E|=0\)</p></details>
+<details><summary>关键步骤</summary><p>对角矩阵特征值就是对角元：2 和 3。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>对角矩阵特征值就是对角元：2 和 3。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>漏减下限（账本里错过两次）</li><li>凑微分漏链式因子</li></ul></div>
+</article><article class="card session" id="2027-01-01-1" data-subject="错题回顾" data-high="0" data-text="错题账本到期项过一遍 错题回顾">
+<header><label class="done"><input type="checkbox" data-done="2027-01-01-1"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第2节 · 错题回顾：错题账本到期项过一遍</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>按间隔梯（次日→+3→+7）今天到期：栈消去、计数进位、二分答案、矩阵行列上界、粗心小错集、漏减下限、凑微分漏因子、反常积分判别。逐条口头说出套路，说不出的标红，明天加练。</p><p>粗心小错30秒扫描清单：格式符（printf 里别把 \n 写成 n）、long long 用 %lld、strcpy/strcmp 别混、循环等号、矩阵行列上界 rows/cols 分开写。</p></div>
+<div class="formula"><h4>公式速记</h4><p>识别信号：相邻消去→栈；相同合并→计数进位；求最小值且越大越容易→二分答案+模拟</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-01-1-p0" data-subject="错题回顾" data-text="游戏通关为什么能二分答案？一句话说清单调性。 错题账本到期项过一遍">
+<div class="meta">错题回顾 · 错题账本到期项过一遍 · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 游戏通关为什么能二分答案？一句话说清单调性。</p>
+<details><summary>提示</summary><p>识别信号：相邻消去→栈；相同合并→计数进位；求最小值且越大越容易→二分答案+模拟</p></details>
+<details><summary>关键步骤</summary><p>初始血量越大越容易通关，能通关的集合是 [答案, +∞)，单调，所以二分找第一个能通关的。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>初始血量越大越容易通关，能通关的集合是 [答案, +∞)，单调，所以二分找第一个能通关的。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-01-1-p1" data-subject="错题回顾" data-text="矩阵遍历时列循环上界写成 n 而不是 m，非方阵会怎样？ 错题账本到期项过一遍">
+<div class="meta">错题回顾 · 错题账本到期项过一遍 · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 矩阵遍历时列循环上界写成 n 而不是 m，非方阵会怎样？</p>
+<details><summary>提示</summary><p>识别信号：相邻消去→栈；相同合并→计数进位；求最小值且越大越容易→二分答案+模拟</p></details>
+<details><summary>关键步骤</summary><p>列数 m<n 时越界读垃圾值，m>n 时漏读后面的列；方阵碰巧没事。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>列数 m<n 时越界读垃圾值，m>n 时漏读后面的列；方阵碰巧没事。防法：变量改名 rows/cols，拿 2×3 非方阵自测。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>只看不说不算复习，要能自己讲出来</li><li>粗心错不是不会，是提交前没扫</li></ul></div>
+</article><article class="card session" id="2027-01-01-2" data-subject="休息" data-high="0" data-text="休息与整理 休息">
+<header><label class="done"><input type="checkbox" data-done="2027-01-01-2"> 完成</label>
+<span class="tag tag-缓冲">缓冲</span>
+<h3>第3节 · 休息：休息与整理</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>今天剩下时间休息。把明天要用的草稿纸、错题本放好，23:00 睡觉不破。漏的进度不翻倍，靠缓冲日吸收，这是计划规则。</p></div>
+<div class="formula"><h4>公式速记</h4><p>规则：漏一天不翻倍，整体顺延</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-01-2-p0" data-subject="休息" data-text="自检：今天小测错了几道？错因各是什么类别（概念/计算/审题/方法）？ 休息与整理">
+<div class="meta">休息 · 休息与整理 · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 自检：今天小测错了几道？错因各是什么类别（概念/计算/审题/方法）？</p>
+<details><summary>提示</summary><p>规则：漏一天不翻倍，整体顺延</p></details>
+<details><summary>关键步骤</summary><p>自己记录，错因分类写进错题本，明天第一节重做。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>自己记录，错因分类写进错题本，明天第一节重做。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>别因为元旦把三节全补上，明天会崩</li></ul></div>
+</article></section><section class="day" id="day-2027-01-02" data-date="2027-01-02">
+<h2>2027-01-02 周六 <small>积分计算 + 特征值入门 + 英语阅读 · 健身</small></h2><article class="card session" id="2027-01-02-0" data-subject="数学分析" data-high="0" data-text="不定积分与定积分计算（强制框架） 数学分析">
+<header><label class="done"><input type="checkbox" data-done="2027-01-02-0"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第1节 · 数学分析：不定积分与定积分计算（强制框架）</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>定积分计算你反复错在两处：只代上限漏减下限、凑微分漏链式因子。以后每题先写框架 \(\int_a^b f(x)dx=F(b)-F(a)\) 再代数；凑微分先求导验算：猜的原函数求导回去，看差几倍，补上那个因子。</p><p>例：\(\int \frac{dx}{\sqrt{1-x^4}}\) 令 \(u=x^2\)，\(du=2x\,dx\)，但被积函数里没有 x，凑不出来——这题本身没有初等原函数，考试不会这样出；考试的凑微分一定能在被积函数里找到内层函数的导数（差常数倍）。</p></div>
+<div class="formula"><h4>公式速记</h4><p>\(\int_a^b f=F(b)-F(a)\)；换元必换限；分部积分 \(\int u\,dv=uv-\int v\,du\)</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-02-0-p0" data-subject="数学分析" data-text="计算 \(\int_0^{\pi/2}\sin x\cos x\,dx\)。 不定积分与定积分计算（强制框架）">
+<div class="meta">数学分析 · 不定积分与定积分计算（强制框架） · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 计算 \(\int_0^{\pi/2}\sin x\cos x\,dx\)。</p>
+<details><summary>提示</summary><p>\(\int_a^b f=F(b)-F(a)\)；换元必换限；分部积分 \(\int u\,dv=uv-\int v\,du\)</p></details>
+<details><summary>关键步骤</summary><p>\(=\int_0^{\pi/2}\sin x\,d(\sin x)=[\frac{\sin^2x}{2}]_0^{\pi/2}=\frac12-0=\frac12\)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>\(=\int_0^{\pi/2}\sin x\,d(\sin x)=[\frac{\sin^2x}{2}]_0^{\pi/2}=\frac12-0=\frac12\)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-02-0-p1" data-subject="数学分析" data-text="计算 \(\int_1^e \ln x\,dx\)。 不定积分与定积分计算（强制框架）">
+<div class="meta">数学分析 · 不定积分与定积分计算（强制框架） · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 计算 \(\int_1^e \ln x\,dx\)。</p>
+<details><summary>提示</summary><p>\(\int_a^b f=F(b)-F(a)\)；换元必换限；分部积分 \(\int u\,dv=uv-\int v\,du\)</p></details>
+<details><summary>关键步骤</summary><p>原函数 \(x\ln x-x\)，代入：\((e\cdot1-e)-(1\cdot0-1)=0-(-1)=1\)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>原函数 \(x\ln x-x\)，代入：\((e\cdot1-e)-(1\cdot0-1)=0-(-1)=1\)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-02-0-p2" data-subject="数学分析" data-text="计算 \(\int_0^1 x e^x\,dx\)（分部积分）。 不定积分与定积分计算（强制框架）">
+<div class="meta">数学分析 · 不定积分与定积分计算（强制框架） · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题3.</b> 计算 \(\int_0^1 x e^x\,dx\)（分部积分）。</p>
+<details><summary>提示</summary><p>\(\int_a^b f=F(b)-F(a)\)；换元必换限；分部积分 \(\int u\,dv=uv-\int v\,du\)</p></details>
+<details><summary>关键步骤</summary><p>\(=[xe^x]_0^1-\int_0^1e^xdx=e-(e-1)=1\)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>\(=[xe^x]_0^1-\int_0^1e^xdx=e-(e-1)=1\)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>换元不换限、或换限后又代回原变量重复算</li><li>∫ln x dx 的原函数是 x ln x − x，不是 (ln x)/2</li></ul></div>
+</article><article class="card session" id="2027-01-02-1" data-subject="线性代数" data-high="1" data-text="特征值与特征向量（整链第一环） 线性代数">
+<header><label class="done"><input type="checkbox" data-done="2027-01-02-1"> 完成</label>
+<span class="tag tag-必做">必做</span><span class="tag tag-high">高频</span>
+<h3>第2节 · 线性代数：特征值与特征向量（整链第一环）</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>特征值说人话：矩阵 A 作用在某个方向上不转弯、只拉伸，拉伸倍数就是特征值 λ，那个方向就是特征向量。求法两步：先解 \(|A-\lambda E|=0\) 得 λ，再对每个 λ 解 \((A-\lambda E)x=0\) 得方向。</p><p>例 A=[[2,1],[1,2]]：|A−λE|=(2−λ)²−1=0，λ=1 或 3。λ=3 时方程 −x+y=0，方向 (1,1)；λ=1 时 x+y=0，方向 (1,−1)。两个方向恰好垂直，这不是巧合——实对称矩阵特征向量必可正交，这是后面正交对角化的根基。</p></div>
+<div class="formula"><h4>公式速记</h4><p>\(|A-\lambda E|=0\) 求 λ；\((A-\lambda E)x=0\) 求方向；实对称矩阵特征值全实数、不同 λ 的特征向量正交</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-02-1-p0" data-subject="线性代数" data-text="求 A=[[2,1],[1,2]] 的特征值与特征向量。 特征值与特征向量（整链第一环）">
+<div class="meta">线性代数 · 特征值与特征向量（整链第一环） · 基础 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 求 A=[[2,1],[1,2]] 的特征值与特征向量。</p>
+<details><summary>提示</summary><p>\(|A-\lambda E|=0\) 求 λ；\((A-\lambda E)x=0\) 求方向；实对称矩阵特征值全实数、不同 λ 的特征向量正交</p></details>
+<details><summary>关键步骤</summary><p>λ=3，方向 k(1,1)；λ=1，方向 k(1,−1)，k≠0。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>λ=3，方向 k(1,1)；λ=1，方向 k(1,−1)，k≠0。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-02-1-p1" data-subject="线性代数" data-text="A 是 3 阶矩阵，特征值 1,2,3，求 |A|。 特征值与特征向量（整链第一环）">
+<div class="meta">线性代数 · 特征值与特征向量（整链第一环） · 基础 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> A 是 3 阶矩阵，特征值 1,2,3，求 |A|。</p>
+<details><summary>提示</summary><p>\(|A-\lambda E|=0\) 求 λ；\((A-\lambda E)x=0\) 求方向；实对称矩阵特征值全实数、不同 λ 的特征向量正交</p></details>
+<details><summary>关键步骤</summary><p>\(|A|=1\times2\times3=6\)（行列式等于特征值之积）。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>\(|A|=1\times2\times3=6\)（行列式等于特征值之积）。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-02-1-p2" data-subject="线性代数" data-text="λ=0 是 A 的特征值说明什么？ 特征值与特征向量（整链第一环）">
+<div class="meta">线性代数 · 特征值与特征向量（整链第一环） · 基础 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题3.</b> λ=0 是 A 的特征值说明什么？</p>
+<details><summary>提示</summary><p>\(|A-\lambda E|=0\) 求 λ；\((A-\lambda E)x=0\) 求方向；实对称矩阵特征值全实数、不同 λ 的特征向量正交</p></details>
+<details><summary>关键步骤</summary><p>|A|=0，A 不可逆，Ax=0 有非零解。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>|A|=0，A 不可逆，Ax=0 有非零解。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>特征向量不能是零向量，写通解时系数 k≠0</li><li>重特征值要看 (A−λE)x=0 的基础解系个数够不够</li></ul></div>
+</article><article class="card session" id="2027-01-02-2" data-subject="英语" data-high="1" data-text="阅读精读限时 + 词汇 英语">
+<header><label class="done"><input type="checkbox" data-done="2027-01-02-2"> 完成</label>
+<span class="tag tag-选做">选做</span><span class="tag tag-high">高频</span>
+<h3>第3节 · 英语：阅读精读限时 + 词汇</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>英语真题结构：听力25%、阅读30%（匹配10+精读20）、写作15%、翻译10%、选词10%、词汇结构10%。阅读+听力占55%是基本盘，词汇结构每题0.5分性价比最低，别刷语法。</p><p>精读套路：先看题干圈关键词（人名、数字、专有名词），回原文定位那一句，答案基本是那句的同义改写；选项里出现原文原词但意思反了的是陷阱。限时：每篇精读控制在12分钟内。</p></div>
+<div class="formula"><h4>公式速记</h4><p>定位词→原文句→同义改写；写作120–180词/30分钟，模板提前背2篇</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-02-2-p0" data-subject="英语" data-text="自测：任选一篇真题精读，限时12分钟做完5题，对答案后把错题定位句抄下来。 阅读精读限时 + 词汇">
+<div class="meta">英语 · 阅读精读限时 + 词汇 · 基础 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 自测：任选一篇真题精读，限时12分钟做完5题，对答案后把错题定位句抄下来。</p>
+<details><summary>提示</summary><p>定位词→原文句→同义改写；写作120–180词/30分钟，模板提前背2篇</p></details>
+<details><summary>关键步骤</summary><p>记录错因：定位错/同义改写没认出/生词。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>记录错因：定位错/同义改写没认出/生词。生词只记影响定位的。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-02-2-p1" data-subject="英语" data-text="写作模板默写：开头段两句（背景+观点），写出来。 阅读精读限时 + 词汇">
+<div class="meta">英语 · 阅读精读限时 + 词汇 · 基础 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 写作模板默写：开头段两句（背景+观点），写出来。</p>
+<details><summary>提示</summary><p>定位词→原文句→同义改写；写作120–180词/30分钟，模板提前背2篇</p></details>
+<details><summary>关键步骤</summary><p>参考：With the rapid development of ___, ___ has become a topic of wide concern. In my view, ___。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>参考：With the rapid development of ___, ___ has become a topic of wide concern. In my view, ___。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>凭印象选，不回原文定位</li><li>在一道题上耗超过3分钟，先跳过</li></ul></div>
+</article></section><section class="day" id="day-2027-01-03" data-date="2027-01-03">
+<h2>2027-01-03 周日 <small>周测日 · 上午剪头发</small></h2><article class="card session" id="2027-01-03-0" data-subject="周测" data-high="0" data-text="周测（一）：数分+线代混合，限时50分钟 周测">
+<header><label class="done"><input type="checkbox" data-done="2027-01-03-0"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第1节 · 周测：周测（一）：数分+线代混合，限时50分钟</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>周测不看书、不看答案，50分钟做完下面4题。目的是暴露问题，不是刷分。</p></div>
+<div class="formula"><h4>公式速记</h4><p>先易后难，卡住超过8分钟先跳</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-03-0-p0" data-subject="周测" data-text="求 \(\lim_{x\to0}\frac{1-\cos x}{x^2}\)。 周测（一）：数分+线代混合，限时50分钟">
+<div class="meta">周测 · 周测（一）：数分+线代混合，限时50分钟 · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 求 \(\lim_{x\to0}\frac{1-\cos x}{x^2}\)。</p>
+<details><summary>提示</summary><p>先易后难，卡住超过8分钟先跳</p></details>
+<details><summary>关键步骤</summary><p>\(1-\cos x\sim\frac{x^2}{2}\)，极限 \(\frac12\)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>\(1-\cos x\sim\frac{x^2}{2}\)，极限 \(\frac12\)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-03-0-p1" data-subject="周测" data-text="计算 \(\int_0^1 (x^2+1)\,dx\)。 周测（一）：数分+线代混合，限时50分钟">
+<div class="meta">周测 · 周测（一）：数分+线代混合，限时50分钟 · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 计算 \(\int_0^1 (x^2+1)\,dx\)。</p>
+<details><summary>提示</summary><p>先易后难，卡住超过8分钟先跳</p></details>
+<details><summary>关键步骤</summary><p>\(=[\frac{x^3}{3}+x]_0^1=\frac43\)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>\(=[\frac{x^3}{3}+x]_0^1=\frac43\)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-03-0-p2" data-subject="周测" data-text="A=[[1,2],[2,1]]，求特征值。 周测（一）：数分+线代混合，限时50分钟">
+<div class="meta">周测 · 周测（一）：数分+线代混合，限时50分钟 · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题3.</b> A=[[1,2],[2,1]]，求特征值。</p>
+<details><summary>提示</summary><p>先易后难，卡住超过8分钟先跳</p></details>
+<details><summary>关键步骤</summary><p>\((1-\lambda)^2-4=0\)，λ=3 或 λ=−1。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>\((1-\lambda)^2-4=0\)，λ=3 或 λ=−1。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-03-0-p3" data-subject="周测" data-text="向量组 (1,0),(0,1),(1,1) 线性相关还是无关？ 周测（一）：数分+线代混合，限时50分钟">
+<div class="meta">周测 · 周测（一）：数分+线代混合，限时50分钟 · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题4.</b> 向量组 (1,0),(0,1),(1,1) 线性相关还是无关？</p>
+<details><summary>提示</summary><p>先易后难，卡住超过8分钟先跳</p></details>
+<details><summary>关键步骤</summary><p>相关：第三个=前两个之和（3个二维向量必相关）。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>相关：第三个=前两个之和（3个二维向量必相关）。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>周测错题不归类等于白测</li></ul></div>
+</article><article class="card session" id="2027-01-03-1" data-subject="周测" data-high="0" data-text="周测（二）：机试模板默写，限时50分钟 周测">
+<header><label class="done"><input type="checkbox" data-done="2027-01-03-1"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第2节 · 周测：周测（二）：机试模板默写，限时50分钟</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>不看任何资料，纸上默写三个模板的核心代码：栈消去、计数进位、二分答案。写完对照本节答案检查。</p></div>
+<div class="formula"><h4>公式速记</h4><p>二分答案模板：lo 不可行、hi 可行，mid=(lo+hi)/2，可行则 hi=mid 否则 lo=mid+1（按题意调整）</p></div>
+<pre><code>// 栈消去
+char st[100005];
+int top = 0;
+for (int i = 0; s[i]; i++) {
+    if (top &gt; 0 &amp;&amp; opp[(int)s[i]] == st[top - 1]) {
+        top--;
+    } else {
+        st[top++] = s[i];
+    }
+}
+st[top] = '\0';
+
+// 二分答案：求最小可行值
+long long lo = 1, hi = 1e14;
+while (lo &lt; hi) {
+    long long mid = lo + (hi - lo) / 2;
+    if (check(mid)) {
+        hi = mid;
+    } else {
+        lo = mid + 1;
+    }
+}
+printf("%lld\n", lo);</code></pre>
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-03-1-p0" data-subject="周测" data-text="默写栈消去核心循环（方向串 s，opp[] 为反向表）。 周测（二）：机试模板默写，限时50分钟">
+<div class="meta">周测 · 周测（二）：机试模板默写，限时50分钟 · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 默写栈消去核心循环（方向串 s，opp[] 为反向表）。</p>
+<details><summary>提示</summary><p>二分答案模板：lo 不可行、hi 可行，mid=(lo+hi)/2，可行则 hi=mid 否则 lo=mid+1（按题意调整）</p></details>
+<details><summary>关键步骤</summary><p>见下方代码块：与栈顶反向则弹出，否则入栈。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>见下方代码块：与栈顶反向则弹出，否则入栈。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-03-1-p1" data-subject="周测" data-text="默写二分答案骨架（求最小可行值）。 周测（二）：机试模板默写，限时50分钟">
+<div class="meta">周测 · 周测（二）：机试模板默写，限时50分钟 · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 默写二分答案骨架（求最小可行值）。</p>
+<details><summary>提示</summary><p>二分答案模板：lo 不可行、hi 可行，mid=(lo+hi)/2，可行则 hi=mid 否则 lo=mid+1（按题意调整）</p></details>
+<details><summary>关键步骤</summary><p>见下方代码块：while (lo < hi) 取中点，可行收右界，不可行抬左界。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>见下方代码块：while (lo < hi) 取中点，可行收右界，不可行抬左界。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>二分两套配套不能混：区间写法和更新规则要配套</li><li>模拟函数里血量封顶 U、半血伤害翻倍别漏</li></ul></div>
+</article><article class="card session" id="2027-01-03-2" data-subject="错题归类" data-high="0" data-text="周测错题归类，排第二周重点 错题归类">
+<header><label class="done"><input type="checkbox" data-done="2027-01-03-2"> 完成</label>
+<span class="tag tag-选做">选做</span>
+<h3>第3节 · 错题归类：周测错题归类，排第二周重点</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>把周测错题按科目和错因分类：概念不清/计算失误/审题漏条件/方法不会。哪科明显拖后腿，第二周从英语/思政挪1节过去（计划规则）。</p><p>真题频次再确认：数分旋转体4/4、反常积分3/4；线代特征值整链4/5约26分；机试计数/字符串/矩阵高频。第二周就按这个权重刷。</p></div>
+<div class="formula"><h4>公式速记</h4><p>错因四类：概念/计算/审题/方法；先补方法不会，再治计算失误</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-03-2-p0" data-subject="错题归类" data-text="列出本周错题清单，每条标注错因类别和下次复习日期（+3天）。 周测错题归类，排第二周重点">
+<div class="meta">错题归类 · 周测错题归类，排第二周重点 · 基础 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 列出本周错题清单，每条标注错因类别和下次复习日期（+3天）。</p>
+<details><summary>提示</summary><p>错因四类：概念/计算/审题/方法；先补方法不会，再治计算失误</p></details>
+<details><summary>关键步骤</summary><p>自己记录；到期项会出现在错题账本里。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>自己记录；到期项会出现在错题账本里。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>把方法不会误记成粗心，下周还会错</li></ul></div>
+</article></section><section class="day" id="day-2027-01-04" data-date="2027-01-04">
+<h2>2027-01-04 周一 <small>数分积分应用整块 · 健身</small></h2><article class="card session" id="2027-01-04-0" data-subject="数学分析" data-high="1" data-text="旋转体体积：垫圈法（真题4/4） 数学分析">
+<header><label class="done"><input type="checkbox" data-done="2027-01-04-0"> 完成</label>
+<span class="tag tag-必做">必做</span><span class="tag tag-high">高频</span>
+<h3>第1节 · 数学分析：旋转体体积：垫圈法（真题4/4）</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>先分清：面积是平面区域大小，体积是区域绕轴转一圈扫出的空间。绕 x 轴转，用垂直于 x 轴的薄片切：每片近似圆盘，半径=曲线高度 f(x)，厚度 dx，体积 π·f(x)²·dx，积分加起来。</p><p>例：y=x²，x 从0到1，与 x 轴围成区域绕 x 轴转。半径 r=x²，V=π∫₀¹(x²)²dx=π∫₀¹x⁴dx=π/5。若区域不贴轴（上下两条曲线），薄片是圆环：V=π∫(R²−r²)dx，R 外半径、r 内半径，这就是垫圈法。</p><svg viewBox="0 0 320 190" role="img" aria-label="旋转体区域示意图" style="max-width:340px;width:100%">
+<rect width="320" height="190" fill="#f8fafc"/>
+<line x1="40" y1="160" x2="300" y2="160" stroke="#334155" stroke-width="2"/>
+<line x1="40" y1="160" x2="40" y2="20" stroke="#334155" stroke-width="2"/>
+<path d="M40,160 Q150,155 240,60 L240,160 Z" fill="#93c5fd" opacity="0.65"/>
+<path d="M40,160 Q150,155 240,60" fill="none" stroke="#1d4ed8" stroke-width="3"/>
+<line x1="240" y1="60" x2="240" y2="160" stroke="#dc2626" stroke-dasharray="5 4"/>
+<text x="248" y="115" font-size="13" fill="#dc2626">x=1</text>
+<text x="150" y="95" font-size="13" fill="#1e3a8a">y=x² 下方区域</text>
+<text x="285" y="175" font-size="13">x</text><text x="25" y="30" font-size="13">y</text>
+<text x="120" y="180" font-size="12" fill="#475569">绕 x 轴旋转：半径 r=f(x)，薄片 πr²dx</text></svg></div>
+<div class="formula"><h4>公式速记</h4><p>绕x轴：\(V=\pi\int_a^b f(x)^2dx\)；垫圈：\(V=\pi\int_a^b(R^2-r^2)dx\)；面积 \(A=\int_a^b|f-g|dx\)（别和体积混）</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-04-0-p0" data-subject="数学分析" data-text="y=x²、x=1、y=0 围成区域绕 x 轴旋转求体积。 旋转体体积：垫圈法（真题4/4）">
+<div class="meta">数学分析 · 旋转体体积：垫圈法（真题4/4） · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> y=x²、x=1、y=0 围成区域绕 x 轴旋转求体积。</p>
+<details><summary>提示</summary><p>绕x轴：\(V=\pi\int_a^b f(x)^2dx\)；垫圈：\(V=\pi\int_a^b(R^2-r^2)dx\)；面积 \(A=\int_a^b|f-g|dx\)（别和体积混）</p></details>
+<details><summary>关键步骤</summary><p>\(V=\pi\int_0^1x^4dx=\pi[\frac{x^5}{5}]_0^1=\frac{\pi}{5}\)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>\(V=\pi\int_0^1x^4dx=\pi[\frac{x^5}{5}]_0^1=\frac{\pi}{5}\)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-04-0-p1" data-subject="数学分析" data-text="y=√x 与 y=x 围成区域绕 x 轴旋转求体积（先求交点）。 旋转体体积：垫圈法（真题4/4）">
+<div class="meta">数学分析 · 旋转体体积：垫圈法（真题4/4） · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> y=√x 与 y=x 围成区域绕 x 轴旋转求体积（先求交点）。</p>
+<details><summary>提示</summary><p>绕x轴：\(V=\pi\int_a^b f(x)^2dx\)；垫圈：\(V=\pi\int_a^b(R^2-r^2)dx\)；面积 \(A=\int_a^b|f-g|dx\)（别和体积混）</p></details>
+<details><summary>关键步骤</summary><p>交点 x=0,1。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>交点 x=0,1。0到1间 √x 在上：\(V=\pi\int_0^1(x-x^2)dx=\pi(\frac12-\frac13)=\frac{\pi}{6}\)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-04-0-p2" data-subject="数学分析" data-text="半径为 R 的球体积用垫圈法验证：y=√(R²−x²) 绕 x 轴，x 从 −R 到 R。 旋转体体积：垫圈法（真题4/4）">
+<div class="meta">数学分析 · 旋转体体积：垫圈法（真题4/4） · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题3.</b> 半径为 R 的球体积用垫圈法验证：y=√(R²−x²) 绕 x 轴，x 从 −R 到 R。</p>
+<details><summary>提示</summary><p>绕x轴：\(V=\pi\int_a^b f(x)^2dx\)；垫圈：\(V=\pi\int_a^b(R^2-r^2)dx\)；面积 \(A=\int_a^b|f-g|dx\)（别和体积混）</p></details>
+<details><summary>关键步骤</summary><p>\(V=\pi\int_{-R}^{R}(R^2-x^2)dx=\pi[R^2x-\frac{x^3}{3}]_{-R}^{R}=\frac{4}{3}\pi R^3\)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>\(V=\pi\int_{-R}^{R}(R^2-x^2)dx=\pi[R^2x-\frac{x^3}{3}]_{-R}^{R}=\frac{4}{3}\pi R^3\)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>半径要平方，漏平方是最常见错</li><li>上下曲线谁是 R 谁是 r：离轴远的是 R</li><li>积分限是区域的 x 范围，先求交点</li></ul></div>
+</article><article class="card session" id="2027-01-04-1" data-subject="数学分析" data-high="1" data-text="旋转体体积：壳层法（绕 y 轴优先） 数学分析">
+<header><label class="done"><input type="checkbox" data-done="2027-01-04-1"> 完成</label>
+<span class="tag tag-必做">必做</span><span class="tag tag-high">高频</span>
+<h3>第2节 · 数学分析：旋转体体积：壳层法（绕 y 轴优先）</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>绕 y 轴转时，垫圈法要把 x 表示成 y 的函数，常很麻烦。壳层法换个切法：用平行于 y 轴的竖条，竖条绕 y 轴转成一个圆筒壳。圆筒展开是长方形：周长 2πx（x 是竖条到轴的距离）× 高 f(x) × 厚 dx。</p><p>所以壳层公式 V=2π∫x·f(x)dx，2πx 就是圆筒周长，这就是你卡住的那个 2πx 的来历。例：y=x²、x=1、y=0 区域绕 y 轴：竖条高=x²，V=2π∫₀¹x·x²dx=2π·(1/4)=π/2。</p><svg viewBox="0 0 320 190" role="img" aria-label="壳层法示意图" style="max-width:340px;width:100%">
+<rect width="320" height="190" fill="#fff7ed"/>
+<line x1="40" y1="160" x2="300" y2="160" stroke="#334155" stroke-width="2"/>
+<line x1="40" y1="160" x2="40" y2="20" stroke="#334155" stroke-width="2"/>
+<path d="M40,160 Q150,155 240,60 L240,160 Z" fill="#fdba74" opacity="0.6"/>
+<path d="M40,160 Q150,155 240,60" fill="none" stroke="#c2410c" stroke-width="3"/>
+<rect x="165" y="112" width="10" height="48" fill="#ea580c" opacity="0.85"/>
+<line x1="40" y1="172" x2="170" y2="172" stroke="#ea580c" stroke-width="2"/>
+<text x="85" y="186" font-size="12" fill="#9a3412">距离 x → 周长 2πx</text>
+<text x="182" y="105" font-size="12" fill="#9a3412">竖条高 f(x)</text>
+<text x="25" y="30" font-size="13">y（旋转轴）</text></svg></div>
+<div class="formula"><h4>公式速记</h4><p>壳层：\(V=2\pi\int_a^b x\,f(x)dx\)（绕y轴）；口诀：绕谁轴、切片垂直于谁用垫圈，平行于谁用壳层</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-04-1-p0" data-subject="数学分析" data-text="y=x²、x=1、y=0 围成区域绕 y 轴旋转，壳层法求体积。 旋转体体积：壳层法（绕 y 轴优先）">
+<div class="meta">数学分析 · 旋转体体积：壳层法（绕 y 轴优先） · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> y=x²、x=1、y=0 围成区域绕 y 轴旋转，壳层法求体积。</p>
+<details><summary>提示</summary><p>壳层：\(V=2\pi\int_a^b x\,f(x)dx\)（绕y轴）；口诀：绕谁轴、切片垂直于谁用垫圈，平行于谁用壳层</p></details>
+<details><summary>关键步骤</summary><p>\(V=2\pi\int_0^1x\cdot x^2dx=2\pi[\frac{x^4}{4}]_0^1=\frac{\pi}{2}\)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>\(V=2\pi\int_0^1x\cdot x^2dx=2\pi[\frac{x^4}{4}]_0^1=\frac{\pi}{2}\)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-04-1-p1" data-subject="数学分析" data-text="y=x 与 y=x² 围成区域绕 y 轴旋转求体积。 旋转体体积：壳层法（绕 y 轴优先）">
+<div class="meta">数学分析 · 旋转体体积：壳层法（绕 y 轴优先） · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> y=x 与 y=x² 围成区域绕 y 轴旋转求体积。</p>
+<details><summary>提示</summary><p>壳层：\(V=2\pi\int_a^b x\,f(x)dx\)（绕y轴）；口诀：绕谁轴、切片垂直于谁用垫圈，平行于谁用壳层</p></details>
+<details><summary>关键步骤</summary><p>交点0,1，竖条高=x−x²：\(V=2\pi\int_0^1x(x-x^2)dx=2\pi(\frac13-\frac14)=\frac{\pi}{6}\)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>交点0,1，竖条高=x−x²：\(V=2\pi\int_0^1x(x-x^2)dx=2\pi(\frac13-\frac14)=\frac{\pi}{6}\)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-04-1-p2" data-subject="数学分析" data-text="同一区域绕 x 轴和绕 y 轴体积为什么不同？ 旋转体体积：壳层法（绕 y 轴优先）">
+<div class="meta">数学分析 · 旋转体体积：壳层法（绕 y 轴优先） · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题3.</b> 同一区域绕 x 轴和绕 y 轴体积为什么不同？</p>
+<details><summary>提示</summary><p>壳层：\(V=2\pi\int_a^b x\,f(x)dx\)（绕y轴）；口诀：绕谁轴、切片垂直于谁用垫圈，平行于谁用壳层</p></details>
+<details><summary>关键步骤</summary><p>扫出的空间形状不同：绕x轴半径由高度决定，绕y轴由水平距离决定，没有理由相等。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>扫出的空间形状不同：绕x轴半径由高度决定，绕y轴由水平距离决定，没有理由相等。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>壳层法 x 是到旋转轴的距离，绕 x=1 转时距离是 |x−1|</li><li>高是竖条长度，上下两曲线时高=上−下</li></ul></div>
+</article><article class="card session" id="2027-01-04-2" data-subject="机试" data-high="1" data-text="栈限时2题（保底模板） 机试">
+<header><label class="done"><input type="checkbox" data-done="2027-01-04-2"> 完成</label>
+<span class="tag tag-选做">选做</span><span class="tag tag-high">高频</span>
+<h3>第3节 · 机试：栈限时2题（保底模板）</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>限时25分钟一题。题1是栈消去变式，题2是括号匹配——本质同族：只和栈顶比。括号匹配：左括号入栈，右括号必须和栈顶配对，否则直接判不合法；最后栈空才合法。</p></div>
+<div class="formula"><h4>公式速记</h4><p>配对类问题统一套路：栈顶配对则弹，否则入栈/判错</p></div>
+<pre><code>// 括号匹配核心
+char st[100005];
+int top = 0, ok = 1;
+for (int i = 0; s[i] &amp;&amp; ok; i++) {
+    if (s[i] == '(' || s[i] == '[' || s[i] == '{') {
+        st[top++] = s[i];
+    } else {
+        if (top == 0) {
+            ok = 0;
+        } else {
+            char c = st[--top];
+            if ((s[i] == ')' &amp;&amp; c != '(') ||
+                (s[i] == ']' &amp;&amp; c != '[') ||
+                (s[i] == '}' &amp;&amp; c != '{')) {
+                ok = 0;
+            }
+        }
+    }
+}
+if (top != 0) {
+    ok = 0;
+}</code></pre>
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-04-2-p0" data-subject="机试" data-text="字符串只含 ()[]{}，判断括号是否合法配对。例 "([)]" 不合法，"([])" 合法。写核心判断逻辑。 栈限时2题（保底模板）">
+<div class="meta">机试 · 栈限时2题（保底模板） · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 字符串只含 ()[]{}，判断括号是否合法配对。例 "([)]" 不合法，"([])" 合法。写核心判断逻辑。</p>
+<details><summary>提示</summary><p>配对类问题统一套路：栈顶配对则弹，否则入栈/判错</p></details>
+<details><summary>关键步骤</summary><p>左括号入栈；右括号看栈顶是否对应左括号，是则弹出，否则不合法；结束栈空才合法。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>左括号入栈；右括号看栈顶是否对应左括号，是则弹出，否则不合法；结束栈空才合法。"([)]" 中 ) 与栈顶 [ 不配 → 不合法。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-04-2-p1" data-subject="机试" data-text="方向串消去：U/D、L/R 反向相邻消去，输入 UUDDLL，求最终串。 栈限时2题（保底模板）">
+<div class="meta">机试 · 栈限时2题（保底模板） · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 方向串消去：U/D、L/R 反向相邻消去，输入 UUDDLL，求最终串。</p>
+<details><summary>提示</summary><p>配对类问题统一套路：栈顶配对则弹，否则入栈/判错</p></details>
+<details><summary>关键步骤</summary><p>U入、U入、D消一个U、D再消、L入、L入 → LL。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>U入、U入、D消一个U、D再消、L入、L入 → LL。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>空栈时来右括号要先判空再取栈顶，防越界</li><li>最后忘了检查栈是否为空</li></ul></div>
+</article></section><section class="day" id="day-2027-01-05" data-date="2027-01-05">
+<h2>2027-01-05 周二 <small>线代整链 + 英语 · 晚劳动学时提醒</small></h2><article class="card session" id="2027-01-05-0" data-subject="线性代数" data-high="1" data-text="特征值整链：正交对角化 线性代数">
+<header><label class="done"><input type="checkbox" data-done="2027-01-05-0"> 完成</label>
+<span class="tag tag-必做">必做</span><span class="tag tag-high">高频</span>
+<h3>第1节 · 线性代数：特征值整链：正交对角化</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>整链四步：①|A−λE|=0 求 λ；②每个 λ 解 (A−λE)x=0 得特征向量；③不同 λ 的向量已正交，同 λ 的用施密特正交化；④单位化拼成正交矩阵 P，P⁻¹AP=对角阵（对角元是 λ，顺序和 P 的列对应）。</p><p>例 A=[[2,1],[1,2]]：λ=3 方向 (1,1)，λ=1 方向 (1,−1)，单位化得 P 的两列 (1/√2,1/√2)、(1/√2,−1/√2)，P⁻¹AP=diag(3,1)。这条链真题4/5卷出现、约26分，必须默写到自动。</p></div>
+<div class="formula"><h4>公式速记</h4><p>\(P^{-1}AP=\mathrm{diag}(\lambda_1,\dots,\lambda_n)\)；P 列顺序 ↔ 对角元顺序；正交矩阵 \(P^{-1}=P^T\)</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-05-0-p0" data-subject="线性代数" data-text="对 A=[[2,1],[1,2]] 求正交矩阵 P 使 P⁻¹AP 为对角阵。 特征值整链：正交对角化">
+<div class="meta">线性代数 · 特征值整链：正交对角化 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 对 A=[[2,1],[1,2]] 求正交矩阵 P 使 P⁻¹AP 为对角阵。</p>
+<details><summary>提示</summary><p>\(P^{-1}AP=\mathrm{diag}(\lambda_1,\dots,\lambda_n)\)；P 列顺序 ↔ 对角元顺序；正交矩阵 \(P^{-1}=P^T\)</p></details>
+<details><summary>关键步骤</summary><p>λ=3→(1,1)/√2，λ=1→(1,−1)/√2，P=[[1/√2,1/√2],[1/√2,−1/√2]]，P⁻¹AP=diag(3,1)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>λ=3→(1,1)/√2，λ=1→(1,−1)/√2，P=[[1/√2,1/√2],[1/√2,−1/√2]]，P⁻¹AP=diag(3,1)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-05-0-p1" data-subject="线性代数" data-text="施密特正交化：把 (1,1),(1,0) 正交化（不单位化）。 特征值整链：正交对角化">
+<div class="meta">线性代数 · 特征值整链：正交对角化 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 施密特正交化：把 (1,1),(1,0) 正交化（不单位化）。</p>
+<details><summary>提示</summary><p>\(P^{-1}AP=\mathrm{diag}(\lambda_1,\dots,\lambda_n)\)；P 列顺序 ↔ 对角元顺序；正交矩阵 \(P^{-1}=P^T\)</p></details>
+<details><summary>关键步骤</summary><p>β1=(1,1)；β2=(1,0)−[(1,0)·(1,1)/(1,1)·(1,1)](1,1)=(1,0)−(1/2,1/2)=(1/2,−1/2)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>β1=(1,1)；β2=(1,0)−[(1,0)·(1,1)/(1,1)·(1,1)](1,1)=(1,0)−(1/2,1/2)=(1/2,−1/2)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>单位化漏除模长</li><li>P 的列和对角元顺序对不上</li><li>重特征值时同 λ 向量要正交化，不能直接拼</li></ul></div>
+</article><article class="card session" id="2027-01-05-1" data-subject="线性代数" data-high="1" data-text="二次型化标准形 线性代数">
+<header><label class="done"><input type="checkbox" data-done="2027-01-05-1"> 完成</label>
+<span class="tag tag-必做">必做</span><span class="tag tag-high">高频</span>
+<h3>第2节 · 线性代数：二次型化标准形</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>二次型 f=2x₁²+2x₂²+2x₁x₂ 写成矩阵形式 xᵀAx，A 对称：对角元是平方项系数，交叉项系数劈一半放两边，A=[[2,1],[1,2]]。正交变换化标准形，就是对 A 做正交对角化，标准形系数就是特征值。</p><p>所以上题 f 经正交变换得 3y₁²+y₂²。判正定：特征值全正 ⟺ 正定；或顺序主子式全正。</p></div>
+<div class="formula"><h4>公式速记</h4><p>交叉项系数/2 放 A 的非对角；标准形系数=特征值；正定 ⟺ λ 全>0</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-05-1-p0" data-subject="线性代数" data-text="f=2x₁²+2x₂²+2x₁x₂ 用正交变换化标准形，并判正定性。 二次型化标准形">
+<div class="meta">线性代数 · 二次型化标准形 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> f=2x₁²+2x₂²+2x₁x₂ 用正交变换化标准形，并判正定性。</p>
+<details><summary>提示</summary><p>交叉项系数/2 放 A 的非对角；标准形系数=特征值；正定 ⟺ λ 全>0</p></details>
+<details><summary>关键步骤</summary><p>A=[[2,1],[1,2]]，λ=3,1，标准形 3y₁²+y₂²，λ全正 → 正定。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>A=[[2,1],[1,2]]，λ=3,1，标准形 3y₁²+y₂²，λ全正 → 正定。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-05-1-p1" data-subject="线性代数" data-text="f=x₁²−2x₁x₂+x₂² 的矩阵 A 和正定性？ 二次型化标准形">
+<div class="meta">线性代数 · 二次型化标准形 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> f=x₁²−2x₁x₂+x₂² 的矩阵 A 和正定性？</p>
+<details><summary>提示</summary><p>交叉项系数/2 放 A 的非对角；标准形系数=特征值；正定 ⟺ λ 全>0</p></details>
+<details><summary>关键步骤</summary><p>A=[[1,−1],[−1,1]]，λ=0,2，有零特征值 → 半正定，不是正定。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>A=[[1,−1],[−1,1]]，λ=0,2，有零特征值 → 半正定，不是正定。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>交叉项忘劈一半，A 写成 [[2,2],[2,2]] 就全错</li><li>标准形写成 λ 的平方</li></ul></div>
+</article><article class="card session" id="2027-01-05-2" data-subject="英语" data-high="1" data-text="听力Section C + 阅读 英语">
+<header><label class="done"><input type="checkbox" data-done="2027-01-05-2"> 完成</label>
+<span class="tag tag-选做">选做</span><span class="tag tag-high">高频</span>
+<h3>第3节 · 英语：听力Section C + 阅读</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>听力占25%，Section C 占10%是单项最大。套路：播放前快速扫选项，预测问题问什么（时间/地点/原因/态度）；听到转折词 but/however 后面往往是答案。没听清立刻放弃跟下一题，纠结一题丢一片。</p><p>今天做1套听力C段+1篇精读，限时完成，对答案只记错因类别。</p></div>
+<div class="formula"><h4>公式速记</h4><p>听前扫选项预测；转折后是重点；阅读定位同义改写</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-05-2-p0" data-subject="英语" data-text="自测：听力C段一套限时做完，统计错题数和错因（没听清/选项干扰/走神）。 听力Section C + 阅读">
+<div class="meta">英语 · 听力Section C + 阅读 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 自测：听力C段一套限时做完，统计错题数和错因（没听清/选项干扰/走神）。</p>
+<details><summary>提示</summary><p>听前扫选项预测；转折后是重点；阅读定位同义改写</p></details>
+<details><summary>关键步骤</summary><p>自己记录；走神类错靠扫选项预测治。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>自己记录；走神类错靠扫选项预测治。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-05-2-p1" data-subject="英语" data-text="翻译练句式：把「随着科技发展，线上学习越来越普及」译成英文。 听力Section C + 阅读">
+<div class="meta">英语 · 听力Section C + 阅读 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 翻译练句式：把「随着科技发展，线上学习越来越普及」译成英文。</p>
+<details><summary>提示</summary><p>听前扫选项预测；转折后是重点；阅读定位同义改写</p></details>
+<details><summary>关键步骤</summary><p>参考：With the development of technology, online learning is becoming increasingly popular.</p></details>
+<details><summary>完整解答（先做后看）</summary><p>参考：With the development of technology, online learning is becoming increasingly popular.</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>听力边听边纠结上一题</li><li>阅读选项原词陷阱</li></ul></div>
+</article></section><section class="day" id="day-2027-01-06" data-date="2027-01-06">
+<h2>2027-01-06 周三 <small>数分专题 + 二次型 + 机试模拟 · 健身</small></h2><article class="card session" id="2027-01-06-0" data-subject="数学分析" data-high="0" data-text="极值、拐点、渐近线（真题3/4） 数学分析">
+<header><label class="done"><input type="checkbox" data-done="2027-01-06-0"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第1节 · 数学分析：极值、拐点、渐近线（真题3/4）</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>极值看一阶导变号，拐点看二阶导变号（凹凸切换点），渐近线三类：水平（x→∞ 时 y→常数）、垂直（分母为0处）、斜（y/x→k）。作图题就是把这三样+单调凹凸区间列成表。</p><p>例 f(x)=x³−3x：f′=3x²−3，极大 (−1,2)、极小 (1,−2)；f″=6x，x=0 是拐点，左凹右凸。</p></div>
+<div class="formula"><h4>公式速记</h4><p>极值：f′变号；拐点：f″变号；水平渐近线 \(\lim_{x\to\infty}f(x)=c\)</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-06-0-p0" data-subject="数学分析" data-text="f(x)=x³−3x² 求极值与拐点。 极值、拐点、渐近线（真题3/4）">
+<div class="meta">数学分析 · 极值、拐点、渐近线（真题3/4） · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> f(x)=x³−3x² 求极值与拐点。</p>
+<details><summary>提示</summary><p>极值：f′变号；拐点：f″变号；水平渐近线 \(\lim_{x\to\infty}f(x)=c\)</p></details>
+<details><summary>关键步骤</summary><p>f′=3x²−6x=3x(x−2)：极大 f(0)=0，极小 f(2)=−4；f″=6x−6，拐点 (1,−2)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>f′=3x²−6x=3x(x−2)：极大 f(0)=0，极小 f(2)=−4；f″=6x−6，拐点 (1,−2)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-06-0-p1" data-subject="数学分析" data-text="f(x)=(x+1)/(x−1) 的渐近线。 极值、拐点、渐近线（真题3/4）">
+<div class="meta">数学分析 · 极值、拐点、渐近线（真题3/4） · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> f(x)=(x+1)/(x−1) 的渐近线。</p>
+<details><summary>提示</summary><p>极值：f′变号；拐点：f″变号；水平渐近线 \(\lim_{x\to\infty}f(x)=c\)</p></details>
+<details><summary>关键步骤</summary><p>垂直 x=1；水平 y=1（x→∞ 时比值→1）。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>垂直 x=1；水平 y=1（x→∞ 时比值→1）。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>f′=0 的点不一定是极值，要看变号</li><li>拐点要写坐标 (x0,f(x0))，不只写 x0</li></ul></div>
+</article><article class="card session" id="2027-01-06-1" data-subject="数学分析" data-high="1" data-text="变上限积分求导 + 反常积分判别 数学分析">
+<header><label class="done"><input type="checkbox" data-done="2027-01-06-1"> 完成</label>
+<span class="tag tag-必做">必做</span><span class="tag tag-high">高频</span>
+<h3>第2节 · 数学分析：变上限积分求导 + 反常积分判别</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>变上限积分 F(x)=∫ₐˣf(t)dt，求导就是把上限代进被积函数：F′(x)=f(x)。上限是复合函数时乘链式因子：d/dx ∫ₐ^{x²}f(t)dt = f(x²)·2x——漏这个 2x 正是你的账本错因。</p><p>反常积分判别套路三步：找问题点（无穷远或瑕点）→冻结常数看主项→比 p：∫₁^∞dx/xᵖ 收敛 ⟺ p>1；∫₀¹dx/xᵖ 收敛 ⟺ p<1。方向记反全错：无穷远处衰减快才收敛，瑕点处爆得慢才收敛。</p></div>
+<div class="formula"><h4>公式速记</h4><p>\(\frac{d}{dx}\int_a^{\varphi(x)}f(t)dt=f(\varphi(x))\varphi'(x)\)；p判别：无穷远 p>1 收敛，瑕点 p<1 收敛</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-06-1-p0" data-subject="数学分析" data-text="求 d/dx ∫₀^{x²} e^{t²}dt。 变上限积分求导 + 反常积分判别">
+<div class="meta">数学分析 · 变上限积分求导 + 反常积分判别 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 求 d/dx ∫₀^{x²} e^{t²}dt。</p>
+<details><summary>提示</summary><p>\(\frac{d}{dx}\int_a^{\varphi(x)}f(t)dt=f(\varphi(x))\varphi'(x)\)；p判别：无穷远 p>1 收敛，瑕点 p<1 收敛</p></details>
+<details><summary>关键步骤</summary><p>\(=e^{(x^2)^2}\cdot2x=2xe^{x^4}\)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>\(=e^{(x^2)^2}\cdot2x=2xe^{x^4}\)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-06-1-p1" data-subject="数学分析" data-text="判别 ∫₁^∞ dx/(x²+1) 与 ∫₀¹ dx/√x 的敛散性。 变上限积分求导 + 反常积分判别">
+<div class="meta">数学分析 · 变上限积分求导 + 反常积分判别 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 判别 ∫₁^∞ dx/(x²+1) 与 ∫₀¹ dx/√x 的敛散性。</p>
+<details><summary>提示</summary><p>\(\frac{d}{dx}\int_a^{\varphi(x)}f(t)dt=f(\varphi(x))\varphi'(x)\)；p判别：无穷远 p>1 收敛，瑕点 p<1 收敛</p></details>
+<details><summary>关键步骤</summary><p>前者主项 1/x²，p=2>1 收敛；后者瑕点0，主项 x^{−1/2}，p=1/2<1 收敛。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>前者主项 1/x²，p=2>1 收敛；后者瑕点0，主项 x^{−1/2}，p=1/2<1 收敛。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-06-1-p2" data-subject="数学分析" data-text="判别 ∫₁^∞ dx/x 与 ∫₀¹ dx/x。 变上限积分求导 + 反常积分判别">
+<div class="meta">数学分析 · 变上限积分求导 + 反常积分判别 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题3.</b> 判别 ∫₁^∞ dx/x 与 ∫₀¹ dx/x。</p>
+<details><summary>提示</summary><p>\(\frac{d}{dx}\int_a^{\varphi(x)}f(t)dt=f(\varphi(x))\varphi'(x)\)；p判别：无穷远 p>1 收敛，瑕点 p<1 收敛</p></details>
+<details><summary>关键步骤</summary><p>都发散：p=1 是临界，两边都不收敛。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>都发散：p=1 是临界，两边都不收敛。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>变上限求导漏链式因子 φ′(x)</li><li>p判别两个方向记反</li></ul></div>
+</article><article class="card session" id="2027-01-06-2" data-subject="机试" data-high="1" data-text="机试模拟：字符串去重 + 矩阵遍历 机试">
+<header><label class="done"><input type="checkbox" data-done="2027-01-06-2"> 完成</label>
+<span class="tag tag-选做">选做</span><span class="tag tag-high">高频</span>
+<h3>第3节 · 机试：机试模拟：字符串去重 + 矩阵遍历</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>字符串去重套路：开 visited[256] 标记出现过的字符，扫一遍，没出现过的输出并标记。保持首次出现顺序。矩阵遍历：行循环上界 rows、列循环上界 cols，变量名分开写，拿非方阵自测。</p><p>最大池化：3×3 矩阵每 2×2 窗口取最大值，窗口左上角 (i,j) 范围 i<rows−1、j<cols−1。限时50分钟两题写完并自测。</p></div>
+<div class="formula"><h4>公式速记</h4><p>去重：visited 标记+首次输出；矩阵：rows/cols 分开，非方阵自测</p></div>
+<pre><code>// 字符串去重（保持首次顺序）
+int vis[256] = {0};
+for (int i = 0; s[i]; i++) {
+    unsigned char c = (unsigned char)s[i];
+    if (!vis[c]) {
+        vis[c] = 1;
+        putchar(c);
+    }
+}
+putchar('\n');
+
+// 矩阵遍历：rows/cols 分开
+for (int i = 0; i &lt; rows; i++) {
+    for (int j = 0; j &lt; cols; j++) {
+        printf("%d ", a[i][j]);
+    }
+    printf("\n");
+}</code></pre>
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-06-2-p0" data-subject="机试" data-text="字符串 "banana" 去重保持顺序输出什么？ 机试模拟：字符串去重 + 矩阵遍历">
+<div class="meta">机试 · 机试模拟：字符串去重 + 矩阵遍历 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 字符串 "banana" 去重保持顺序输出什么？</p>
+<details><summary>提示</summary><p>去重：visited 标记+首次输出；矩阵：rows/cols 分开，非方阵自测</p></details>
+<details><summary>关键步骤</summary><p>ban（b,a,n 首次出现顺序）。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>ban（b,a,n 首次出现顺序）。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-06-2-p1" data-subject="机试" data-text="3×3 矩阵 [[1,3,2],[4,6,5],[7,8,9]] 的 2×2 最大池化结果？ 机试模拟：字符串去重 + 矩阵遍历">
+<div class="meta">机试 · 机试模拟：字符串去重 + 矩阵遍历 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 3×3 矩阵 [[1,3,2],[4,6,5],[7,8,9]] 的 2×2 最大池化结果？</p>
+<details><summary>提示</summary><p>去重：visited 标记+首次输出；矩阵：rows/cols 分开，非方阵自测</p></details>
+<details><summary>关键步骤</summary><p>四个窗口最大值：6,6 / 8,9，即 [[6,6],[8,9]]。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>四个窗口最大值：6,6 / 8,9，即 [[6,6],[8,9]]。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>visited 数组没清零（多组数据时）</li><li>池化窗口边界写成 i<rows 越界</li></ul></div>
+</article></section><section class="day" id="day-2027-01-07" data-date="2027-01-07">
+<h2>2027-01-07 周四 <small>思政提纲 + 公式默写 + 概念自测 · 还书截止</small></h2><article class="card session" id="2027-01-07-0" data-subject="思政" data-high="0" data-text="思政提纲过一遍划重点 思政">
+<header><label class="done"><input type="checkbox" data-done="2027-01-07-0"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第1节 · 思政：思政提纲过一遍划重点</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>思政考前集中背，今天只过提纲划重点：把章节标题和每节核心论断列出来，标出老师强调过的。不要今天就逐字背，1月10日和考前再背。</p></div>
+<div class="formula"><h4>公式速记</h4><p>先框架后细节；核心论断+关键词</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-07-0-p0" data-subject="思政" data-text="默写提纲：不看书列出各章标题和每章一句话核心。 思政提纲过一遍划重点">
+<div class="meta">思政 · 思政提纲过一遍划重点 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 默写提纲：不看书列出各章标题和每章一句话核心。</p>
+<details><summary>提示</summary><p>先框架后细节；核心论断+关键词</p></details>
+<details><summary>关键步骤</summary><p>自己对照提纲检查，列不出的章节标红，1月10日重点背。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>自己对照提纲检查，列不出的章节标红，1月10日重点背。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>逐字背诵性价比低，记关键词自己组织语言</li></ul></div>
+</article><article class="card session" id="2027-01-07-1" data-subject="数学分析" data-high="0" data-text="公式默写：积分与微分方程 数学分析">
+<header><label class="done"><input type="checkbox" data-done="2027-01-07-1"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第2节 · 数学分析：公式默写：积分与微分方程</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>微分方程真题4/4卷出现，常与积分结合。可分离变量：dy/dx=g(x)h(y) → dy/h(y)=g(x)dx 两边积分。一阶线性：y′+P(x)y=Q(x)，通解公式 y=e^{−∫P}(∫Qe^{∫P}dx+C)。</p><p>默写清单：基本积分表、泰勒五式、p判别、垫圈/壳层、变上限求导。写不出的当场补进速记页。</p></div>
+<div class="formula"><h4>公式速记</h4><p>可分离：\(\int\frac{dy}{h(y)}=\int g(x)dx\)；一阶线性通解公式见讲解</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-07-1-p0" data-subject="数学分析" data-text="解微分方程 dy/dx=2xy，y(0)=1。 公式默写：积分与微分方程">
+<div class="meta">数学分析 · 公式默写：积分与微分方程 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 解微分方程 dy/dx=2xy，y(0)=1。</p>
+<details><summary>提示</summary><p>可分离：\(\int\frac{dy}{h(y)}=\int g(x)dx\)；一阶线性通解公式见讲解</p></details>
+<details><summary>关键步骤</summary><p>dy/y=2xdx，ln|y|=x²+C，y=Ce^{x²}，代入得 C=1，y=e^{x²}。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>dy/y=2xdx，ln|y|=x²+C，y=Ce^{x²}，代入得 C=1，y=e^{x²}。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-07-1-p1" data-subject="数学分析" data-text="默写 ∫dx/(1+x²)、∫tan x dx、∫e^x sin x dx 的原函数（最后一个写思路）。 公式默写：积分与微分方程">
+<div class="meta">数学分析 · 公式默写：积分与微分方程 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 默写 ∫dx/(1+x²)、∫tan x dx、∫e^x sin x dx 的原函数（最后一个写思路）。</p>
+<details><summary>提示</summary><p>可分离：\(\int\frac{dy}{h(y)}=\int g(x)dx\)；一阶线性通解公式见讲解</p></details>
+<details><summary>关键步骤</summary><p>arctan x+C；−ln|cos x|+C；分部两次列方程解出 (e^x(sinx−cosx))/2+C。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>arctan x+C；−ln|cos x|+C；分部两次列方程解出 (e^x(sinx−cosx))/2+C。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>分离变量时漏掉 h(y)=0 的常数解</li><li>通解漏 +C</li></ul></div>
+</article><article class="card session" id="2027-01-07-2" data-subject="线性代数" data-high="1" data-text="概念题自测：行列式与逆矩阵 线性代数">
+<header><label class="done"><input type="checkbox" data-done="2027-01-07-2"> 完成</label>
+<span class="tag tag-选做">选做</span><span class="tag tag-high">高频</span>
+<h3>第3节 · 线性代数：概念题自测：行列式与逆矩阵</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>行列式填空必考，拼速度：三角行列式=对角元之积；交换两行变号；某行乘 k 行列式乘 k；两行成比例为0。逆矩阵：A⁻¹=A*/|A|，2阶公式主对角换位、副对角变号再除行列式。</p></div>
+<div class="formula"><h4>公式速记</h4><p>2阶逆：\(\begin{pmatrix}a&b\\c&d\end{pmatrix}^{-1}=\frac1{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}\)</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-07-2-p0" data-subject="线性代数" data-text="求 [[1,2],[3,4]] 的逆矩阵。 概念题自测：行列式与逆矩阵">
+<div class="meta">线性代数 · 概念题自测：行列式与逆矩阵 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 求 [[1,2],[3,4]] 的逆矩阵。</p>
+<details><summary>提示</summary><p>2阶逆：\(\begin{pmatrix}a&b\\c&d\end{pmatrix}^{-1}=\frac1{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}\)</p></details>
+<details><summary>关键步骤</summary><p>行列式=4−6=−2，逆=(−1/2)[[4,−2],[−3,1]]=[[−2,1],[3/2,−1/2]]。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>行列式=4−6=−2，逆=(−1/2)[[4,−2],[−3,1]]=[[−2,1],[3/2,−1/2]]。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-07-2-p1" data-subject="线性代数" data-text="3阶行列式某行全乘2，行列式变几倍？矩阵整体乘2呢？ 概念题自测：行列式与逆矩阵">
+<div class="meta">线性代数 · 概念题自测：行列式与逆矩阵 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 3阶行列式某行全乘2，行列式变几倍？矩阵整体乘2呢？</p>
+<details><summary>提示</summary><p>2阶逆：\(\begin{pmatrix}a&b\\c&d\end{pmatrix}^{-1}=\frac1{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}\)</p></details>
+<details><summary>关键步骤</summary><p>行列式变2倍；矩阵乘2相当于三行都乘2，行列式变8倍。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>行列式变2倍；矩阵乘2相当于三行都乘2，行列式变8倍。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>行列式某行乘 k 只乘一次，矩阵乘 k 是每行都乘</li><li>伴随矩阵要转置</li></ul></div>
+</article></section><section class="day" id="day-2027-01-08" data-date="2027-01-08">
+<h2>2027-01-08 周五 <small>英语模拟 + 机考易错点 · 健身</small></h2><article class="card session" id="2027-01-08-0" data-subject="英语" data-high="1" data-text="英语模拟：阅读+写作限时 英语">
+<header><label class="done"><input type="checkbox" data-done="2027-01-08-0"> 完成</label>
+<span class="tag tag-必做">必做</span><span class="tag tag-high">高频</span>
+<h3>第1节 · 英语：英语模拟：阅读+写作限时</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>按真题比例限时：阅读精读1篇12分钟，写作120–180词30分钟。写作模板结构：开头背景+观点，中段两理由各配一句例子，结尾重申。模板句背熟，考场只填内容词。</p></div>
+<div class="formula"><h4>公式速记</h4><p>写作：观点—理由1+例—理由2+例—结论；120–180词</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-08-0-p0" data-subject="英语" data-text="限时30分钟写一篇：Should college students take part-time jobs? 120–180词。 英语模拟：阅读+写作限时">
+<div class="meta">英语 · 英语模拟：阅读+写作限时 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 限时30分钟写一篇：Should college students take part-time jobs? 120–180词。</p>
+<details><summary>提示</summary><p>写作：观点—理由1+例—理由2+例—结论；120–180词</p></details>
+<details><summary>关键步骤</summary><p>自查：词数、每段主题句、模板句是否自然。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>自查：词数、每段主题句、模板句是否自然。写完拍照发 Alan 按点判。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-08-0-p1" data-subject="英语" data-text="阅读错题复盘：把今天错题的定位句和正确选项对应关系写出来。 英语模拟：阅读+写作限时">
+<div class="meta">英语 · 英语模拟：阅读+写作限时 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 阅读错题复盘：把今天错题的定位句和正确选项对应关系写出来。</p>
+<details><summary>提示</summary><p>写作：观点—理由1+例—理由2+例—结论；120–180词</p></details>
+<details><summary>关键步骤</summary><p>自己记录错因类别。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>自己记录错因类别。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>写作超时挤占阅读时间</li><li>模板句和内容脱节、语法错误连篇</li></ul></div>
+</article><article class="card session" id="2027-01-08-1" data-subject="机试" data-high="0" data-text="机考易错点清单过一遍 机试">
+<header><label class="done"><input type="checkbox" data-done="2027-01-08-1"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第2节 · 机试：机考易错点清单过一遍</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>30秒提交前扫描：①格式符 %d/%lld/%f 对不对，printf 里 \n 别写成 n；②strcpy/strcmp/strlen 别混；③循环边界等号；④矩阵 rows/cols；⑤数组开够大、long long 防溢出；⑥多组数据清零。</p><p>概念选择题20分：进制转换、指针与数组、字符串结束符 \0、运算符优先级。考前过一遍概念清单。</p></div>
+<div class="formula"><h4>公式速记</h4><p>提交前30秒扫：格式符/函数名/循环等号/行列上界/溢出/清零</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-08-1-p0" data-subject="机试" data-text="char s[]="abc"; sizeof(s) 和 strlen(s) 各是多少？ 机考易错点清单过一遍">
+<div class="meta">机试 · 机考易错点清单过一遍 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> char s[]="abc"; sizeof(s) 和 strlen(s) 各是多少？</p>
+<details><summary>提示</summary><p>提交前30秒扫：格式符/函数名/循环等号/行列上界/溢出/清零</p></details>
+<details><summary>关键步骤</summary><p>sizeof=4（含 \0），strlen=3。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>sizeof=4（含 \0），strlen=3。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-08-1-p1" data-subject="机试" data-text="int a[3]={1,2,3}; *(a+1) 和 a[1] 关系？&amp;a 和 a 数值相同但类型有何不同？ 机考易错点清单过一遍">
+<div class="meta">机试 · 机考易错点清单过一遍 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> int a[3]={1,2,3}; *(a+1) 和 a[1] 关系？&a 和 a 数值相同但类型有何不同？</p>
+<details><summary>提示</summary><p>提交前30秒扫：格式符/函数名/循环等号/行列上界/溢出/清零</p></details>
+<details><summary>关键步骤</summary><p>*(a+1)=a[1]=2；&a 是指向整个数组的指针，a 是指向首元素的指针，+1 步长不同。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>*(a+1)=a[1]=2；&a 是指向整个数组的指针，a 是指向首元素的指针，+1 步长不同。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-08-1-p2" data-subject="机试" data-text="二进制 1011 转十进制？十进制 13 转二进制？ 机考易错点清单过一遍">
+<div class="meta">机试 · 机考易错点清单过一遍 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题3.</b> 二进制 1011 转十进制？十进制 13 转二进制？</p>
+<details><summary>提示</summary><p>提交前30秒扫：格式符/函数名/循环等号/行列上界/溢出/清零</p></details>
+<details><summary>关键步骤</summary><p>1011=8+2+1=11；13=1101。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>1011=8+2+1=11；13=1101。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>long long 用 %d 输出（账本错过）</li><li>strcmp 比较字符串用 == 代替</li></ul></div>
+</article><article class="card session" id="2027-01-08-2" data-subject="机试" data-high="1" data-text="二分答案+模拟：游戏通关重做 机试">
+<header><label class="done"><input type="checkbox" data-done="2027-01-08-2"> 完成</label>
+<span class="tag tag-选做">选做</span><span class="tag tag-high">高频</span>
+<h3>第3节 · 机试：二分答案+模拟：游戏通关重做</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>原题回顾：n 关，血量上限 U，ai>0 补给（封顶 U），ai<0 打守关人（当前血量严格低于 U/2 时伤害翻倍），任意关后血量<0 失败，求最小初始血量。check(mid)：模拟一遍看能否通关；二分找最小可行 mid。</p><p>你上次代码只错在少乘号 2*a[i]，思路是对的。今天默写 check 函数，拿 U=10、关卡 −3、−3 自测，答案应为 8。</p></div>
+<div class="formula"><h4>公式速记</h4><p>check 模拟：补给 min(U,h+a)；伤害 h<U/2 时扣 2|a| 否则扣 |a|；h<0 失败</p></div>
+<pre><code>// check：初始血量 h 能否通关
+int check(long long h) {
+    for (int i = 0; i &lt; n; i++) {
+        if (a[i] &gt; 0) {
+            h += a[i];
+            if (h &gt; U) {
+                h = U;
+            }
+        } else {
+            if (2 * h &lt; U) {
+                h += 2 * a[i];
+            } else {
+                h += a[i];
+            }
+        }
+        if (h &lt; 0) {
+            return 0;
+        }
+    }
+    return 1;
+}</code></pre>
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-08-2-p0" data-subject="机试" data-text="U=10，关卡 −3、−3，最小初始血量为什么是8？ 二分答案+模拟：游戏通关重做">
+<div class="meta">机试 · 二分答案+模拟：游戏通关重做 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> U=10，关卡 −3、−3，最小初始血量为什么是8？</p>
+<details><summary>提示</summary><p>check 模拟：补给 min(U,h+a)；伤害 h<U/2 时扣 2|a| 否则扣 |a|；h<0 失败</p></details>
+<details><summary>关键步骤</summary><p>初始7：打完第一关剩4，4<5 第二关伤害翻倍扣6→−2 失败。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>初始7：打完第一关剩4，4<5 第二关伤害翻倍扣6→−2 失败。初始8：剩5，5不<5 扣3→2 通关。答案8。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-08-2-p1" data-subject="机试" data-text="二分上界 hi 怎么取？ 二分答案+模拟：游戏通关重做">
+<div class="meta">机试 · 二分答案+模拟：游戏通关重做 · 进阶 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 二分上界 hi 怎么取？</p>
+<details><summary>提示</summary><p>check 模拟：补给 min(U,h+a)；伤害 h<U/2 时扣 2|a| 否则扣 |a|；h<0 失败</p></details>
+<details><summary>关键步骤</summary><p>取 U 或足够大值（如 1e14 量级按约束），保证 hi 可行；lo 取1。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>取 U 或足够大值（如 1e14 量级按约束），保证 hi 可行；lo 取1。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>半血条件是严格低于 U/2，等于不翻倍</li><li>补给封顶 U 别漏</li><li>2*a[i] 乘号别漏（上次的错）</li></ul></div>
+</article></section><section class="day" id="day-2027-01-09" data-date="2027-01-09">
+<h2>2027-01-09 周六 <small>数分模拟 + 线代错题重做</small></h2><article class="card session" id="2027-01-09-0" data-subject="数学分析" data-high="0" data-text="数分模拟（一）：填空限时 数学分析">
+<header><label class="done"><input type="checkbox" data-done="2027-01-09-0"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第1节 · 数学分析：数分模拟（一）：填空限时</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>填空10×3=30分，拼速度和准确率。限时25分钟做下面5题（模拟半套），每题写 F(b)−F(a) 框架。</p></div>
+<div class="formula"><h4>公式速记</h4><p>填空先想套路再动笔：等价无穷小、泰勒、p判别、变上限</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-09-0-p0" data-subject="数学分析" data-text="lim(x→0) sin(2x)/x = ? 数分模拟（一）：填空限时">
+<div class="meta">数学分析 · 数分模拟（一）：填空限时 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> lim(x→0) sin(2x)/x = ?</p>
+<details><summary>提示</summary><p>填空先想套路再动笔：等价无穷小、泰勒、p判别、变上限</p></details>
+<details><summary>关键步骤</summary><p>2（sin2x~2x）。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>2（sin2x~2x）。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-09-0-p1" data-subject="数学分析" data-text="d/dx ∫₀^{x} cos(t²)dt = ? 数分模拟（一）：填空限时">
+<div class="meta">数学分析 · 数分模拟（一）：填空限时 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> d/dx ∫₀^{x} cos(t²)dt = ?</p>
+<details><summary>提示</summary><p>填空先想套路再动笔：等价无穷小、泰勒、p判别、变上限</p></details>
+<details><summary>关键步骤</summary><p>cos(x²)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>cos(x²)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-09-0-p2" data-subject="数学分析" data-text="∫₀^{π} sin x dx = ? 数分模拟（一）：填空限时">
+<div class="meta">数学分析 · 数分模拟（一）：填空限时 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题3.</b> ∫₀^{π} sin x dx = ?</p>
+<details><summary>提示</summary><p>填空先想套路再动笔：等价无穷小、泰勒、p判别、变上限</p></details>
+<details><summary>关键步骤</summary><p>\([-\cos x]_0^\pi=1+1=2\)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>\([-\cos x]_0^\pi=1+1=2\)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-09-0-p3" data-subject="数学分析" data-text="反常积分 ∫₂^∞ dx/(x(ln x)²) 敛散？ 数分模拟（一）：填空限时">
+<div class="meta">数学分析 · 数分模拟（一）：填空限时 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题4.</b> 反常积分 ∫₂^∞ dx/(x(ln x)²) 敛散？</p>
+<details><summary>提示</summary><p>填空先想套路再动笔：等价无穷小、泰勒、p判别、变上限</p></details>
+<details><summary>关键步骤</summary><p>令 u=ln x 化为 ∫du/u²，p=2>1 收敛。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>令 u=ln x 化为 ∫du/u²，p=2>1 收敛。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-09-0-p4" data-subject="数学分析" data-text="y=x² 在 x=1 处切线方程。 数分模拟（一）：填空限时">
+<div class="meta">数学分析 · 数分模拟（一）：填空限时 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题5.</b> y=x² 在 x=1 处切线方程。</p>
+<details><summary>提示</summary><p>填空先想套路再动笔：等价无穷小、泰勒、p判别、变上限</p></details>
+<details><summary>关键步骤</summary><p>y′=2x，斜率2，点(1,1)：y=2x−1。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>y′=2x，斜率2，点(1,1)：y=2x−1。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>填空算对过程写错答案：最后检查符号和系数</li></ul></div>
+</article><article class="card session" id="2027-01-09-1" data-subject="数学分析" data-high="0" data-text="数分模拟（二）：解答大题 数学分析">
+<header><label class="done"><input type="checkbox" data-done="2027-01-09-1"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第2节 · 数学分析：数分模拟（二）：解答大题</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>解答题单题8–12分，步骤分重要：公式写对、积分限写对就有分。限时25分钟两题。</p><svg viewBox="0 0 320 190" role="img" aria-label="旋转体区域示意图" style="max-width:340px;width:100%">
+<rect width="320" height="190" fill="#f8fafc"/>
+<line x1="40" y1="160" x2="300" y2="160" stroke="#334155" stroke-width="2"/>
+<line x1="40" y1="160" x2="40" y2="20" stroke="#334155" stroke-width="2"/>
+<path d="M40,160 Q150,155 240,60 L240,160 Z" fill="#93c5fd" opacity="0.65"/>
+<path d="M40,160 Q150,155 240,60" fill="none" stroke="#1d4ed8" stroke-width="3"/>
+<line x1="240" y1="60" x2="240" y2="160" stroke="#dc2626" stroke-dasharray="5 4"/>
+<text x="248" y="115" font-size="13" fill="#dc2626">x=1</text>
+<text x="150" y="95" font-size="13" fill="#1e3a8a">y=x² 下方区域</text>
+<text x="285" y="175" font-size="13">x</text><text x="25" y="30" font-size="13">y</text>
+<text x="120" y="180" font-size="12" fill="#475569">绕 x 轴旋转：半径 r=f(x)，薄片 πr²dx</text></svg></div>
+<div class="formula"><h4>公式速记</h4><p>大题先写公式框架再计算，算错不全丢</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-09-1-p0" data-subject="数学分析" data-text="求 y=x² 与 y=x 围成区域面积，及绕 x 轴旋转体积。 数分模拟（二）：解答大题">
+<div class="meta">数学分析 · 数分模拟（二）：解答大题 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 求 y=x² 与 y=x 围成区域面积，及绕 x 轴旋转体积。</p>
+<details><summary>提示</summary><p>大题先写公式框架再计算，算错不全丢</p></details>
+<details><summary>关键步骤</summary><p>交点0,1。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>交点0,1。面积=∫₀¹(x−x²)dx=1/6。体积=π∫₀¹(x²−x⁴)dx=π(1/3−1/5)=2π/15。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-09-1-p1" data-subject="数学分析" data-text="求 f(x)=x e^{−x} 的单调区间与最大值。 数分模拟（二）：解答大题">
+<div class="meta">数学分析 · 数分模拟（二）：解答大题 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 求 f(x)=x e^{−x} 的单调区间与最大值。</p>
+<details><summary>提示</summary><p>大题先写公式框架再计算，算错不全丢</p></details>
+<details><summary>关键步骤</summary><p>f′=(1−x)e^{−x}：(−∞,1)增、(1,∞)减，最大值 f(1)=1/e。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>f′=(1−x)e^{−x}：(−∞,1)增、(1,∞)减，最大值 f(1)=1/e。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>跳步导致一步错全题错；关键步分行写</li></ul></div>
+</article><article class="card session" id="2027-01-09-2" data-subject="线性代数" data-high="0" data-text="线代错题重做：方程组结构 线性代数">
+<header><label class="done"><input type="checkbox" data-done="2027-01-09-2"> 完成</label>
+<span class="tag tag-选做">选做</span>
+<h3>第3节 · 线性代数：线代错题重做：方程组结构</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>方程组大题结构：先判有解（r(A) vs r(A|b)），再写通解=特解+基础解系。含参数时讨论参数取值使秩变化。</p></div>
+<div class="formula"><h4>公式速记</h4><p>有解 ⟺ r(A)=r(A|b)；通解结构默写</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-09-2-p0" data-subject="线性代数" data-text="方程组 x+y=1, 2x+2y=2 的通解。 线代错题重做：方程组结构">
+<div class="meta">线性代数 · 线代错题重做：方程组结构 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 方程组 x+y=1, 2x+2y=2 的通解。</p>
+<details><summary>提示</summary><p>有解 ⟺ r(A)=r(A|b)；通解结构默写</p></details>
+<details><summary>关键步骤</summary><p>两式同解，自由变量 y=t，x=1−t。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>两式同解，自由变量 y=t，x=1−t。特解(1,0)，基础解系(−1,1)，通解=(1,0)+t(−1,1)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-09-2-p1" data-subject="线性代数" data-text="A 为 3×4 矩阵，r(A)=3，Ax=0 基础解系几个向量？Ax=b 有解时通解结构？ 线代错题重做：方程组结构">
+<div class="meta">线性代数 · 线代错题重做：方程组结构 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> A 为 3×4 矩阵，r(A)=3，Ax=0 基础解系几个向量？Ax=b 有解时通解结构？</p>
+<details><summary>提示</summary><p>有解 ⟺ r(A)=r(A|b)；通解结构默写</p></details>
+<details><summary>关键步骤</summary><p>4−3=1 个；通解=特解+k·基础解向量。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>4−3=1 个；通解=特解+k·基础解向量。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>含参数题漏讨论临界值</li><li>基础解系个数写错</li></ul></div>
+</article></section><section class="day" id="day-2027-01-10" data-date="2027-01-10">
+<h2>2027-01-10 周日 <small>缓冲轻量：思政背诵 + 作文模板 + 早睡</small></h2><article class="card session" id="2027-01-10-0" data-subject="思政" data-high="0" data-text="思政背诵：核心论断+关键词 思政">
+<header><label class="done"><input type="checkbox" data-done="2027-01-10-0"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第1节 · 思政：思政背诵：核心论断+关键词</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>按1月7日划的重点背：每章核心论断+关键词，能自己组织成段即可。明天13:30考，今天背一遍，明天上午再过一遍清单。</p></div>
+<div class="formula"><h4>公式速记</h4><p>关键词记忆法，不逐字背</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-10-0-p0" data-subject="思政" data-text="合上书默写各章核心论断关键词，列不出标红。 思政背诵：核心论断+关键词">
+<div class="meta">思政 · 思政背诵：核心论断+关键词 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 合上书默写各章核心论断关键词，列不出标红。</p>
+<details><summary>提示</summary><p>关键词记忆法，不逐字背</p></details>
+<details><summary>关键步骤</summary><p>自己对照检查，标红处睡前再看一遍。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>自己对照检查，标红处睡前再看一遍。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>熬夜背思政挤占睡眠，明天两科</li></ul></div>
+</article><article class="card session" id="2027-01-10-1" data-subject="英语" data-high="0" data-text="作文模板默写 + 听力热身 英语">
+<header><label class="done"><input type="checkbox" data-done="2027-01-10-1"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第2节 · 英语：作文模板默写 + 听力热身</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>默写两篇写作模板框架（观点类、现象类），各填一个话题练手。听力做一小段热身保持耳朵状态。明天8:00英语，今晚早睡，证件文具备好。</p></div>
+<div class="formula"><h4>公式速记</h4><p>模板：背景—观点—理由×2—结论；现象类：描述—原因—建议</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-10-1-p0" data-subject="英语" data-text="默写观点类模板全文（填空式），检查拼写。 作文模板默写 + 听力热身">
+<div class="meta">英语 · 作文模板默写 + 听力热身 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 默写观点类模板全文（填空式），检查拼写。</p>
+<details><summary>提示</summary><p>模板：背景—观点—理由×2—结论；现象类：描述—原因—建议</p></details>
+<details><summary>关键步骤</summary><p>自己对照1月8日写的版本。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>自己对照1月8日写的版本。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>今晚别刷新题，保状态</li></ul></div>
+</article><article class="card session" id="2027-01-10-2" data-subject="休息" data-high="0" data-text="考前准备清单 休息">
+<header><label class="done"><input type="checkbox" data-done="2027-01-10-2"> 完成</label>
+<span class="tag tag-缓冲">缓冲</span>
+<h3>第3节 · 休息：考前准备清单</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>证件、文具、准考证放好；确认明天考场：英语 N105（8:00）、思政 N118（13:30）。23:00 前睡，闹钟设好。</p></div>
+<div class="formula"><h4>公式速记</h4><p>N105 英语8:00；N118 思政13:30</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-10-2-p0" data-subject="休息" data-text="清单自检：证件/文具/闹钟/考场位置都确认了吗？ 考前准备清单">
+<div class="meta">休息 · 考前准备清单 · 进阶 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 清单自检：证件/文具/闹钟/考场位置都确认了吗？</p>
+<details><summary>提示</summary><p>N105 英语8:00；N118 思政13:30</p></details>
+<details><summary>关键步骤</summary><p>逐项打勾。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>逐项打勾。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>别临时改作息</li></ul></div>
+</article></section><section class="day" id="day-2027-01-11" data-date="2027-01-11">
+<h2>2027-01-11 周一 <small>考试日：英语+思政，晚只看数分错题</small></h2><article class="card session" id="2027-01-11-0" data-subject="考试" data-high="0" data-text="08:00 英语 N105 考试">
+<header><label class="done"><input type="checkbox" data-done="2027-01-11-0"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第1节 · 考试：08:00 英语 N105</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>考前只看作文模板和阅读套路，不做新题。阅读先定位后选项，写作留足30分钟。</p></div>
+<div class="formula"><h4>公式速记</h4><p>阅读定位同义改写；写作120–180词</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-11-0-p0" data-subject="考试" data-text="考前默念：阅读套路三步是什么？ 08:00 英语 N105">
+<div class="meta">考试 · 08:00 英语 N105 · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 考前默念：阅读套路三步是什么？</p>
+<details><summary>提示</summary><p>阅读定位同义改写；写作120–180词</p></details>
+<details><summary>关键步骤</summary><p>圈定位词→回原文句→选同义改写。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>圈定位词→回原文句→选同义改写。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>在一题上耗太久</li></ul></div>
+</article><article class="card session" id="2027-01-11-1" data-subject="考试" data-high="0" data-text="13:30 思政 N118 考试">
+<header><label class="done"><input type="checkbox" data-done="2027-01-11-1"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第2节 · 考试：13:30 思政 N118</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>中午休息，下午思政。答题先写核心论断再展开，关键词齐全。</p></div>
+<div class="formula"><h4>公式速记</h4><p>论断+关键词+展开</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-11-1-p0" data-subject="考试" data-text="考前过一遍标红章节关键词。 13:30 思政 N118">
+<div class="meta">考试 · 13:30 思政 N118 · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 考前过一遍标红章节关键词。</p>
+<details><summary>提示</summary><p>论断+关键词+展开</p></details>
+<details><summary>关键步骤</summary><p>只看清单，不展开背。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>只看清单，不展开背。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>空题不写：写相关论断也有分</li></ul></div>
+</article><article class="card session" id="2027-01-11-2" data-subject="数学分析" data-high="0" data-text="晚：数分错题本1节，早睡 数学分析">
+<header><label class="done"><input type="checkbox" data-done="2027-01-11-2"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第3节 · 数学分析：晚：数分错题本1节，早睡</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>只看错题本和公式速记：旋转体、反常积分、F(b)−F(a)、变上限链式因子。明天8:00数分 N108，早睡。</p></div>
+<div class="formula"><h4>公式速记</h4><p>垫圈/壳层/p判别/变上限求导 四件套</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-11-2-p0" data-subject="数学分析" data-text="口头复述：壳层法公式和2πx的来历。 晚：数分错题本1节，早睡">
+<div class="meta">数学分析 · 晚：数分错题本1节，早睡 · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 口头复述：壳层法公式和2πx的来历。</p>
+<details><summary>提示</summary><p>垫圈/壳层/p判别/变上限求导 四件套</p></details>
+<details><summary>关键步骤</summary><p>V=2π∫x·f(x)dx，2πx 是竖条绕轴转成的圆筒周长。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>V=2π∫x·f(x)dx，2πx 是竖条绕轴转成的圆筒周长。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-11-2-p1" data-subject="数学分析" data-text="口头复述 p 判别两个方向。 晚：数分错题本1节，早睡">
+<div class="meta">数学分析 · 晚：数分错题本1节，早睡 · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 口头复述 p 判别两个方向。</p>
+<details><summary>提示</summary><p>垫圈/壳层/p判别/变上限求导 四件套</p></details>
+<details><summary>关键步骤</summary><p>无穷远 p>1 收敛；瑕点 p<1 收敛。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>无穷远 p>1 收敛；瑕点 p<1 收敛。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>今晚不做新难题</li></ul></div>
+</article></section><section class="day" id="day-2027-01-12" data-date="2027-01-12">
+<h2>2027-01-12 周二 <small>考试日：数学分析，晚线代公式</small></h2><article class="card session" id="2027-01-12-0" data-subject="考试" data-high="0" data-text="08:00 数学分析 N108 考试">
+<header><label class="done"><input type="checkbox" data-done="2027-01-12-0"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第1节 · 考试：08:00 数学分析 N108</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>填空拼准，解答写框架。定积分每题先写 F(b)−F(a)；旋转体先画区域图分清垫圈/壳层。</p></div>
+<div class="formula"><h4>公式速记</h4><p>先易后难，证明压轴最后</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-12-0-p0" data-subject="考试" data-text="考前默念三条自检。 08:00 数学分析 N108">
+<div class="meta">考试 · 08:00 数学分析 N108 · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 考前默念三条自检。</p>
+<details><summary>提示</summary><p>先易后难，证明压轴最后</p></details>
+<details><summary>关键步骤</summary><p>F(b)−F(a)框架；半径平方；p判别方向。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>F(b)−F(a)框架；半径平方；p判别方向。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>漏减下限、半径漏平方</li></ul></div>
+</article><article class="card session" id="2027-01-12-1" data-subject="休息" data-high="0" data-text="下午休息 休息">
+<header><label class="done"><input type="checkbox" data-done="2027-01-12-1"> 完成</label>
+<span class="tag tag-缓冲">缓冲</span>
+<h3>第2节 · 休息：下午休息</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>考完数分下午休息，不对答案。晚上只看线代公式。</p></div>
+<div class="formula"><h4>公式速记</h4><p>不对答案，保心态</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-12-1-p0" data-subject="休息" data-text="休息确认：睡午觉/散步，不刷题。 下午休息">
+<div class="meta">休息 · 下午休息 · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 休息确认：睡午觉/散步，不刷题。</p>
+<details><summary>提示</summary><p>不对答案，保心态</p></details>
+<details><summary>关键步骤</summary><p>打勾即可。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>打勾即可。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>对答案影响后面科目</li></ul></div>
+</article><article class="card session" id="2027-01-12-2" data-subject="线性代数" data-high="0" data-text="晚：线代公式+错题1节 线性代数">
+<header><label class="done"><input type="checkbox" data-done="2027-01-12-2"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第3节 · 线性代数：晚：线代公式+错题1节</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>整链默写一遍：特征值→特征向量→正交化→单位化→P→对角阵；二次型交叉项劈一半；方程组通解结构。</p></div>
+<div class="formula"><h4>公式速记</h4><p>整链四步+通解结构</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-12-2-p0" data-subject="线性代数" data-text="默写整链四步和每步公式。 晚：线代公式+错题1节">
+<div class="meta">线性代数 · 晚：线代公式+错题1节 · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 默写整链四步和每步公式。</p>
+<details><summary>提示</summary><p>整链四步+通解结构</p></details>
+<details><summary>关键步骤</summary><p>①|A−λE|=0 ②(A−λE)x=0 ③正交化 ④单位化拼P，P⁻¹AP=diag(λ)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>①|A−λE|=0 ②(A−λE)x=0 ③正交化 ④单位化拼P，P⁻¹AP=diag(λ)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>单位化漏除模长</li></ul></div>
+</article></section><section class="day" id="day-2027-01-13" data-date="2027-01-13">
+<h2>2027-01-13 周三 <small>线代错题重做 + 机试模板默写</small></h2><article class="card session" id="2027-01-13-0" data-subject="线性代数" data-high="0" data-text="线代往年题错题重做（一） 线性代数">
+<header><label class="done"><input type="checkbox" data-done="2027-01-13-0"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第1节 · 线性代数：线代往年题错题重做（一）</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>限时50分钟：特征值整链完整做一遍（用新矩阵），步骤写全。</p></div>
+<div class="formula"><h4>公式速记</h4><p>整链限时，步骤分行</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-13-0-p0" data-subject="线性代数" data-text="A=[[3,1],[1,3]]，求正交矩阵 P 使 P⁻¹AP 对角。 线代往年题错题重做（一）">
+<div class="meta">线性代数 · 线代往年题错题重做（一） · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> A=[[3,1],[1,3]]，求正交矩阵 P 使 P⁻¹AP 对角。</p>
+<details><summary>提示</summary><p>整链限时，步骤分行</p></details>
+<details><summary>关键步骤</summary><p>λ=4→(1,1)/√2，λ=2→(1,−1)/√2，P=[[1/√2,1/√2],[1/√2,−1/√2]]，对角 diag(4,2)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>λ=4→(1,1)/√2，λ=2→(1,−1)/√2，P=[[1/√2,1/√2],[1/√2,−1/√2]]，对角 diag(4,2)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-13-0-p1" data-subject="线性代数" data-text="f=3x₁²+3x₂²+2x₁x₂ 化标准形。 线代往年题错题重做（一）">
+<div class="meta">线性代数 · 线代往年题错题重做（一） · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> f=3x₁²+3x₂²+2x₁x₂ 化标准形。</p>
+<details><summary>提示</summary><p>整链限时，步骤分行</p></details>
+<details><summary>关键步骤</summary><p>A=[[3,1],[1,3]]，λ=4,2，标准形 4y₁²+2y₂²。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>A=[[3,1],[1,3]]，λ=4,2，标准形 4y₁²+2y₂²。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>P列顺序与对角元对应</li></ul></div>
+</article><article class="card session" id="2027-01-13-1" data-subject="线性代数" data-high="0" data-text="线代往年题错题重做（二） 线性代数">
+<header><label class="done"><input type="checkbox" data-done="2027-01-13-1"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第2节 · 线性代数：线代往年题错题重做（二）</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>方程组+行列式限时。含参数讨论写清临界值。</p></div>
+<div class="formula"><h4>公式速记</h4><p>r(A) vs r(A|b) 判有解</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-13-1-p0" data-subject="线性代数" data-text="行列式 |1 2; 3 4| 与逆矩阵（限时2分钟）。 线代往年题错题重做（二）">
+<div class="meta">线性代数 · 线代往年题错题重做（二） · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 行列式 |1 2; 3 4| 与逆矩阵（限时2分钟）。</p>
+<details><summary>提示</summary><p>r(A) vs r(A|b) 判有解</p></details>
+<details><summary>关键步骤</summary><p>行列式 −2；逆 [[−2,1],[3/2,−1/2]]。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>行列式 −2；逆 [[−2,1],[3/2,−1/2]]。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-13-1-p1" data-subject="线性代数" data-text="x+y+z=3, x−y=0 的通解。 线代往年题错题重做（二）">
+<div class="meta">线性代数 · 线代往年题错题重做（二） · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> x+y+z=3, x−y=0 的通解。</p>
+<details><summary>提示</summary><p>r(A) vs r(A|b) 判有解</p></details>
+<details><summary>关键步骤</summary><p>y=x，z=3−2x。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>y=x，z=3−2x。特解(0,0,3)，基础解系(1,1,−2)，通解=(0,0,3)+t(1,1,−2)。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>参数临界值漏讨论</li></ul></div>
+</article><article class="card session" id="2027-01-13-2" data-subject="机试" data-high="1" data-text="机试模板默写：栈/计数/二分 机试">
+<header><label class="done"><input type="checkbox" data-done="2027-01-13-2"> 完成</label>
+<span class="tag tag-必做">必做</span><span class="tag tag-high">高频</span>
+<h3>第3节 · 机试：机试模板默写：栈/计数/二分</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>三个模板纸上默写核心代码，对照检查。明天线代考完下午机试模拟。</p></div>
+<div class="formula"><h4>公式速记</h4><p>识别信号三条默念</p></div>
+<pre><code>// 计数进位默写检查版
+for (int x = 0; x &lt;= 200099; x++) {
+    cnt[x + 1] += cnt[x] / 2;
+    if (cnt[x] % 2 == 1) {
+        ans = x;
+    }
+}
+printf("%d\n", ans);</code></pre>
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-13-2-p0" data-subject="机试" data-text="默念识别信号：相邻消去→？相同合并→？求最小且越大越容易→？ 机试模板默写：栈/计数/二分">
+<div class="meta">机试 · 机试模板默写：栈/计数/二分 · 考前 · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 默念识别信号：相邻消去→？相同合并→？求最小且越大越容易→？</p>
+<details><summary>提示</summary><p>识别信号三条默念</p></details>
+<details><summary>关键步骤</summary><p>栈；计数进位；二分答案+模拟。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>栈；计数进位；二分答案+模拟。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>二分配套不混</li></ul></div>
+</article></section><section class="day" id="day-2027-01-14" data-date="2027-01-14">
+<h2>2027-01-14 周四 <small>考试日：线性代数，下午机试模拟</small></h2><article class="card session" id="2027-01-14-0" data-subject="考试" data-high="0" data-text="08:00 线性代数 S118 考试">
+<header><label class="done"><input type="checkbox" data-done="2027-01-14-0"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第1节 · 考试：08:00 线性代数 S118</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>特征值大题步骤写全，二次型交叉项劈一半，方程组先判有解再写通解。</p></div>
+<div class="formula"><h4>公式速记</h4><p>整链四步，步骤分</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-14-0-p0" data-subject="考试" data-text="考前默念整链四步。 08:00 线性代数 S118">
+<div class="meta">考试 · 08:00 线性代数 S118 · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 考前默念整链四步。</p>
+<details><summary>提示</summary><p>整链四步，步骤分</p></details>
+<details><summary>关键步骤</summary><p>求λ→求方向→正交化→单位化拼P。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>求λ→求方向→正交化→单位化拼P。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>单位化、顺序对应</li></ul></div>
+</article><article class="card session" id="2027-01-14-1" data-subject="机试" data-high="0" data-text="下午：机试限时模拟1套 机试">
+<header><label class="done"><input type="checkbox" data-done="2027-01-14-1"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第2节 · 机试：下午：机试限时模拟1套</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>限时做字符串去重+矩阵池化+计数进位三题，写完自测样例和边界（空串、非方阵、全相同数）。</p></div>
+<div class="formula"><h4>公式速记</h4><p>自测：样例+边界+非方阵</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-14-1-p0" data-subject="机试" data-text="全相同数进位自测：n=4，数列 5 5 5 5，最大数？ 下午：机试限时模拟1套">
+<div class="meta">机试 · 下午：机试限时模拟1套 · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 全相同数进位自测：n=4，数列 5 5 5 5，最大数？</p>
+<details><summary>提示</summary><p>自测：样例+边界+非方阵</p></details>
+<details><summary>关键步骤</summary><p>两个5→6，两个6→7，答案7。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>两个5→6，两个6→7，答案7。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-14-1-p1" data-subject="机试" data-text="字符串去重边界：空串、单字符、全相同，程序会怎样？ 下午：机试限时模拟1套">
+<div class="meta">机试 · 下午：机试限时模拟1套 · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题2.</b> 字符串去重边界：空串、单字符、全相同，程序会怎样？</p>
+<details><summary>提示</summary><p>自测：样例+边界+非方阵</p></details>
+<details><summary>关键步骤</summary><p>空串只输出换行；单字符输出本身；全相同只输出一个。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>空串只输出换行；单字符输出本身；全相同只输出一个。visited 清零保证多组正确。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>多组数据清零</li><li>long long %lld</li></ul></div>
+</article><article class="card session" id="2027-01-14-2" data-subject="机试" data-high="0" data-text="晚：只看易错点清单 机试">
+<header><label class="done"><input type="checkbox" data-done="2027-01-14-2"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第3节 · 机试：晚：只看易错点清单</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>30秒扫描清单默念三遍，早睡。明天10:40机试 N113，提前到。</p></div>
+<div class="formula"><h4>公式速记</h4><p>格式符/函数名/循环等号/行列上界/溢出/清零</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-14-2-p0" data-subject="机试" data-text="默念30秒扫描六项。 晚：只看易错点清单">
+<div class="meta">机试 · 晚：只看易错点清单 · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 默念30秒扫描六项。</p>
+<details><summary>提示</summary><p>格式符/函数名/循环等号/行列上界/溢出/清零</p></details>
+<details><summary>关键步骤</summary><p>格式符、函数名、循环等号、行列上界、溢出、清零。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>格式符、函数名、循环等号、行列上界、溢出、清零。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>今晚不写新题</li></ul></div>
+</article></section><section class="day" id="day-2027-01-15" data-date="2027-01-15">
+<h2>2027-01-15 周五 <small>考试日：计算导论机试 N113 10:40</small></h2><article class="card session" id="2027-01-15-0" data-subject="机试" data-high="0" data-text="考前：模板与扫描清单 机试">
+<header><label class="done"><input type="checkbox" data-done="2027-01-15-0"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第1节 · 机试：考前：模板与扫描清单</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>提前到考场。开题先看数据范围定类型（long long？数组大小？），识别信号定套路：相邻消去→栈，相同合并/计票→计数，字符串→去重/模拟，矩阵→rows/cols，求最小且单调→二分答案。</p></div>
+<div class="formula"><h4>公式速记</h4><p>先看范围，再定套路，最后写代码</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-15-0-p0" data-subject="机试" data-text="默念五条识别信号。 考前：模板与扫描清单">
+<div class="meta">机试 · 考前：模板与扫描清单 · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 默念五条识别信号。</p>
+<details><summary>提示</summary><p>先看范围，再定套路，最后写代码</p></details>
+<details><summary>关键步骤</summary><p>栈消去、计数进位、字符串去重、矩阵遍历、二分答案。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>栈消去、计数进位、字符串去重、矩阵遍历、二分答案。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>没看数据范围就开 int 溢出</li></ul></div>
+</article><article class="card session" id="2027-01-15-1" data-subject="考试" data-high="0" data-text="10:40 机试 N113 考试">
+<header><label class="done"><input type="checkbox" data-done="2027-01-15-1"> 完成</label>
+<span class="tag tag-必做">必做</span>
+<h3>第2节 · 考试：10:40 机试 N113</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>函数题先补全再测，编程题先写样例自测。交卷前每题30秒扫：格式符、函数名、循环等号、行列上界。</p></div>
+<div class="formula"><h4>公式速记</h4><p>交卷前30秒扫每题</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-15-1-p0" data-subject="考试" data-text="交卷前自检清单打勾。 10:40 机试 N113">
+<div class="meta">考试 · 10:40 机试 N113 · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 交卷前自检清单打勾。</p>
+<details><summary>提示</summary><p>交卷前30秒扫每题</p></details>
+<details><summary>关键步骤</summary><p>逐题扫完再交。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>逐题扫完再交。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>printf("n") 这类手滑</li></ul></div>
+</article><article class="card session" id="2027-01-15-2" data-subject="休息" data-high="0" data-text="考完：收官 休息">
+<header><label class="done"><input type="checkbox" data-done="2027-01-15-2"> 完成</label>
+<span class="tag tag-缓冲">缓冲</span>
+<h3>第3节 · 休息：考完：收官</h3><span class="mins">50分钟</span></header>
+<div class="teach"><h4>目标与知识点</h4><p>期末结束。进度和错题记录保留在本站 localStorage，可导出备份。寒假蓝桥和选学内容（链表/模块化/文件）考后再排。</p></div>
+<div class="formula"><h4>公式速记</h4><p>导出进度备份</p></div>
+
+<div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-15-2-p0" data-subject="休息" data-text="导出本站进度备份了吗？ 考完：收官">
+<div class="meta">休息 · 考完：收官 · 考前 · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题1.</b> 导出本站进度备份了吗？</p>
+<details><summary>提示</summary><p>导出进度备份</p></details>
+<details><summary>关键步骤</summary><p>用页面底部导出按钮保存 JSON。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>用页面底部导出按钮保存 JSON。</p></details>
+<div class="markrow" role="group" aria-label="自评">
+<button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
+<span class="markstate"></span></div></div></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>别删浏览器数据前先导出</li></ul></div>
+</article></section>
+<section class="panel" id="cheat"><h2>考场速查（可打印）</h2><div class="cheat-sub"><h3>数学分析</h3><p><b>导数、微分与泰勒展开</b>：\(e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+o(x^3)\)；\(\sin x=x-\frac{x^3}{6}+o(x^3)\)；\(\cos x=1-\frac{x^2}{2}+o(x^2)\)；\(\ln(1+x)=x-\frac{x^2}{2}+o(x^2)\)；\(\frac1{1-x}=1+x+x^2+o(x^2)\)</p><p class="dim">易错：展开阶数不够：分母是几阶，分子至少展开到几阶；o(x^n) 不是一个数，是比 x^n 更高阶的小量，不能约掉乱算</p><p><b>不定积分与定积分计算（强制框架）</b>：\(\int_a^b f=F(b)-F(a)\)；换元必换限；分部积分 \(\int u\,dv=uv-\int v\,du\)</p><p class="dim">易错：换元不换限、或换限后又代回原变量重复算；∫ln x dx 的原函数是 x ln x − x，不是 (ln x)/2</p><p><b>旋转体体积：垫圈法（真题4/4）</b>：绕x轴：\(V=\pi\int_a^b f(x)^2dx\)；垫圈：\(V=\pi\int_a^b(R^2-r^2)dx\)；面积 \(A=\int_a^b|f-g|dx\)（别和体积混）</p><p class="dim">易错：半径要平方，漏平方是最常见错；上下曲线谁是 R 谁是 r：离轴远的是 R；积分限是区域的 x 范围，先求交点</p><p><b>旋转体体积：壳层法（绕 y 轴优先）</b>：壳层：\(V=2\pi\int_a^b x\,f(x)dx\)（绕y轴）；口诀：绕谁轴、切片垂直于谁用垫圈，平行于谁用壳层</p><p class="dim">易错：壳层法 x 是到旋转轴的距离，绕 x=1 转时距离是 |x−1|；高是竖条长度，上下两曲线时高=上−下</p><p><b>极值、拐点、渐近线（真题3/4）</b>：极值：f′变号；拐点：f″变号；水平渐近线 \(\lim_{x\to\infty}f(x)=c\)</p><p class="dim">易错：f′=0 的点不一定是极值，要看变号；拐点要写坐标 (x0,f(x0))，不只写 x0</p><p><b>变上限积分求导 + 反常积分判别</b>：\(\frac{d}{dx}\int_a^{\varphi(x)}f(t)dt=f(\varphi(x))\varphi'(x)\)；p判别：无穷远 p>1 收敛，瑕点 p<1 收敛</p><p class="dim">易错：变上限求导漏链式因子 φ′(x)；p判别两个方向记反</p><p><b>公式默写：积分与微分方程</b>：可分离：\(\int\frac{dy}{h(y)}=\int g(x)dx\)；一阶线性通解公式见讲解</p><p class="dim">易错：分离变量时漏掉 h(y)=0 的常数解；通解漏 +C</p><p><b>数分模拟（一）：填空限时</b>：填空先想套路再动笔：等价无穷小、泰勒、p判别、变上限</p><p class="dim">易错：填空算对过程写错答案：最后检查符号和系数</p><p><b>数分模拟（二）：解答大题</b>：大题先写公式框架再计算，算错不全丢</p><p class="dim">易错：跳步导致一步错全题错；关键步分行写</p><p><b>晚：数分错题本1节，早睡</b>：垫圈/壳层/p判别/变上限求导 四件套</p><p class="dim">易错：今晚不做新难题</p></div><div class="cheat-sub"><h3>线性代数</h3><p><b>向量组与线性方程组</b>：通解 = 特解 + \(k_1\xi_1+\cdots+k_{n-r}\xi_{n-r}\)；有解 ⟺ \(r(A)=r(A|b)\)；唯一解 ⟺ \(r(A)=n\)</p><p class="dim">易错：通解漏写特解，或把特解也乘系数 k；自由变量选完要逐个令一个为1、其余为0求基础解系</p><p><b>特征值与特征向量（整链第一环）</b>：\(|A-\lambda E|=0\) 求 λ；\((A-\lambda E)x=0\) 求方向；实对称矩阵特征值全实数、不同 λ 的特征向量正交</p><p class="dim">易错：特征向量不能是零向量，写通解时系数 k≠0；重特征值要看 (A−λE)x=0 的基础解系个数够不够</p><p><b>特征值整链：正交对角化</b>：\(P^{-1}AP=\mathrm{diag}(\lambda_1,\dots,\lambda_n)\)；P 列顺序 ↔ 对角元顺序；正交矩阵 \(P^{-1}=P^T\)</p><p class="dim">易错：单位化漏除模长；P 的列和对角元顺序对不上；重特征值时同 λ 向量要正交化，不能直接拼</p><p><b>二次型化标准形</b>：交叉项系数/2 放 A 的非对角；标准形系数=特征值；正定 ⟺ λ 全>0</p><p class="dim">易错：交叉项忘劈一半，A 写成 [[2,2],[2,2]] 就全错；标准形写成 λ 的平方</p><p><b>概念题自测：行列式与逆矩阵</b>：2阶逆：\(\begin{pmatrix}a&b\\c&d\end{pmatrix}^{-1}=\frac1{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}\)</p><p class="dim">易错：行列式某行乘 k 只乘一次，矩阵乘 k 是每行都乘；伴随矩阵要转置</p><p><b>线代错题重做：方程组结构</b>：有解 ⟺ r(A)=r(A|b)；通解结构默写</p><p class="dim">易错：含参数题漏讨论临界值；基础解系个数写错</p><p><b>晚：线代公式+错题1节</b>：整链四步+通解结构</p><p class="dim">易错：单位化漏除模长</p><p><b>线代往年题错题重做（一）</b>：整链限时，步骤分行</p><p class="dim">易错：P列顺序与对角元对应</p><p><b>线代往年题错题重做（二）</b>：r(A) vs r(A|b) 判有解</p><p class="dim">易错：参数临界值漏讨论</p></div><div class="cheat-sub"><h3>机试</h3><p><b>机考错题重做：栈消去 + 计数进位</b>：栈：与栈顶配对则 pop，否则 push；进位：\(cnt[x+1] \mathrel{+}= cnt[x]/2\)，扫描上界要留到 200099（n、ai≤200000 还会继续进位）</p><p class="dim">易错：计数进位输出的是最大盒子编号 anx，不是 cnt[anx]（你上次错在这里）；扫描上界 200003 不够，进位能一路涨上去；栈题别用反复标记删除，会超时</p><p><b>栈限时2题（保底模板）</b>：配对类问题统一套路：栈顶配对则弹，否则入栈/判错</p><p class="dim">易错：空栈时来右括号要先判空再取栈顶，防越界；最后忘了检查栈是否为空</p><p><b>机试模拟：字符串去重 + 矩阵遍历</b>：去重：visited 标记+首次输出；矩阵：rows/cols 分开，非方阵自测</p><p class="dim">易错：visited 数组没清零（多组数据时）；池化窗口边界写成 i<rows 越界</p><p><b>机考易错点清单过一遍</b>：提交前30秒扫：格式符/函数名/循环等号/行列上界/溢出/清零</p><p class="dim">易错：long long 用 %d 输出（账本错过）；strcmp 比较字符串用 == 代替</p><p><b>二分答案+模拟：游戏通关重做</b>：check 模拟：补给 min(U,h+a)；伤害 h<U/2 时扣 2|a| 否则扣 |a|；h<0 失败</p><p class="dim">易错：半血条件是严格低于 U/2，等于不翻倍；补给封顶 U 别漏；2*a[i] 乘号别漏（上次的错）</p><p><b>机试模板默写：栈/计数/二分</b>：识别信号三条默念</p><p class="dim">易错：二分配套不混</p><p><b>下午：机试限时模拟1套</b>：自测：样例+边界+非方阵</p><p class="dim">易错：多组数据清零；long long %lld</p><p><b>晚：只看易错点清单</b>：格式符/函数名/循环等号/行列上界/溢出/清零</p><p class="dim">易错：今晚不写新题</p><p><b>考前：模板与扫描清单</b>：先看范围，再定套路，最后写代码</p><p class="dim">易错：没看数据范围就开 int 溢出</p></div><div class="cheat-sub"><h3>混合小测</h3><p><b>30分钟混合小测（数分+线代）</b>：定积分先写 \(F(b)-F(a)\) 框架；特征值先解 \(|A-\lambda E|=0\)</p><p class="dim">易错：漏减下限（账本里错过两次）；凑微分漏链式因子</p></div><div class="cheat-sub"><h3>错题回顾</h3><p><b>错题账本到期项过一遍</b>：识别信号：相邻消去→栈；相同合并→计数进位；求最小值且越大越容易→二分答案+模拟</p><p class="dim">易错：只看不说不算复习，要能自己讲出来；粗心错不是不会，是提交前没扫</p></div><div class="cheat-sub"><h3>英语</h3><p><b>阅读精读限时 + 词汇</b>：定位词→原文句→同义改写；写作120–180词/30分钟，模板提前背2篇</p><p class="dim">易错：凭印象选，不回原文定位；在一道题上耗超过3分钟，先跳过</p><p><b>听力Section C + 阅读</b>：听前扫选项预测；转折后是重点；阅读定位同义改写</p><p class="dim">易错：听力边听边纠结上一题；阅读选项原词陷阱</p><p><b>英语模拟：阅读+写作限时</b>：写作：观点—理由1+例—理由2+例—结论；120–180词</p><p class="dim">易错：写作超时挤占阅读时间；模板句和内容脱节、语法错误连篇</p><p><b>作文模板默写 + 听力热身</b>：模板：背景—观点—理由×2—结论；现象类：描述—原因—建议</p><p class="dim">易错：今晚别刷新题，保状态</p></div><div class="cheat-sub"><h3>周测</h3><p><b>周测（一）：数分+线代混合，限时50分钟</b>：先易后难，卡住超过8分钟先跳</p><p class="dim">易错：周测错题不归类等于白测</p><p><b>周测（二）：机试模板默写，限时50分钟</b>：二分答案模板：lo 不可行、hi 可行，mid=(lo+hi)/2，可行则 hi=mid 否则 lo=mid+1（按题意调整）</p><p class="dim">易错：二分两套配套不能混：区间写法和更新规则要配套；模拟函数里血量封顶 U、半血伤害翻倍别漏</p></div><div class="cheat-sub"><h3>错题归类</h3><p><b>周测错题归类，排第二周重点</b>：错因四类：概念/计算/审题/方法；先补方法不会，再治计算失误</p><p class="dim">易错：把方法不会误记成粗心，下周还会错</p></div><div class="cheat-sub"><h3>思政</h3><p><b>思政提纲过一遍划重点</b>：先框架后细节；核心论断+关键词</p><p class="dim">易错：逐字背诵性价比低，记关键词自己组织语言</p><p><b>思政背诵：核心论断+关键词</b>：关键词记忆法，不逐字背</p><p class="dim">易错：熬夜背思政挤占睡眠，明天两科</p></div></section>
+<p class="dim">排期留缓冲：1月1日、1月10日轻量；考前48小时不塞新章节，只回炉错题与速记。最后一晚只看清单。后续增量：改 content.py 跑 build.py 重新生成，只替换 review/index.html，不动 lanqiao/ptroj。</p>
+</div>
+<script>
+const EXAMS=[["英语", "2027-01-11", "08:00", "N105"], ["思政", "2027-01-11", "13:30", "N118"], ["数学分析I", "2027-01-12", "08:00", "N108"], ["线性代数", "2027-01-14", "08:00", "S118"], ["计算导论机试", "2027-01-15", "10:40", "N113"]], DATES=["2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08", "2027-01-09", "2027-01-10", "2027-01-11", "2027-01-12", "2027-01-13", "2027-01-14", "2027-01-15"];
+const KEY='review_progress_v1';
+let state=JSON.parse(localStorage.getItem(KEY)||'{"done":{},"marks":{}}');
+const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let cur=DATES.includes(todayStr())?todayStr():(todayStr()<DATES[0]?DATES[0]:DATES[DATES.length-1]);
+function showDay(){document.body.classList.remove('showall');
+document.querySelectorAll('.day').forEach(el=>el.classList.toggle('show',el.dataset.date===cur));
+document.getElementById('datepick').value=cur;renderToday();window.scrollTo(0,0)}
+function daysLeft(ds){return Math.ceil((new Date(ds+'T00:00:00')-new Date(todayStr()+'T00:00:00'))/864e5)}
+document.getElementById('exams').innerHTML=EXAMS.map(e=>{
+const n=daysLeft(e[1]);return `<div class="exam"><b>${e[0]}</b><br>${e[1].slice(5)} ${e[2]} · ${e[3]}<br><span class="cd">${n>0?'还剩 '+n+' 天':n===0?'就是今天':'已考完'}</span></div>`}).join('');
+function renderToday(){
+const day=document.querySelector(`#day-${cur}`);
+const titles=[...day.querySelectorAll('.session h3')].map(h=>h.textContent);
+document.getElementById('today-info').innerHTML='<b>'+cur+'</b> 三节：<ol>'+titles.map(t=>'<li>'+t+'</li>').join('')+'</ol>先清昨日错题（见回炉清单），再做必做节，选做有余力再做。';
+const sessions=document.querySelectorAll('.session'),done=Object.values(state.done).filter(Boolean).length;
+const marks=Object.values(state.marks),ok=marks.filter(m=>m==='ok').length;
+const bySub={};sessions.forEach(s=>{const k=s.dataset.subject;bySub[k]=bySub[k]||[0,0];bySub[k][1]++;if(state.done[s.id])bySub[k][0]++});
+document.getElementById('stats').innerHTML='覆盖率 '+done+'/'+sessions.length+' 节（'+Object.entries(bySub).map(([k,v])=>k+' '+v[0]+'/'+v[1]).join(' · ')+'）<br>自测掌握度 '+(marks.length?Math.round(ok/marks.length*100)+'%（会了 '+ok+'/'+marks.length+'）':'尚未自评')+' · 待重做 '+marks.filter(m=>m!=='ok').length+' 题';
+document.getElementById('prog').value=sessions.length?done/sessions.length*100:0;
+const bad=Object.entries(state.marks).filter(([,m])=>m!=='ok');
+document.getElementById('relist').innerHTML=bad.length?'<ul>'+bad.map(([pid,m])=>{
+const p=document.querySelector(`[data-pid="${pid}"]`);return '<li>['+(m==='wrong'?'错了':'模糊')+'] '+(p?p.querySelector('.meta').textContent+' '+p.querySelector('.q').textContent.slice(0,60):pid)+'</li>'}).join('')+'</ul>':'暂无。做完题记得自评，模糊/错了会自动进这里。';
+}
+document.querySelectorAll('[data-done]').forEach(cb=>{cb.checked=!!state.done[cb.dataset.done];
+cb.onchange=()=>{state.done[cb.dataset.done]=cb.checked;save();renderToday()}});
+document.querySelectorAll('.prob').forEach(p=>{
+const pid=p.dataset.pid;
+const paint=()=>{p.querySelectorAll('[data-mark]').forEach(b=>b.className=state.marks[pid]===b.dataset.mark?'on-'+b.dataset.mark:'');
+p.querySelector('.markstate').textContent=state.marks[pid]?'已标：'+{ok:'会了',fuzzy:'模糊',wrong:'错了'}[state.marks[pid]]:''};
+p.querySelectorAll('[data-mark]').forEach(b=>b.onclick=()=>{state.marks[pid]=b.dataset.mark;save();paint();renderToday()});
+paint()});
+document.getElementById('prev').onclick=()=>{const i=DATES.indexOf(cur);if(i>0){cur=DATES[i-1];showDay()}};
+document.getElementById('next').onclick=()=>{const i=DATES.indexOf(cur);if(i<DATES.length-1){cur=DATES[i+1];showDay()}};
+document.getElementById('datepick').onchange=e=>{if(DATES.includes(e.target.value)){cur=e.target.value;showDay()}};
+document.getElementById('all').onclick=()=>document.body.classList.toggle('showall');
+document.getElementById('exammode').onclick=e=>{document.body.classList.toggle('exam-mode');
+e.target.textContent=document.body.classList.contains('exam-mode')?'退出考前模式':'考前模式'};
+function applyFilter(){const q=document.getElementById('search').value.trim(),f=document.getElementById('filter').value;
+if(q||f)document.body.classList.add('showall');
+document.querySelectorAll('.session').forEach(s=>{
+let vis=!q||s.textContent.includes(q);
+if(f&&['wrong','fuzzy'].includes(f))vis=vis&&[...s.querySelectorAll('.prob')].some(p=>state.marks[p.dataset.pid]===f);
+else if(f)vis=vis&&s.dataset.subject===f;
+s.style.display=vis?'':'none'})}
+document.getElementById('search').oninput=applyFilter;
+document.getElementById('filter').onchange=applyFilter;
+document.getElementById('export').onclick=()=>{const a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));
+a.download='review-progress.json';a.click()};
+document.getElementById('import').onchange=e=>{const file=e.target.files[0];if(!file)return;
+file.text().then(t=>{state=JSON.parse(t);save();location.reload()})};
+showDay();
+window.addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,
+{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'$$',right:'$$',display:true}],throwOnError:false})});
+</script></body></html>
