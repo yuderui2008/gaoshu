@@ -219,6 +219,15 @@ pre code{font-family:inherit}
 .prob{background:var(--prob-bg);border:1px solid var(--border);border-radius:14px;
   padding:14px 16px 12px;margin:12px 0}
 .meta{font-size:11.5px;color:var(--text2);letter-spacing:.01em}
+.diff{font-weight:700;border-radius:999px;padding:1px 8px;font-size:11px}
+.diff-基础{background:#dcf5e3;color:#166534}
+.diff-进阶{background:#fef0c7;color:#92400e}
+.diff-真题难度{background:#ffe1e1;color:#b91c1c}
+@media (prefers-color-scheme:dark){
+  .diff-基础{background:#12301e;color:#4ade80}
+  .diff-进阶{background:#3a2f10;color:#fcd34d}
+  .diff-真题难度{background:#3d1a1a;color:#fca5a5}
+}
 .q{font-size:16px;margin:6px 0 10px;line-height:1.7}
 .q b{color:var(--sc,var(--accent))}
 details{margin:7px 0;border:1px solid var(--border);border-radius:11px;background:var(--surface);overflow:hidden}
@@ -228,7 +237,8 @@ summary::-webkit-details-marker{display:none}
 summary::before{content:"▸";transition:transform .18s;font-size:12px}
 details[open ] summary::before{transform:rotate(90deg)}
 details[open ] summary{border-bottom:1px dashed var(--border)}
-details p{padding:4px 14px 10px;margin:4px 0}
+details p{padding:4px 14px 10px;margin:4px 0;white-space:pre-wrap;word-break:break-word}
+.teach p,.formula p{white-space:pre-wrap}
 .markrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .markrow button{flex:1 1 84px;min-height:44px;font-size:14.5px}
 .markrow button[data-mark="ok"]{border-color:#86d8a4;color:#15803d}
