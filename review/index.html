@@ -380,7 +380,7 @@ details summary{min-height:38px;padding:8px 13px}
 <button type="button" id="exammode-nav">考前模式</button><a href="#cheat">速查</a>
 </nav>
 <header class="hero" id="top"><h1>期末复习 · 一站式教练</h1>
-<p>一个页面放下全部内容，分板块往下刷。每天3节×50分钟，共241题分基础102/进阶84/真题难度55三档，先做题后看折叠答案；标「模糊/错了」的题自动进回炉清单。内容为自整理摘要，考点频次据 <a href="https://byrdocs.org/?c=all">BYR Docs</a> 真题分析，题目自编不照抄原题。自用不推广。</p></header>
+<p>一个页面放下全部内容，分板块往下刷。每天3节×50分钟，共241题分基础102/进阶85/真题难度54三档，先做题后看折叠答案；标「模糊/错了」的题自动进回炉清单。内容为自整理摘要，考点频次据 <a href="https://byrdocs.org/?c=all">BYR Docs</a> 真题分析，题目自编不照抄原题。自用不推广。</p></header>
 
 <section class="block" id="countdown">
 <div class="block-head"><span class="block-no">1</span><h2>考试倒计时</h2><span class="block-desc">五科日期 · 时间 · 教室</span></div>
@@ -1028,7 +1028,7 @@ printf("%d\n", ans);</code></pre>
 <div class="stitle"><h3>第1节 · 周测：周测（一）：数分+线代混合，限时50分钟</h3>
 <div class="schips"><span class="subj">周测</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟 · 7题（基础→进阶→真题难度）</span></div></div>
 <label class="done"><input type="checkbox" data-done="2027-01-03-0"> 完成</label></header>
-<div class="teach"><h4>目标与知识点</h4><p>周测不看书、不看答案：50分钟先做题1–4，有余力再做题5–7（进阶/真题难度）。目的是暴露问题，不是刷分。题6的区域见下方示意图（只标区域与旋转轴，不给公式）。</p><div class="svgbox"><svg viewBox="0 0 320 195" role="img" aria-label="曲线 y=根号x 下方区域示意图" style="max-width:340px;width:100%">
+<div class="teach"><h4>目标与知识点</h4><p>周测不看书、不看答案：50分钟先做题1–4，有余力再做题5–7（进阶/真题难度）。目的是暴露问题，不是刷分。题6的区域见下方示意图（只标区域与旋转轴，不给公式）。题5反常积分1月6日、题6壳层法明天（1月4日）才正式讲：今天做不出只标「方法不会」，不算欠账、不占第二周机动节——周测是探底，不是提前考试。</p><div class="svgbox"><svg viewBox="0 0 320 195" role="img" aria-label="曲线 y=根号x 下方区域示意图" style="max-width:340px;width:100%">
 <rect width="320" height="195" fill="#fff7ed"/>
 <line x1="50" y1="160" x2="300" y2="160" stroke="#334155" stroke-width="2"/>
 <line x1="50" y1="160" x2="50" y2="20" stroke="#c2410c" stroke-width="3"/>
@@ -1118,7 +1118,7 @@ printf("%d\n", ans);</code></pre>
 <div class="stitle"><h3>第2节 · 周测：周测（二）：机试模板默写，限时50分钟</h3>
 <div class="schips"><span class="subj">周测</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟 · 6题（基础→进阶→真题难度）</span></div></div>
 <label class="done"><input type="checkbox" data-done="2027-01-03-1"> 完成</label></header>
-<div class="teach"><h4>目标与知识点</h4><p>不看任何资料，纸上默写三个模板的核心代码：栈消去、计数进位、二分答案。写完对照本节答案检查。</p><p>识别信号表（先认信号，再套模板）：</p><p>相邻消去/配对/连锁 → 栈：只和栈顶比，配上就弹，否则入栈；反复扫描删除必超时。</p><p>两个相同 x 合并成 x+1 → 计数进位：cnt[i+1]+=cnt[i]/2，cnt[i]%=2，扫描上界留余量，输出最大编号不是 cnt 值。</p><p>求最小/最大且越大（小）越容易 → 二分答案+模拟：先一句话证单调，再写 check(mid)，可行收 hi、不可行抬 lo。</p><p>去重保序/首次出现 → visited 数组：seen[c] 判首次，多组数据每组清零。</p><p>单词统计 → 状态机切词：空格→非空格跳变才计数，别数空格个数。</p><p>矩阵窗口/池化/转置 → 行列分清：行循环 rows、列循环 cols，拿 2x3 非方阵自测，窗口上界 i+1&lt;rows。</p><p>计票/频次第一 → cnt 计数+严格大于更新：并列取小用 &gt;，废票先过滤。</p><p>粗心扫描六项：格式符 %lld、"\n" 不是 "n"、循环 i&lt;n、rows/cols、乘法加 LL、数组清零。</p></div>
+<div class="teach"><h4>目标与知识点</h4><p>不看任何资料，纸上默写。50分钟路线：必做题1栈消去、题2二分答案、题4计数进位（三模板约25分钟）+ 题5矩阵行列自测（约10分钟，你机考丢分处）；剩下时间题3字符串函数、题6概念选择二选一选做。写完对照本节答案检查。</p><p>识别信号表（先认信号，再套模板）：</p><p>相邻消去/配对/连锁 → 栈：只和栈顶比，配上就弹，否则入栈；反复扫描删除必超时。</p><p>两个相同 x 合并成 x+1 → 计数进位：cnt[i+1]+=cnt[i]/2，cnt[i]%=2，扫描上界留余量，输出最大编号不是 cnt 值。</p><p>求最小/最大且越大（小）越容易 → 二分答案+模拟：先一句话证单调，再写 check(mid)，可行收 hi、不可行抬 lo。</p><p>去重保序/首次出现 → visited 数组：seen[c] 判首次，多组数据每组清零。</p><p>单词统计 → 状态机切词：空格→非空格跳变才计数，别数空格个数。</p><p>矩阵窗口/池化/转置 → 行列分清：行循环 rows、列循环 cols，拿 2x3 非方阵自测，窗口上界 i+1&lt;rows。</p><p>计票/频次第一 → cnt 计数+严格大于更新：并列取小用 &gt;，废票先过滤。</p><p>粗心扫描六项：格式符 %lld、"\n" 不是 "n"、循环 i&lt;n、rows/cols、乘法加 LL、数组清零。</p></div>
 <div class="formula"><h4>公式速记</h4><p>二分答案模板：lo 不可行、hi 可行，mid=(lo+hi)/2，可行则 hi=mid 否则 lo=mid+1（按题意调整）</p></div>
 <pre><code>// 栈消去
 char st[100005];
@@ -1212,24 +1212,35 @@ printf("%lld\n", lo);</code></pre>
 边界：cnt 数组长度至少 MAXV+1（防 cnt[MAXV] 越界）；cnt 要用 long long 或 int 按 n 上限估，n 大时计数会超 int 吗先算一遍。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
-<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-03-1-p4" data-subject="周测" data-diff="真题难度" data-text="【模板默写】默写二分答案骨架：求最小可行值，check(x) 单调（x 越大越容易可行）。写出 lo、hi 初值原则和循环体。 周测（二）：机试模板默写，限时50分钟">
-<div class="meta">周测 · 周测（二）：机试模板默写，限时50分钟 · <span class="diff diff-真题难度">真题难度</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题5.</b> 【模板默写】默写二分答案骨架：求最小可行值，check(x) 单调（x 越大越容易可行）。写出 lo、hi 初值原则和循环体。</p>
-<details><summary>提示</summary><p>默写前先确认两件事：hi 本身必须保证 check(hi) 为真，mid 要用防溢出写法；再想可行时该收哪一界才能逼近最小可行值。</p></details>
-<details><summary>关键步骤</summary><p>lo 取答案下界、hi 取保证 check(hi) 为真的上界 → while(lo&lt;hi)：mid=lo+(hi-lo)/2，可行 hi=mid、不可行 lo=mid+1 → 输出 lo。</p></details>
-<details><summary>完整解答（先做后看）</summary><p>思路：不变式「lo 不可行（或答案下界）、hi 可行」，每步取中点，可行就把 hi 收下来，不可行就抬 lo。结束 lo==hi 即最小可行值。
-默写：
-    long long lo = 1, hi = BIG;   /* hi 必须保证 check(hi) 为真 */
-    while (lo &lt; hi) {
-        long long mid = lo + (hi - lo) / 2;
-        if (check(mid)) {
-            hi = mid;
-        } else {
-            lo = mid + 1;
+<span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-03-1-p4" data-subject="周测" data-diff="进阶" data-text="【矩阵行列自测】rows=2、cols=3，a={{1,2,3},{4,5,6}}。下面代码实际打印什么、漏了什么？改对，并说清为什么方阵时看不出这个错。
+    for (int i = 0; i &lt; rows; i++) {
+        for (int j = 0; j &lt; rows; j++) {
+            printf("%d ", a[i][j]);
         }
+        printf("\n");
+    } 周测（二）：机试模板默写，限时50分钟">
+<div class="meta">周测 · 周测（二）：机试模板默写，限时50分钟 · <span class="diff diff-进阶">进阶</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
+<p class="q"><b>题5.</b> 【矩阵行列自测】rows=2、cols=3，a={{1,2,3},{4,5,6}}。下面代码实际打印什么、漏了什么？改对，并说清为什么方阵时看不出这个错。
+    for (int i = 0; i &lt; rows; i++) {
+        for (int j = 0; j &lt; rows; j++) {
+            printf("%d ", a[i][j]);
+        }
+        printf("\n");
+    }</p>
+<details><summary>提示</summary><p>别先改代码：先数内层循环 j 实际跑几列，再对照 cols=3 看漏了哪一列；然后想 rows&gt;cols 时同一个错会读到什么。</p></details>
+<details><summary>关键步骤</summary><p>代入 2×3 数内层列数 → 指出漏列 → 内层上界改 cols 并改名 rows/cols → 再用 3×2 非方阵复测防越界。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>思路：内层循环上界写成了 rows 而不是 cols，j 只跑 0、1 两列。实际打印：
+    1 2
+    4 5
+漏掉第 3 列的 3 和 6。方阵时 rows==cols，写错也碰巧全对，所以平时自测必须用非方阵。
+改对（变量改名 rows/cols，内层只认 cols）：
+    for (int i = 0; i &lt; rows; i++) {
+        for (int j = 0; j &lt; cols; j++) {
+            printf("%d ", a[i][j]);
+        }
+        printf("\n");
     }
-    printf("%lld\n", lo);
-边界：mid 用 lo+(hi-lo)/2 防 (lo+hi) 溢出；hi 取太小（本身不可行）答案必错，先验证 check(hi)；求最大可行值时方向全部反过来，别混。</p></details>
+边界：再拿 3 行 2 列测一遍——若内层写 rows，j 会跑到 2，读到下一行首元素、最后一行甚至越界。提交前 30 秒扫描：矩阵题先查两个循环上界是不是一 rows 一 cols。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-03-1-p5" data-subject="周测" data-diff="基础" data-text="【概念选择】下列说法正确的是哪项？
@@ -1260,7 +1271,7 @@ D. char s[]="abc"; sizeof(s)=4，strlen(s)=3</p>
 <div class="stitle"><h3>第3节 · 错题归类：周测错题归类，排第二周重点</h3>
 <div class="schips"><span class="subj">错题归类</span><span class="tag tag-选做">选做</span><span class="mins">⏱ 50分钟 · 4题（基础→进阶→真题难度）</span></div></div>
 <label class="done"><input type="checkbox" data-done="2027-01-03-2"> 完成</label></header>
-<div class="teach"><h4>目标与知识点</h4><p>把周测错题按科目和错因分类：概念不清/计算失误/审题漏条件/方法不会。哪科明显拖后腿，第二周从英语/思政挪1节过去（计划规则）。</p><p>真题频次再确认：数分旋转体4/4、反常积分3/4；线代特征值整链4/5约26分；机试计数/字符串/矩阵高频。第二周就按这个权重刷。</p></div>
+<div class="teach"><h4>目标与知识点</h4><p>把周测错题按科目和错因分类：概念不清/计算失误/审题漏条件/方法不会。哪科明显拖后腿，第二周从英语/思政挪1节过去（计划规则）。</p><p>真题频次再确认：数分旋转体4/4、反常积分3/4；线代特征值整链4/5约26分；机试计数/字符串/矩阵高频。第二周就按这个权重刷。</p><p>英语15分钟微量（不占节，放在本节前后）：词汇20词或阅读1篇二选一，只记影响定位的生词。上午剪头发占了时间就挪到晚上做一次，不补双倍。</p></div>
 <div class="formula"><h4>公式速记</h4><p>错因四类：概念/计算/审题/方法；先补方法不会，再治计算失误</p></div>
 
 <div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-03-2-p0" data-subject="错题归类" data-diff="基础" data-text="列出本周错题清单，每条标注错因类别和下次复习日期（+3天）。 周测错题归类，排第二周重点">
