@@ -261,8 +261,10 @@ body.exam-mode .session[data-high="0"]{display:none}
 .cheat-sub h3{margin:12px 0 4px;color:var(--accent)}
 .cheat-sub p{font-size:13.5px;margin:7px 0}
 .katex{font-size:1.04em}
+sup,sub{font-size:.72em;line-height:0}
+sup{vertical-align:super}sub{vertical-align:sub}
 .q,.teach p,.formula p,details p{overflow-wrap:break-word}
-.formula p,details p{overflow-x:auto}
+.formula p,details p,.q,.teach p,.pitfalls li,.cheat-sub p{overflow-x:auto}
 .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
 
 /* 手机 */
@@ -469,7 +471,7 @@ details summary{min-height:38px;padding:8px 13px}
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
-<div class="pitfalls"><h4>易错点</h4><ul><li>展开阶数不够：分母是几阶，分子至少展开到几阶</li><li>o(x^n) 不是一个数，是比 x^n 更高阶的小量，不能约掉乱算</li></ul></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>展开阶数不够：分母是几阶，分子至少展开到几阶</li><li>o(x<sup>n</sup>) 不是一个数，是比 x<sup>n</sup> 更高阶的小量，不能约掉乱算</li></ul></div>
 </article><article class="card session" id="2026-12-31-1" data-subject="线性代数" data-high="0" data-text="向量组与线性方程组 线性代数">
 <header class="shead"><div class="snum"><small>第</small>2<small>节</small></div>
 <div class="stitle"><h3>第2节 · 线性代数：向量组与线性方程组</h3>
@@ -580,7 +582,7 @@ printf("%d\n", ans);</code></pre>
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2026-12-31-2-p3" data-subject="机试" data-diff="真题难度" data-text="【相邻去重连锁】字符串 s="abccbx"，相邻两个相同字符同时消去，消去后新相邻的相同字符继续消去。求最终串，并写核心循环（n≤10^5）。 机考错题重做：栈消去 + 计数进位">
 <div class="meta">机试 · 机考错题重做：栈消去 + 计数进位 · <span class="diff diff-真题难度">真题难度</span> · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题4.</b> 【相邻去重连锁】字符串 s="abccbx"，相邻两个相同字符同时消去，消去后新相邻的相同字符继续消去。求最终串，并写核心循环（n≤10^5）。</p>
+<p class="q"><b>题4.</b> 【相邻去重连锁】字符串 s="abccbx"，相邻两个相同字符同时消去，消去后新相邻的相同字符继续消去。求最终串，并写核心循环（n≤10<sup>5</sup>）。</p>
 <details><summary>提示</summary><p>相邻相同消去又连锁，\(n\le10^5\) 排除了反复扫描删除；每个字符只与栈顶比较，相同弹出、不同入栈。</p></details>
 <details><summary>关键步骤</summary><p>遍历字符只比栈顶 → 相同弹出、不同入栈 → 栈中剩余即最终串，查空串与全消边界</p></details>
 <details><summary>完整解答（先做后看）</summary><p>思路：只和栈顶比。相同就弹出栈顶（两个一起消失），不同才入栈；连锁自动发生，因为弹出后新栈顶就是下一个要比的。过程：a入、b入、c入、c与栈顶c消、b与栈顶b消、x入，最终 "ax"。
@@ -594,7 +596,7 @@ printf("%d\n", ans);</code></pre>
         }
     }
     st[top] = '\0';
-边界：空串 top=0 输出空；"aa" 全消 top=0；全不相同原样输出。别用反复扫描删除，O(n^2) 会超时（上次栈题就是这么丢的）。</p></details>
+边界：空串 top=0 输出空；"aa" 全消 top=0；全不相同原样输出。别用反复扫描删除，O(n<sup>2</sup>) 会超时（上次栈题就是这么丢的）。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2026-12-31-2-p4" data-subject="机试" data-diff="进阶" data-text="【括号最少添加】只含 '(' 和 ')' 的串 s="(()))("，可以在任意位置插入括号，使它变成合法括号串。求最少插入个数。 机考错题重做：栈消去 + 计数进位">
@@ -707,36 +709,36 @@ printf("%d\n", ans);</code></pre>
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-01-0-p3" data-subject="混合小测" data-diff="进阶" data-text="求极限 lim(x→0) (e^x - 1 - x) / x^2。 30分钟混合小测（数分+线代）">
 <div class="meta">混合小测 · 30分钟混合小测（数分+线代） · <span class="diff diff-进阶">进阶</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题4.</b> 求极限 lim(x→0) (e^x - 1 - x) / x^2。</p>
+<p class="q"><b>题4.</b> 求极限 \(\lim_{x\to 0}\) (e<sup>x</sup> - 1 - x) / x<sup>2</sup>。</p>
 <details><summary>提示</summary><p>分子 \(e^x-1-x\) 已消去常数项与一次项，分母是 \(x^2\)，展开 \(e^x\) 到与分母同阶即可定主项。</p></details>
 <details><summary>关键步骤</summary><p>展开 \(e^x\) 到 \(x^2\) 量级 → 分子抵消剩主项 → 与分母 \(x^2\) 约分</p></details>
-<details><summary>完整解答（先做后看）</summary><p>思路：泰勒展开 e^x = 1 + x + x^2/2 + x^3/6 + o(x^3)，分子抵消后只剩 x^2/2 量级，除以 x^2 得 1/2。做题顺序：展开到需要的阶→抵消→看最低次项。
+<details><summary>完整解答（先做后看）</summary><p>思路：泰勒展开 e<sup>x</sup> = 1 + x + \(\frac{x^2}{2}\) + \(\frac{x^3}{6}\) + o(x<sup>3</sup>)，分子抵消后只剩 \(\frac{x^2}{2}\) 量级，除以 x<sup>2</sup> 得 \(\frac{1}{2}\)。做题顺序：展开到需要的阶→抵消→看最低次项。
 关键步骤：
-    e^x - 1 - x = x^2/2 + o(x^2)
-    原式 → 1/2
-边界自查：若分子是 e^x-1-x-x^2/2，分母 x^3，答案 1/6；展开阶数不够会误判为 0。</p></details>
+    e<sup>x</sup> - 1 - x = \(\frac{x^2}{2}\) + o(x<sup>2</sup>)
+    原式 → \(\frac{1}{2}\)
+边界自查：若分子是 e<sup>x</sup>-1-x-\(\frac{x^2}{2}\)，分母 x<sup>3</sup>，答案 \(\frac{1}{6}\)；展开阶数不够会误判为 0。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-01-0-p4" data-subject="混合小测" data-diff="真题难度" data-text="曲线 y=x^2（0≤x≤1）与 x 轴围成的区域绕 x 轴旋转，求体积。 30分钟混合小测（数分+线代）">
 <div class="meta">混合小测 · 30分钟混合小测（数分+线代） · <span class="diff diff-真题难度">真题难度</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题5.</b> 曲线 y=x^2（0≤x≤1）与 x 轴围成的区域绕 x 轴旋转，求体积。</p>
+<p class="q"><b>题5.</b> 曲线 y=x<sup>2</sup>（0≤x≤1）与 x 轴围成的区域绕 x 轴旋转，求体积。</p>
 <details><summary>提示</summary><p>区域贴着 \(x\) 轴绕 \(x\) 轴转，用圆盘法：半径就是曲线高度 \(y=x^2\)，薄片体积是 \(\pi r^2dx\)。</p></details>
 <details><summary>关键步骤</summary><p>定半径 \(r=x^2\) → 列圆盘体积积分 \(\pi\int r^2dx\) → 积分后写 \(F(1)-F(0)\)</p></details>
-<details><summary>完整解答（先做后看）</summary><p>思路：垫圈法（绕 x 轴、区域贴轴就是圆盘）：半径 r=x^2，薄片体积 π r^2 dx。
+<details><summary>完整解答（先做后看）</summary><p>思路：垫圈法（绕 x 轴、区域贴轴就是圆盘）：半径 r=x<sup>2</sup>，薄片体积 π r<sup>2</sup> dx。
 关键步骤：
-    V = π ∫_0^1 (x^2)^2 dx = π ∫_0^1 x^4 dx
-      = π [x^5/5]_0^1 = π/5
-边界自查：半径是函数值 x^2，平方后是 x^4 不是 x^2；写全 F(1)-F(0)，下限代入为 0 也要写出来防漏。</p></details>
+    V = π \(\int_{0}^{1}\) (x<sup>2</sup>)<sup>2</sup> dx = π \(\int_{0}^{1}\) x<sup>4</sup> dx
+      = π [\(\frac{x^5}{5}\)]<sub>0</sub><sup>1</sup> = \(\frac{\pi}{5}\)
+边界自查：半径是函数值 x<sup>2</sup>，平方后是 x<sup>4</sup> 不是 x<sup>2</sup>；写全 F(1)-F(0)，下限代入为 0 也要写出来防漏。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-01-0-p5" data-subject="混合小测" data-diff="进阶" data-text="A=[[2,1],[1,2]]，求特征值和对应的特征向量方向。 30分钟混合小测（数分+线代）">
 <div class="meta">混合小测 · 30分钟混合小测（数分+线代） · <span class="diff diff-进阶">进阶</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题6.</b> A=[[2,1],[1,2]]，求特征值和对应的特征向量方向。</p>
+<p class="q"><b>题6.</b> A=\(\begin{pmatrix}2 & 1\\1 & 2\end{pmatrix}\)，求特征值和对应的特征向量方向。</p>
 <details><summary>提示</summary><p>对称的二阶矩阵先写特征方程 \(|A-\lambda I|=0\)，再对每个 \(\lambda\) 解 \((A-\lambda I)x=0\) 定方向；可用迹与正交性自查。</p></details>
 <details><summary>关键步骤</summary><p>解 \(|A-\lambda I|=0\) → 逐 \(\lambda\) 解齐次方程定方向 → 用迹与正交性验算</p></details>
-<details><summary>完整解答（先做后看）</summary><p>思路：特征方程 |A-λI|=(2-λ)^2-1=0，得 λ=3 或 λ=1。λ=3：(A-3I)x=0 即 -x1+x2=0，方向 (1,1)；λ=1：x1+x2=0，方向 (1,-1)。
+<details><summary>完整解答（先做后看）</summary><p>思路：特征方程 |A-λI|=(2-λ)<sup>2</sup>-1=0，得 λ=3 或 λ=1。λ=3：(A-3I)x=0 即 -x<sub>1</sub>+x<sub>2</sub>=0，方向 (1,1)；λ=1：x<sub>1</sub>+x<sub>2</sub>=0，方向 (1,-1)。
 关键步骤：
-    (2-λ)^2 = 1 → 2-λ = ±1 → λ = 3, 1
+    (2-λ)<sup>2</sup> = 1 → 2-λ = ±1 → λ = 3, 1
     λ=3 → (1,1)；λ=1 → (1,-1)
 边界自查：两方向点积 1-1=0 正交（对称矩阵必然如此），不正交说明算错；特征值之和=迹=4，3+1=4 对上。</p></details>
 <div class="markrow" role="group" aria-label="自评">
@@ -901,12 +903,12 @@ printf("%d\n", ans);</code></pre>
 <div class="stitle"><h3>第2节 · 线性代数：特征值与特征向量（整链第一环）</h3>
 <div class="schips"><span class="subj">线性代数</span><span class="tag tag-必做">必做</span><span class="tag tag-high">高频</span><span class="mins">⏱ 50分钟 · 7题（基础→进阶→真题难度）</span></div></div>
 <label class="done"><input type="checkbox" data-done="2027-01-02-1"> 完成</label></header>
-<div class="teach"><h4>目标与知识点</h4><p>特征值说人话：矩阵 A 作用在某个方向上不转弯、只拉伸，拉伸倍数就是特征值 λ，那个方向就是特征向量。求法两步：先解 \(|A-\lambda E|=0\) 得 λ，再对每个 λ 解 \((A-\lambda E)x=0\) 得方向。</p><p>例 A=[[2,1],[1,2]]：|A−λE|=(2−λ)²−1=0，λ=1 或 3。λ=3 时方程 −x+y=0，方向 (1,1)；λ=1 时 x+y=0，方向 (1,−1)。两个方向恰好垂直，这不是巧合——实对称矩阵特征向量必可正交，这是后面正交对角化的根基。</p><p>特征值整链口诀（背下来，整链约 26 分就靠它）：一解行列式得 λ（|A−λE|=0），二代 λ 解方程得方向（(A−λE)x=0），三重根先正交化（施密特），四全部单位化，五按列拼 P，六对角阵顺序与 P 的列对齐。实对称矩阵保底：特征值全实数、必可正交对角化、不同 λ 的方向自动正交——只有重根内部需要自己正交化。</p><p>自检三连：特征向量写了 k≠0 吗？重根基础解系个数够吗？P 的列和对角阵顺序对上了吗？</p></div>
+<div class="teach"><h4>目标与知识点</h4><p>特征值说人话：矩阵 A 作用在某个方向上不转弯、只拉伸，拉伸倍数就是特征值 λ，那个方向就是特征向量。求法两步：先解 \(|A-\lambda E|=0\) 得 λ，再对每个 λ 解 \((A-\lambda E)x=0\) 得方向。</p><p>例 A=\(\begin{pmatrix}2 & 1\\1 & 2\end{pmatrix}\)：|A−λE|=(2−λ)²−1=0，λ=1 或 3。λ=3 时方程 −x+y=0，方向 (1,1)；λ=1 时 x+y=0，方向 (1,−1)。两个方向恰好垂直，这不是巧合——实对称矩阵特征向量必可正交，这是后面正交对角化的根基。</p><p>特征值整链口诀（背下来，整链约 26 分就靠它）：一解行列式得 λ（|A−λE|=0），二代 λ 解方程得方向（(A−λE)x=0），三重根先正交化（施密特），四全部单位化，五按列拼 P，六对角阵顺序与 P 的列对齐。实对称矩阵保底：特征值全实数、必可正交对角化、不同 λ 的方向自动正交——只有重根内部需要自己正交化。</p><p>自检三连：特征向量写了 k≠0 吗？重根基础解系个数够吗？P 的列和对角阵顺序对上了吗？</p></div>
 <div class="formula"><h4>公式速记</h4><p>\(|A-\lambda E|=0\) 求 λ；\((A-\lambda E)x=0\) 求方向；实对称矩阵特征值全实数、不同 λ 的特征向量正交</p></div>
 
 <div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-02-1-p0" data-subject="线性代数" data-diff="基础" data-text="求 A=[[4,2],[1,3]] 的特征值与特征向量（不是讲解里的例题，自己算）。 特征值与特征向量（整链第一环）">
 <div class="meta">线性代数 · 特征值与特征向量（整链第一环） · <span class="diff diff-基础">基础</span> · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题1.</b> 求 A=[[4,2],[1,3]] 的特征值与特征向量（不是讲解里的例题，自己算）。</p>
+<p class="q"><b>题1.</b> 求 A=\(\begin{pmatrix}4 & 2\\1 & 3\end{pmatrix}\) 的特征值与特征向量（不是讲解里的例题，自己算）。</p>
 <details><summary>提示</summary><p>先写特征方程 \(|A-\lambda E|=0\) 化成二次式因式分解，再逐个 \(\lambda\) 解 \((A-\lambda E)x=0\)；特征向量要带任意非零倍数，最后用迹验算。</p></details>
 <details><summary>关键步骤</summary><p>特征方程求 \(\lambda\) → 逐个解 \((A-\lambda E)x=0\) → 方向乘任意非零常数</p></details>
 <details><summary>完整解答（先做后看）</summary><p>\(|A-\lambda E|=(4-\lambda)(3-\lambda)-2=\lambda^2-7\lambda+10=(\lambda-5)(\lambda-2)\)，λ=5 或 2。λ=5：\(-x+2y=0\)，方向 k(2,1)；λ=2：\(2x+2y=0\)，方向 k(1,−1)，k≠0。自检：λ 之和=迹 7，5+2=7 对上；A 非对称，两方向不必正交。</p></details>
@@ -1059,7 +1061,7 @@ printf("%d\n", ans);</code></pre>
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-03-0-p2" data-subject="周测" data-diff="进阶" data-text="A=[[1,2],[2,1]]，求特征值。 周测（一）：数分+线代混合，限时50分钟">
 <div class="meta">周测 · 周测（一）：数分+线代混合，限时50分钟 · <span class="diff diff-进阶">进阶</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题3.</b> A=[[1,2],[2,1]]，求特征值。</p>
+<p class="q"><b>题3.</b> A=\(\begin{pmatrix}1 & 2\\2 & 1\end{pmatrix}\)，求特征值。</p>
 <details><summary>提示</summary><p>矩阵 \(\begin{pmatrix}1&amp;2\\2&amp;1\end{pmatrix}\) 写特征方程 \((1-\lambda)^2-4=0\)，开方时别丢正负号。</p></details>
 <details><summary>关键步骤</summary><p>写特征方程 → 移项开方保留正负 → 得两个特征值</p></details>
 <details><summary>完整解答（先做后看）</summary><p>\((1-\lambda)^2-4=0\)，λ=3 或 λ=−1。</p></details>
@@ -1075,33 +1077,33 @@ printf("%d\n", ans);</code></pre>
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-03-0-p4" data-subject="周测" data-diff="进阶" data-text="判断并计算反常积分 ∫_2^∞ dx / (x (ln x)^2)。 周测（一）：数分+线代混合，限时50分钟">
 <div class="meta">周测 · 周测（一）：数分+线代混合，限时50分钟 · <span class="diff diff-进阶">进阶</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题5.</b> 判断并计算反常积分 ∫_2^∞ dx / (x (ln x)^2)。</p>
+<p class="q"><b>题5.</b> 判断并计算反常积分 \(\int_{2}^{\infty}\) dx / (x (ln x)<sup>2</sup>)。</p>
 <details><summary>提示</summary><p>被积函数含 \(\frac{1}{x}\) 与 \(\ln x\)，令 \(u=\ln x\) 后化成 \(p\) 积分，再用 \(p\) 与 1 的大小判收敛；下限也要换成 \(u\) 的值。</p></details>
 <details><summary>关键步骤</summary><p>令 \(u=\ln x\) 换元并换下限 → 化为 \(p\) 积分判收敛 → 求原函数取无穷远极限</p></details>
-<details><summary>完整解答（先做后看）</summary><p>思路：令 u=ln x，du=dx/x，积分化为 ∫_{ln2}^∞ du/u^2，p=2&gt;1 收敛，值 = [-1/u]_{ln2}^∞ = 1/ln2。
+<details><summary>完整解答（先做后看）</summary><p>思路：令 u=ln x，du=dx/x，积分化为 \(\int_{ln2}^{\infty}\) du/u<sup>2</sup>，p=2&gt;1 收敛，值 = [-1/u]<sub>ln2</sub><sup>∞</sup> = \(\frac{1}{ln2}\)。
 关键步骤：
-    ∫_2^∞ dx/(x(lnx)^2) = ∫_{ln2}^∞ u^{-2} du = 1/ln2
-边界自查：下限 x=2 对应 u=ln2 不是 2；若指数换成 (lnx)^1 则化为 ∫du/u 发散。无穷远处 p&gt;1 才收敛，方向别记反。</p></details>
+    \(\int_{2}^{\infty}\) dx/(x(lnx)<sup>2</sup>) = \(\int_{ln2}^{\infty}\) u<sup>-2</sup> du = \(\frac{1}{ln2}\)
+边界自查：下限 x=2 对应 u=ln2 不是 2；若指数换成 (lnx)<sup>1</sup> 则化为 ∫du/u 发散。无穷远处 p&gt;1 才收敛，方向别记反。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-03-0-p5" data-subject="周测" data-diff="真题难度" data-text="区域：0≤x≤1，0≤y≤√x，绕 y 轴旋转，求体积。 周测（一）：数分+线代混合，限时50分钟">
 <div class="meta">周测 · 周测（一）：数分+线代混合，限时50分钟 · <span class="diff diff-真题难度">真题难度</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题6.</b> 区域：0≤x≤1，0≤y≤√x，绕 y 轴旋转，求体积。</p>
+<p class="q"><b>题6.</b> 区域：0≤x≤1，0≤y≤\(\sqrt{x}\)，绕 y 轴旋转，求体积。</p>
 <details><summary>提示</summary><p>区域在 \(y=\sqrt{x}\) 下方却绕 \(y\) 轴转，竖条用壳层法：半径是条到 \(y\) 轴的距离 \(x\)，高是 \(\sqrt{x}\)。</p></details>
 <details><summary>关键步骤</summary><p>定壳层半径与高 → 列 \(2\pi\int x\cdot\sqrt{x}\,dx\) → 化幂函数积分代入</p></details>
-<details><summary>完整解答（先做后看）</summary><p>思路：绕 y 轴用壳层法：竖条在 x 处，半径 x、高 √x、周长 2πx，体积元素 2πx·√x dx。
+<details><summary>完整解答（先做后看）</summary><p>思路：绕 y 轴用壳层法：竖条在 x 处，半径 x、高 \(\sqrt{x}\)、周长 2πx，体积元素 2πx·\(\sqrt{x}\) dx。
 关键步骤：
-    V = 2π ∫_0^1 x·√x dx = 2π ∫_0^1 x^{3/2} dx
-      = 2π [ (2/5) x^{5/2} ]_0^1 = 4π/5
-边界自查：绕哪根轴决定方法——绕 y 轴的壳层半径是 x 不是 y；若改绕 x 轴则是 π∫(√x)^2dx=π/2，两题答案不同，别套错。</p></details>
+    V = 2π \(\int_{0}^{1}\) x·\(\sqrt{x}\) dx = 2π \(\int_{0}^{1}\) x<sup>3/2</sup> dx
+      = 2π [ (\(\frac{2}{5}\)) x<sup>5/2</sup> ]<sub>0</sub><sup>1</sup> = \(\frac{4\pi}{5}\)
+边界自查：绕哪根轴决定方法——绕 y 轴的壳层半径是 x 不是 y；若改绕 x 轴则是 π∫(\(\sqrt{x}\))<sup>2</sup>dx=\(\frac{\pi}{2}\)，两题答案不同，别套错。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-03-0-p6" data-subject="周测" data-diff="进阶" data-text="A=[[1,2],[2,a]]。a 取何值时 A 的秩为 1？此时方程组 Ax=(1,2)^T 有解吗？Ax=(1,3)^T 呢？ 周测（一）：数分+线代混合，限时50分钟">
 <div class="meta">周测 · 周测（一）：数分+线代混合，限时50分钟 · <span class="diff diff-进阶">进阶</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题7.</b> A=[[1,2],[2,a]]。a 取何值时 A 的秩为 1？此时方程组 Ax=(1,2)^T 有解吗？Ax=(1,3)^T 呢？</p>
+<p class="q"><b>题7.</b> A=\(\begin{pmatrix}1 & 2\\2 & a\end{pmatrix}\)。a 取何值时 A 的秩为 1？此时方程组 Ax=(1,2)<sup>T</sup> 有解吗？Ax=(1,3)<sup>T</sup> 呢？</p>
 <details><summary>提示</summary><p>先由第二行是否为第一行倍数定秩为 1 的 \(a\)，再比较 \(r(A)\) 与 \(r(A|b)\) 判两个右端项各自有无解。</p></details>
 <details><summary>关键步骤</summary><p>由行倍数关系定秩为 1 的 \(a\) → 分别比较 \(r(A)\) 与 \(r(A|b)\) → 判两方程组解的情况</p></details>
-<details><summary>完整解答（先做后看）</summary><p>思路：第二行是第一行 2 倍时秩为 1，即 a=4。a=4 时两方程为 x1+2x2=b1、2x1+4x2=b2，有解 iff b2=2b1。所以 b=(1,2) 有无穷多解；b=(1,3) 中 3≠2，无解。
+<details><summary>完整解答（先做后看）</summary><p>思路：第二行是第一行 2 倍时秩为 1，即 a=4。a=4 时两方程为 x<sub>1</sub>+2x2=b<sub>1</sub>、2x1+4x2=b<sub>2</sub>，有解 iff b<sub>2</sub>=2b1。所以 b=(1,2) 有无穷多解；b=(1,3) 中 3≠2，无解。
 关键步骤：
     a=4 → r(A)=1
     b=(1,2): r(A)=r(A|b)=1&lt;2 → 无穷多解
@@ -1198,7 +1200,7 @@ printf("%lld\n", lo);</code></pre>
 <p class="q"><b>题4.</b> 【模板默写】默写计数进位核心：cnt[] 已统计好，值域上限 MAXV。写出进位循环和输出最大数的语句，并说明 MAXV 为什么要比原最大值大。</p>
 <details><summary>提示</summary><p>想一想极端情形：大量个 0 合并能一路进位涨过原最大值，所以扫描上限和数组长度都要预留涨幅；进位方向只能从小到大。</p></details>
 <details><summary>关键步骤</summary><p>从小到大扫 i：cnt[i+1]+=cnt[i]/2、cnt[i]%=2 → 扫完从高往低找第一个非零下标输出；MAXV 预留进位涨幅，数组长度至少 MAXV+1。</p></details>
-<details><summary>完整解答（先做后看）</summary><p>思路：从小到大扫，cnt[i]/2 进到 i+1，cnt[i]%=2 留余数；最后留有 1 的最大下标就是答案。MAXV 留余量是因为进位会一路涨过原最大值（如 2^20 个 0 能进位到 20），扫太短会漏掉高位、甚至越界写 cnt[i+1]。
+<details><summary>完整解答（先做后看）</summary><p>思路：从小到大扫，cnt[i]/2 进到 i+1，cnt[i]%=2 留余数；最后留有 1 的最大下标就是答案。MAXV 留余量是因为进位会一路涨过原最大值（如 2<sup>20</sup> 个 0 能进位到 20），扫太短会漏掉高位、甚至越界写 cnt[i+1]。
 默写：
     for (int i = 0; i &lt; MAXV; i++) {
         cnt[i + 1] += cnt[i] / 2;
@@ -1276,7 +1278,7 @@ D. char s[]="abc"; sizeof(s)=4，strlen(s)=3</p>
 ④认为 strcmp 相等时返回 1。 周测错题归类，排第二周重点">
 <div class="meta">错题归类 · 周测错题归类，排第二周重点 · <span class="diff diff-进阶">进阶</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
 <p class="q"><b>题2.</b> 给四条错题记录归类（概念不清/计算失误/审题漏条件/方法不会）：
-①把 ∫_1^2 dx/x 算成 ln2-ln1 后写成 0；
+①把 \(\int_{1}^{2}\) dx/x 算成 ln2-ln1 后写成 0；
 ②矩阵列循环上界写 n 非方阵越界；
 ③游戏通关没想到二分答案；
 ④认为 strcmp 相等时返回 1。</p>
@@ -1296,7 +1298,7 @@ D. char s[]="abc"; sizeof(s)=4，strlen(s)=3</p>
 <p class="q"><b>题3.</b> 周测结果：数分旋转体 0 分（方法不会）、反常积分满分、线代特征值算错一步、机试栈题超时、计数进位输出错。第二周只有 3 节机动时间，按什么顺序补？说明理由。</p>
 <details><summary>提示</summary><p>排序别按科目顺眼程度，按「真题频次 × 丢分大小 ÷ 修复成本」算：整块方法不会且年年考的，与一步算错的，占用整节的资格完全不同。</p></details>
 <details><summary>关键步骤</summary><p>按真题频次、丢分大小、修复成本给五项打分 → 方法不会且高频的占整节 → 模板类限时默写修复 → 单步计算错塞碎片时间重做。</p></details>
-<details><summary>完整解答（先做后看）</summary><p>思路：先补「方法不会」且真题高频的：旋转体（真题 4/4 出现、整块丢分）排第一；机试栈超时+计数输出错是模板问题，默写一遍就能修且机试占一整科，排第二；特征值只是计算失误，靠写全步骤+迹校验自查，不占整节，塞进错题回顾。反常积分已满分不补。
+<details><summary>完整解答（先做后看）</summary><p>思路：先补「方法不会」且真题高频的：旋转体（真题 \(\frac{4}{4}\) 出现、整块丢分）排第一；机试栈超时+计数输出错是模板问题，默写一遍就能修且机试占一整科，排第二；特征值只是计算失误，靠写全步骤+迹校验自查，不占整节，塞进错题回顾。反常积分已满分不补。
 排序：
     1. 旋转体垫圈/壳层各做 2 题（方法）
     2. 栈+计数模板默写并限时（模板）
@@ -1320,7 +1322,7 @@ D. char s[]="abc"; sizeof(s)=4，strlen(s)=3</p>
 <div class="stitle"><h3>第1节 · 数学分析：旋转体体积：垫圈法（真题4/4）</h3>
 <div class="schips"><span class="subj">数学分析</span><span class="tag tag-必做">必做</span><span class="tag tag-high">高频</span><span class="mins">⏱ 50分钟 · 7题（基础→进阶→真题难度）</span></div></div>
 <label class="done"><input type="checkbox" data-done="2027-01-04-0"> 完成</label></header>
-<div class="teach"><h4>目标与知识点</h4><p>先分清：面积是平面区域大小，体积是区域绕轴转一圈扫出的空间。绕 x 轴转，用垂直于 x 轴的薄片切：每片近似圆盘，半径=曲线高度 f(x)，厚度 dx，体积 π·f(x)²·dx，积分加起来。</p><p>例：y=x²，x 从0到1，与 x 轴围成区域绕 x 轴转。半径 r=x²，V=π∫₀¹(x²)²dx=π∫₀¹x⁴dx=π/5。若区域不贴轴（上下两条曲线），薄片是圆环：V=π∫(R²−r²)dx，R 外半径、r 内半径，这就是垫圈法。</p><p>选法决策：绕 \(x\) 轴旋转优先垫圈法（水平条带，半径是 \(y\) 方向的距离）：\(V=\pi\int_a^b\left([f(x)]^2-[g(x)]^2\right)dx\)，\(f\) 是离轴远的曲线、\(g\) 是离轴近的曲线；区域贴着 \(x\) 轴时 \(g=0\) 退化为圆盘法。</p><p>绕 \(y\) 轴旋转优先壳层法（竖直条带，不用反解 \(x=g(y)\)）：\(V=2\pi\int(\text{壳半径})\times(\text{壳高})\,dx\)。判据：反解函数难、或区域用 \(x\) 描述更自然时，壳层法几乎总是更省事。</p><p>旋转轴平移：绕 \(x=1\)（竖直轴）用壳层法，壳半径 \(=|x-1|\)（条带到轴的距离），壳高不变；绕 \(y=1\)（水平轴）用垫圈法，外/内半径分别是曲线到 \(y=1\) 的距离 \(|f(x)-1|\)、\(|g(x)-1|\)。一句话：半径永远是“到旋转轴的距离”，不是坐标本身。</p><p>下笔前三步：①画区域、求交点定积分限；②写清半径与高（或外/内半径）各是谁；③积分后强制写 \(F(b)-F(a)\) 框架再代数，下限项不许心算省略。</p><div class="svgbox"><svg viewBox="0 0 320 190" role="img" aria-label="旋转体区域示意图" style="max-width:340px;width:100%">
+<div class="teach"><h4>目标与知识点</h4><p>先分清：面积是平面区域大小，体积是区域绕轴转一圈扫出的空间。绕 x 轴转，用垂直于 x 轴的薄片切：每片近似圆盘，半径=曲线高度 f(x)，厚度 dx，体积 π·f(x)²·dx，积分加起来。</p><p>例：y=x²，x 从0到1，与 x 轴围成区域绕 x 轴转。半径 r=x²，V=π\(\int_{0}^{1}\)(x²)²dx=π\(\int_{0}^{1}\)x⁴dx=\(\frac{\pi}{5}\)。若区域不贴轴（上下两条曲线），薄片是圆环：V=π∫(R²−r²)dx，R 外半径、r 内半径，这就是垫圈法。</p><p>选法决策：绕 \(x\) 轴旋转优先垫圈法（水平条带，半径是 \(y\) 方向的距离）：\(V=\pi\int_a^b\left([f(x)]^2-[g(x)]^2\right)dx\)，\(f\) 是离轴远的曲线、\(g\) 是离轴近的曲线；区域贴着 \(x\) 轴时 \(g=0\) 退化为圆盘法。</p><p>绕 \(y\) 轴旋转优先壳层法（竖直条带，不用反解 \(x=g(y)\)）：\(V=2\pi\int(\text{壳半径})\times(\text{壳高})\,dx\)。判据：反解函数难、或区域用 \(x\) 描述更自然时，壳层法几乎总是更省事。</p><p>旋转轴平移：绕 \(x=1\)（竖直轴）用壳层法，壳半径 \(=|x-1|\)（条带到轴的距离），壳高不变；绕 \(y=1\)（水平轴）用垫圈法，外/内半径分别是曲线到 \(y=1\) 的距离 \(|f(x)-1|\)、\(|g(x)-1|\)。一句话：半径永远是“到旋转轴的距离”，不是坐标本身。</p><p>下笔前三步：①画区域、求交点定积分限；②写清半径与高（或外/内半径）各是谁；③积分后强制写 \(F(b)-F(a)\) 框架再代数，下限项不许心算省略。</p><div class="svgbox"><svg viewBox="0 0 320 190" role="img" aria-label="旋转体区域示意图" style="max-width:340px;width:100%">
 <rect width="320" height="190" fill="#f8fafc"/>
 <line x1="40" y1="160" x2="300" y2="160" stroke="#334155" stroke-width="2"/>
 <line x1="40" y1="160" x2="40" y2="20" stroke="#334155" stroke-width="2"/>
@@ -1343,15 +1345,15 @@ D. char s[]="abc"; sizeof(s)=4，strlen(s)=3</p>
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-04-0-p1" data-subject="数学分析" data-diff="基础" data-text="y=√x 与 y=x 围成区域绕 x 轴旋转求体积（先求交点）。 旋转体体积：垫圈法（真题4/4）">
 <div class="meta">数学分析 · 旋转体体积：垫圈法（真题4/4） · <span class="diff diff-基础">基础</span> · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题2.</b> y=√x 与 y=x 围成区域绕 x 轴旋转求体积（先求交点）。</p>
+<p class="q"><b>题2.</b> y=\(\sqrt{x}\) 与 y=x 围成区域绕 x 轴旋转求体积（先求交点）。</p>
 <details><summary>提示</summary><p>两条曲线围成的区域先解 \(\sqrt{x}=x\) 定积分限，再在区间内取一个点比大小，确认谁是外半径、谁是内半径，别凭感觉相减。</p></details>
 <details><summary>关键步骤</summary><p>解 \(\sqrt{x}=x\) 得交点 → 区间内取点判上下 → 外半径平方减内半径平方写垫圈积分 → 原函数代上下限相减。</p></details>
-<details><summary>完整解答（先做后看）</summary><p>交点 x=0,1。0到1间 √x 在上：\(V=\pi\int_0^1(x-x^2)dx=\pi(\frac12-\frac13)=\frac{\pi}{6}\)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>交点 x=0,1。0到1间 \(\sqrt{x}\) 在上：\(V=\pi\int_0^1(x-x^2)dx=\pi(\frac12-\frac13)=\frac{\pi}{6}\)。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-04-0-p2" data-subject="数学分析" data-diff="基础" data-text="半径为 R 的球体积用垫圈法验证：y=√(R²−x²) 绕 x 轴，x 从 −R 到 R。 旋转体体积：垫圈法（真题4/4）">
 <div class="meta">数学分析 · 旋转体体积：垫圈法（真题4/4） · <span class="diff diff-基础">基础</span> · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题3.</b> 半径为 R 的球体积用垫圈法验证：y=√(R²−x²) 绕 x 轴，x 从 −R 到 R。</p>
+<p class="q"><b>题3.</b> 半径为 R 的球体积用垫圈法验证：y=\(\sqrt{R^{2}-x^{2}}\) 绕 x 轴，x 从 −R 到 R。</p>
 <details><summary>提示</summary><p>球的上半圆 \(y=\sqrt{R^2-x^2}\) 绕 x 轴，半径平方正好把根号消掉；被积函数是偶函数、区间关于原点对称，可以利用对称性简化。</p></details>
 <details><summary>关键步骤</summary><p>半径平方消根号得 \(R^2-x^2\) → 区间 \([-R,R]\) 写圆盘积分 → 利用偶函数或直接求原函数 → 代入两端相减。</p></details>
 <details><summary>完整解答（先做后看）</summary><p>\(V=\pi\int_{-R}^{R}(R^2-x^2)dx=\pi[R^2x-\frac{x^3}{3}]_{-R}^{R}=\frac{4}{3}\pi R^3\)。</p></details>
@@ -1396,7 +1398,7 @@ D. char s[]="abc"; sizeof(s)=4，strlen(s)=3</p>
 <div class="stitle"><h3>第2节 · 数学分析：旋转体体积：壳层法（绕 y 轴优先）</h3>
 <div class="schips"><span class="subj">数学分析</span><span class="tag tag-必做">必做</span><span class="tag tag-high">高频</span><span class="mins">⏱ 50分钟 · 7题（基础→进阶→真题难度）</span></div></div>
 <label class="done"><input type="checkbox" data-done="2027-01-04-1"> 完成</label></header>
-<div class="teach"><h4>目标与知识点</h4><p>绕 y 轴转时，垫圈法要把 x 表示成 y 的函数，常很麻烦。壳层法换个切法：用平行于 y 轴的竖条，竖条绕 y 轴转成一个圆筒壳。圆筒展开是长方形：周长 2πx（x 是竖条到轴的距离）× 高 f(x) × 厚 dx。</p><p>所以壳层公式 V=2π∫x·f(x)dx，2πx 就是圆筒周长，这就是你卡住的那个 2πx 的来历。例：y=x²、x=1、y=0 区域绕 y 轴：竖条高=x²，V=2π∫₀¹x·x²dx=2π·(1/4)=π/2。</p><p>选法决策：绕 \(y\) 轴旋转优先壳层法（竖直条带）：\(V=2\pi\int_a^b x\cdot(\text{壳高})\,dx\)，壳高 = 上曲线 − 下曲线。好处是不用把 \(y=f(x)\) 反解成 \(x=g(y)\)，积分限就是区域的 \(x\) 范围。</p><p>绕 \(x\) 轴旋转优先垫圈法：\(V=\pi\int\left(\text{外半径}^2-\text{内半径}^2\right)dx\)。同一区域绕不同轴答案一般不同，审题先圈出旋转轴再选法。</p><p>旋转轴平移：绕 \(x=1\) 用壳层法，壳半径 \(=|x-1|\)；绕 \(y=1\) 用垫圈法，半径 \(=|f(x)-1|\)。半径永远是条带/曲线到旋转轴的距离，轴一平移半径就跟着变，壳高与积分限不变。</p><p>壳层法自查：被积函数是“半径 × 高”，量纲上是长度平方，乘 \(2\pi dx\) 得体积；若写出的被积函数里没有 \(x\) 因子（半径），多半漏了壳半径。积分后强制写 \(F(b)-F(a)\) 框架。</p><div class="svgbox"><svg viewBox="0 0 320 190" role="img" aria-label="壳层法示意图" style="max-width:340px;width:100%">
+<div class="teach"><h4>目标与知识点</h4><p>绕 y 轴转时，垫圈法要把 x 表示成 y 的函数，常很麻烦。壳层法换个切法：用平行于 y 轴的竖条，竖条绕 y 轴转成一个圆筒壳。圆筒展开是长方形：周长 2πx（x 是竖条到轴的距离）× 高 f(x) × 厚 dx。</p><p>所以壳层公式 V=2π∫x·f(x)dx，2πx 就是圆筒周长，这就是你卡住的那个 2πx 的来历。例：y=x²、x=1、y=0 区域绕 y 轴：竖条高=x²，V=2π\(\int_{0}^{1}\)x·x²dx=2π·(\(\frac{1}{4}\))=\(\frac{\pi}{2}\)。</p><p>选法决策：绕 \(y\) 轴旋转优先壳层法（竖直条带）：\(V=2\pi\int_a^b x\cdot(\text{壳高})\,dx\)，壳高 = 上曲线 − 下曲线。好处是不用把 \(y=f(x)\) 反解成 \(x=g(y)\)，积分限就是区域的 \(x\) 范围。</p><p>绕 \(x\) 轴旋转优先垫圈法：\(V=\pi\int\left(\text{外半径}^2-\text{内半径}^2\right)dx\)。同一区域绕不同轴答案一般不同，审题先圈出旋转轴再选法。</p><p>旋转轴平移：绕 \(x=1\) 用壳层法，壳半径 \(=|x-1|\)；绕 \(y=1\) 用垫圈法，半径 \(=|f(x)-1|\)。半径永远是条带/曲线到旋转轴的距离，轴一平移半径就跟着变，壳高与积分限不变。</p><p>壳层法自查：被积函数是“半径 × 高”，量纲上是长度平方，乘 \(2\pi dx\) 得体积；若写出的被积函数里没有 \(x\) 因子（半径），多半漏了壳半径。积分后强制写 \(F(b)-F(a)\) 框架。</p><div class="svgbox"><svg viewBox="0 0 320 190" role="img" aria-label="壳层法示意图" style="max-width:340px;width:100%">
 <rect width="320" height="190" fill="#fff7ed"/>
 <line x1="40" y1="160" x2="300" y2="160" stroke="#334155" stroke-width="2"/>
 <line x1="40" y1="160" x2="40" y2="20" stroke="#334155" stroke-width="2"/>
@@ -1579,7 +1581,7 @@ if (top != 0) {
         }
     }
     printf("%d\n", top);
-边界：空串长度 0；opp 数组下标用 unsigned char 或先转 int，字符集外输入先想清楚。反复标记删除是 O(n^2)，n=10^5 必超时。</p></details>
+边界：空串长度 0；opp 数组下标用 unsigned char 或先转 int，字符集外输入先想清楚。反复标记删除是 O(n<sup>2</sup>)，n=10<sup>5</sup> 必超时。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-04-2-p5" data-subject="机试" data-diff="基础" data-text="【概念选择/模拟】空栈依次执行 push(3)、push(5)、pop、push(7)、push(1)、pop。两次 pop 的输出和最后栈内元素（自底向上）是？
@@ -1610,15 +1612,15 @@ D. 3、1，栈内 5 7</p>
 <div class="stitle"><h3>第1节 · 线性代数：特征值整链：正交对角化</h3>
 <div class="schips"><span class="subj">线性代数</span><span class="tag tag-必做">必做</span><span class="tag tag-high">高频</span><span class="mins">⏱ 50分钟 · 6题（基础→进阶→真题难度）</span></div></div>
 <label class="done"><input type="checkbox" data-done="2027-01-05-0"> 完成</label></header>
-<div class="teach"><h4>目标与知识点</h4><p>整链四步：①|A−λE|=0 求 λ；②每个 λ 解 (A−λE)x=0 得特征向量；③不同 λ 的向量已正交，同 λ 的用施密特正交化；④单位化拼成正交矩阵 P，P⁻¹AP=对角阵（对角元是 λ，顺序和 P 的列对应）。</p><p>例 A=[[2,1],[1,2]]：λ=3 方向 (1,1)，λ=1 方向 (1,−1)，单位化得 P 的两列 (1/√2,1/√2)、(1/√2,−1/√2)，P⁻¹AP=diag(3,1)。这条链真题4/5卷出现、约26分，必须默写到自动。</p><p>正交对角化就是特征值整链的后半段：λ→方向→（重根）正交化→单位化→P。普通对角化只要求方向无关，正交对角化多要求方向两两垂直且模长为 1，所以 P 的逆等于转置，二次型换元时 x=Py 不改变长度。</p></div>
+<div class="teach"><h4>目标与知识点</h4><p>整链四步：①|A−λE|=0 求 λ；②每个 λ 解 (A−λE)x=0 得特征向量；③不同 λ 的向量已正交，同 λ 的用施密特正交化；④单位化拼成正交矩阵 P，P⁻¹AP=对角阵（对角元是 λ，顺序和 P 的列对应）。</p><p>例 A=\(\begin{pmatrix}2 & 1\\1 & 2\end{pmatrix}\)：λ=3 方向 (1,1)，λ=1 方向 (1,−1)，单位化得 P 的两列 (\(\frac{1}{\sqrt{2}}\),\(\frac{1}{\sqrt{2}}\))、(\(\frac{1}{\sqrt{2}}\),−\(\frac{1}{\sqrt{2}}\))，P⁻¹AP=\(\operatorname{diag}(3,1)\)。这条链真题4/5卷出现、约26分，必须默写到自动。</p><p>正交对角化就是特征值整链的后半段：λ→方向→（重根）正交化→单位化→P。普通对角化只要求方向无关，正交对角化多要求方向两两垂直且模长为 1，所以 P 的逆等于转置，二次型换元时 x=Py 不改变长度。</p></div>
 <div class="formula"><h4>公式速记</h4><p>\(P^{-1}AP=\mathrm{diag}(\lambda_1,\dots,\lambda_n)\)；P 列顺序 ↔ 对角元顺序；正交矩阵 \(P^{-1}=P^T\)</p></div>
 
 <div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-05-0-p0" data-subject="线性代数" data-diff="基础" data-text="对 A=[[2,1],[1,2]] 求正交矩阵 P 使 P⁻¹AP 为对角阵。 特征值整链：正交对角化">
 <div class="meta">线性代数 · 特征值整链：正交对角化 · <span class="diff diff-基础">基础</span> · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题1.</b> 对 A=[[2,1],[1,2]] 求正交矩阵 P 使 P⁻¹AP 为对角阵。</p>
+<p class="q"><b>题1.</b> 对 A=\(\begin{pmatrix}2 & 1\\1 & 2\end{pmatrix}\) 求正交矩阵 P 使 P⁻¹AP 为对角阵。</p>
 <details><summary>提示</summary><p>\(A=\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix}\) 是实对称阵，整链顺序固定：特征值→特征向量→单位化→按列拼 P，且 P 的列序要与对角阵顺序对应。</p></details>
 <details><summary>关键步骤</summary><p>解 \(|A-\lambda E|=0\) 得两特征值 → 各解 \((A-\lambda E)x=0\) 得特征向量 → 单位化 → 按特征值顺序作列拼 P 并写对角阵。</p></details>
-<details><summary>完整解答（先做后看）</summary><p>λ=3→(1,1)/√2，λ=1→(1,−1)/√2，P=[[1/√2,1/√2],[1/√2,−1/√2]]，P⁻¹AP=diag(3,1)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>λ=3→(1,1)/\(\sqrt{2}\)，λ=1→(1,−1)/\(\sqrt{2}\)，P=\(\begin{pmatrix}\frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}}\\\frac{1}{\sqrt{2}} & -\frac{1}{\sqrt{2}}\end{pmatrix}\)，P⁻¹AP=\(\operatorname{diag}(3,1)\)。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-05-0-p1" data-subject="线性代数" data-diff="基础" data-text="施密特正交化：把 (1,1),(1,0) 正交化（不单位化）。 特征值整链：正交对角化">
@@ -1626,7 +1628,7 @@ D. 3、1，栈内 5 7</p>
 <p class="q"><b>题2.</b> 施密特正交化：把 (1,1),(1,0) 正交化（不单位化）。</p>
 <details><summary>提示</summary><p>施密特正交化的核心是减投影：\(\beta_2=\alpha_2-\frac{(\alpha_2,\beta_1)}{(\beta_1,\beta_1)}\beta_1\)，分母是 \(\beta_1\) 与自己的内积，别写反。</p></details>
 <details><summary>关键步骤</summary><p>\(\beta_1=(1,1)\) → 算投影系数 \(\frac{(\alpha_2,\beta_1)}{(\beta_1,\beta_1)}\) → \(\alpha_2\) 减投影得 \(\beta_2\) → 内积验正交。</p></details>
-<details><summary>完整解答（先做后看）</summary><p>β1=(1,1)；β2=(1,0)−[(1,0)·(1,1)/(1,1)·(1,1)](1,1)=(1,0)−(1/2,1/2)=(1/2,−1/2)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>β1=(1,1)；β2=(1,0)−[(1,0)·(1,1)/(1,1)·(1,1)](1,1)=(1,0)−(\(\frac{1}{2}\),\(\frac{1}{2}\))=(\(\frac{1}{2}\),−\(\frac{1}{2}\))。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-05-0-p2" data-subject="线性代数" data-diff="真题难度" data-text="【完整大题·重特征值正交化】实对称矩阵 \(A=\begin{pmatrix}2&amp;1&amp;1\\1&amp;2&amp;1\\1&amp;1&amp;2\end{pmatrix}\)，求正交矩阵 \(P\) 使 \(P^TA P\) 为对角阵，写全步骤。 特征值整链：正交对角化">
@@ -1668,7 +1670,7 @@ D. 3、1，栈内 5 7</p>
 <div class="stitle"><h3>第2节 · 线性代数：二次型化标准形</h3>
 <div class="schips"><span class="subj">线性代数</span><span class="tag tag-必做">必做</span><span class="tag tag-high">高频</span><span class="mins">⏱ 50分钟 · 6题（基础→进阶→真题难度）</span></div></div>
 <label class="done"><input type="checkbox" data-done="2027-01-05-1"> 完成</label></header>
-<div class="teach"><h4>目标与知识点</h4><p>二次型 f=2x₁²+2x₂²+2x₁x₂ 写成矩阵形式 xᵀAx，A 对称：对角元是平方项系数，交叉项系数劈一半放两边，A=[[2,1],[1,2]]。正交变换化标准形，就是对 A 做正交对角化，标准形系数就是特征值。</p><p>所以上题 f 经正交变换得 3y₁²+y₂²。判正定：特征值全正 ⟺ 正定；或顺序主子式全正。</p><p>二次型写矩阵只记一句：平方项系数进对角，交叉项系数除以 2 劈两半放对称位置。例 f=2x₁²+3x₂²+4x₁x₂，矩阵 [[2,2],[2,3]]，不是 [[2,4],[0,3]]（不对称必错）。写完检查 A 是否对称，不对称就是抄错了。标准形系数=特征值，正定看特征值全正或顺序主子式全正，两条路选计算量小的。</p></div>
+<div class="teach"><h4>目标与知识点</h4><p>二次型 f=2x₁²+2x₂²+2x₁x₂ 写成矩阵形式 xᵀAx，A 对称：对角元是平方项系数，交叉项系数劈一半放两边，A=\(\begin{pmatrix}2 & 1\\1 & 2\end{pmatrix}\)。正交变换化标准形，就是对 A 做正交对角化，标准形系数就是特征值。</p><p>所以上题 f 经正交变换得 3y₁²+y₂²。判正定：特征值全正 ⟺ 正定；或顺序主子式全正。</p><p>二次型写矩阵只记一句：平方项系数进对角，交叉项系数除以 2 劈两半放对称位置。例 f=2x₁²+3x₂²+4x₁x₂，矩阵 \(\begin{pmatrix}2 & 2\\2 & 3\end{pmatrix}\)，不是 \(\begin{pmatrix}2 & 4\\0 & 3\end{pmatrix}\)（不对称必错）。写完检查 A 是否对称，不对称就是抄错了。标准形系数=特征值，正定看特征值全正或顺序主子式全正，两条路选计算量小的。</p></div>
 <div class="formula"><h4>公式速记</h4><p>交叉项系数/2 放 A 的非对角；标准形系数=特征值；正定 ⟺ λ 全&gt;0</p></div>
 
 <div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-05-1-p0" data-subject="线性代数" data-diff="基础" data-text="f=2x₁²+2x₂²+2x₁x₂ 用正交变换化标准形，并判正定性。 二次型化标准形">
@@ -1676,7 +1678,7 @@ D. 3、1，栈内 5 7</p>
 <p class="q"><b>题1.</b> f=2x₁²+2x₂²+2x₁x₂ 用正交变换化标准形，并判正定性。</p>
 <details><summary>提示</summary><p>先把 \(2x_1x_2\) 劈半写进对称阵 A，再求特征值——正交变换下标准形系数就是特征值，符号全同与否决定正定性。</p></details>
 <details><summary>关键步骤</summary><p>交叉项劈半写 A → 求特征值 → 标准形系数填特征值 → 由符号判正定性。</p></details>
-<details><summary>完整解答（先做后看）</summary><p>A=[[2,1],[1,2]]，λ=3,1，标准形 3y₁²+y₂²，λ全正 → 正定。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>A=\(\begin{pmatrix}2 & 1\\1 & 2\end{pmatrix}\)，λ=3,1，标准形 3y₁²+y₂²，λ全正 → 正定。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-05-1-p1" data-subject="线性代数" data-diff="基础" data-text="f=x₁²−2x₁x₂+x₂² 的矩阵 A 和正定性？ 二次型化标准形">
@@ -1684,7 +1686,7 @@ D. 3、1，栈内 5 7</p>
 <p class="q"><b>题2.</b> f=x₁²−2x₁x₂+x₂² 的矩阵 A 和正定性？</p>
 <details><summary>提示</summary><p>\(x_1^2-2x_1x_2+x_2^2\) 像完全平方，先写矩阵再看特征值；判正定要严格全正，出现零特征值时结论要降一级。</p></details>
 <details><summary>关键步骤</summary><p>写矩阵 A（交叉项劈半）→ 求特征值 → 看是否有零或负特征值 → 定正定/半正定/不定的级别。</p></details>
-<details><summary>完整解答（先做后看）</summary><p>A=[[1,−1],[−1,1]]，λ=0,2，有零特征值 → 半正定，不是正定。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>A=\(\begin{pmatrix}1 & -1\\-1 & 1\end{pmatrix}\)，λ=0,2，有零特征值 → 半正定，不是正定。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-05-1-p2" data-subject="线性代数" data-diff="基础" data-text="【写矩阵】二次型 \(f=x_1^2+2x_2^2+4x_1x_2-2x_2x_3\)，写出矩阵 \(A\) 使 \(f=x^TAx\)，并求 \(|A|\)。 二次型化标准形">
@@ -1720,7 +1722,7 @@ D. 3、1，栈内 5 7</p>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
-<div class="pitfalls"><h4>易错点</h4><ul><li>交叉项忘劈一半，A 写成 [[2,2],[2,2]] 就全错</li><li>标准形写成 λ 的平方</li></ul></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>交叉项忘劈一半，A 写成 \(\begin{pmatrix}2 & 2\\2 & 2\end{pmatrix}\) 就全错</li><li>标准形写成 λ 的平方</li></ul></div>
 </article><article class="card session" id="2027-01-05-2" data-subject="英语" data-high="0" data-text="听力三部分 + 选词/词汇限时 英语">
 <header class="shead"><div class="snum"><small>第</small>3<small>节</small></div>
 <div class="stitle"><h3>第3节 · 英语：听力三部分 + 选词/词汇限时</h3>
@@ -1837,18 +1839,18 @@ D. 3、1，栈内 5 7</p>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
-<div class="pitfalls"><h4>易错点</h4><ul><li>f′=0 的点不一定是极值，要看变号</li><li>拐点要写坐标 (x0,f(x0))，不只写 x0</li></ul></div>
+<div class="pitfalls"><h4>易错点</h4><ul><li>f′=0 的点不一定是极值，要看变号</li><li>拐点要写坐标 (x<sub>0</sub>,f(x<sub>0</sub>))，不只写 x<sub>0</sub></li></ul></div>
 </article><article class="card session" id="2027-01-06-1" data-subject="数学分析" data-high="1" data-text="变上限积分求导 + 反常积分判别 数学分析">
 <header class="shead"><div class="snum"><small>第</small>2<small>节</small></div>
 <div class="stitle"><h3>第2节 · 数学分析：变上限积分求导 + 反常积分判别</h3>
 <div class="schips"><span class="subj">数学分析</span><span class="tag tag-必做">必做</span><span class="tag tag-high">高频</span><span class="mins">⏱ 50分钟 · 7题（基础→进阶→真题难度）</span></div></div>
 <label class="done"><input type="checkbox" data-done="2027-01-06-1"> 完成</label></header>
-<div class="teach"><h4>目标与知识点</h4><p>变上限积分 F(x)=∫ₐˣf(t)dt，求导就是把上限代进被积函数：F′(x)=f(x)。上限是复合函数时乘链式因子：d/dx ∫ₐ^{x²}f(t)dt = f(x²)·2x——漏这个 2x 正是你的账本错因。</p><p>反常积分判别套路三步：找问题点（无穷远或瑕点）→冻结常数看主项→比 p：∫₁^∞dx/xᵖ 收敛 ⟺ p&gt;1；∫₀¹dx/xᵖ 收敛 ⟺ p&lt;1。方向记反全错：无穷远处衰减快才收敛，瑕点处爆得慢才收敛。</p><p>反常积分判别流程（无穷区间）：①先找奇点/无穷远处被积函数的等价量级 \(\sim\dfrac{C}{x^p}\)；②与 \(p\) 积分比较：\(\int_1^{+\infty}\dfrac{dx}{x^p}\) 当 \(p&gt;1\) 收敛、\(p\le1\) 发散；③含 \(\ln x\) 时它比任何正幂次都慢，\(\dfrac{\ln x}{x^p}\) 在 \(p&gt;1\) 时仍收敛、\(p=1\) 时发散，比较时取中间幂次（如 \(p=\dfrac32\)）夹逼；④含 \(e^{-x}\) 时指数衰减压倒一切多项式，必收敛。</p><p>反常积分判别流程（有限区间奇点）：奇点在 \(x=a\) 附近时看 \(\sim\dfrac{C}{|x-a|^p}\)：\(\int_0^1\dfrac{dx}{x^p}\) 当 \(p&lt;1\) 收敛、\(p\ge1\) 发散（与无穷区间恰好相反，别记反）。区间内部有奇点必须拆成两段分别判别，任一段发散则整体发散。</p><p>判别与求值分开写：先判敛散（比较判别法/极限比较法，写清比较对象与 \(p\) 值），收敛后再用定义 \(\lim_{b\to+\infty}\left[F(b)-F(a)\right]\) 求值，框架里的下限项 \(F(a)\) 不能漏；发散就停，不要求值。</p><p>变上限求导口诀：上限动乘上限导数，下限动乘下限导数再带负号，被积函数里的变量换成限本身；被积函数含参变量时先想办法把 \(x\) 提出积分号再求导。</p></div>
+<div class="teach"><h4>目标与知识点</h4><p>变上限积分 F(x)=\(\int_{a}^{x}\)f(t)dt，求导就是把上限代进被积函数：F′(x)=f(x)。上限是复合函数时乘链式因子：d/dx \(\int_{a}^{x2}\)f(t)dt = f(x²)·2x——漏这个 2x 正是你的账本错因。</p><p>反常积分判别套路三步：找问题点（无穷远或瑕点）→冻结常数看主项→比 p：\(\int_{1}^{\infty}\)dx/xᵖ 收敛 ⟺ p&gt;1；\(\int_{0}^{1}\)dx/xᵖ 收敛 ⟺ p&lt;1。方向记反全错：无穷远处衰减快才收敛，瑕点处爆得慢才收敛。</p><p>反常积分判别流程（无穷区间）：①先找奇点/无穷远处被积函数的等价量级 \(\sim\dfrac{C}{x^p}\)；②与 \(p\) 积分比较：\(\int_1^{+\infty}\dfrac{dx}{x^p}\) 当 \(p&gt;1\) 收敛、\(p\le1\) 发散；③含 \(\ln x\) 时它比任何正幂次都慢，\(\dfrac{\ln x}{x^p}\) 在 \(p&gt;1\) 时仍收敛、\(p=1\) 时发散，比较时取中间幂次（如 \(p=\dfrac32\)）夹逼；④含 \(e^{-x}\) 时指数衰减压倒一切多项式，必收敛。</p><p>反常积分判别流程（有限区间奇点）：奇点在 \(x=a\) 附近时看 \(\sim\dfrac{C}{|x-a|^p}\)：\(\int_0^1\dfrac{dx}{x^p}\) 当 \(p&lt;1\) 收敛、\(p\ge1\) 发散（与无穷区间恰好相反，别记反）。区间内部有奇点必须拆成两段分别判别，任一段发散则整体发散。</p><p>判别与求值分开写：先判敛散（比较判别法/极限比较法，写清比较对象与 \(p\) 值），收敛后再用定义 \(\lim_{b\to+\infty}\left[F(b)-F(a)\right]\) 求值，框架里的下限项 \(F(a)\) 不能漏；发散就停，不要求值。</p><p>变上限求导口诀：上限动乘上限导数，下限动乘下限导数再带负号，被积函数里的变量换成限本身；被积函数含参变量时先想办法把 \(x\) 提出积分号再求导。</p></div>
 <div class="formula"><h4>公式速记</h4><p>\(\frac{d}{dx}\int_a^{\varphi(x)}f(t)dt=f(\varphi(x))\varphi'(x)\)；p判别：无穷远 p&gt;1 收敛，瑕点 p&lt;1 收敛</p></div>
 
 <div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-06-1-p0" data-subject="数学分析" data-diff="基础" data-text="求 d/dx ∫₀^{x²} e^{t²}dt。 变上限积分求导 + 反常积分判别">
 <div class="meta">数学分析 · 变上限积分求导 + 反常积分判别 · <span class="diff diff-基础">基础</span> · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题1.</b> 求 d/dx ∫₀^{x²} e^{t²}dt。</p>
+<p class="q"><b>题1.</b> 求 d/dx \(\int_{0}^{x2}\) e<sup>t²</sup>dt。</p>
 <details><summary>提示</summary><p>变上限积分求导两步：被积函数里的 t 换成上限 \(x^2\)，再乘上限的导数——链式因子最容易漏，先把这两步分开写。</p></details>
 <details><summary>关键步骤</summary><p>被积函数代入上限 \(x^2\) → 乘上限导数 \(2x\) → 化简指数。</p></details>
 <details><summary>完整解答（先做后看）</summary><p>\(=e^{(x^2)^2}\cdot2x=2xe^{x^4}\)。</p></details>
@@ -1856,15 +1858,15 @@ D. 3、1，栈内 5 7</p>
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-06-1-p1" data-subject="数学分析" data-diff="基础" data-text="判别 ∫₁^∞ dx/(x²+1) 与 ∫₀¹ dx/√x 的敛散性。 变上限积分求导 + 反常积分判别">
 <div class="meta">数学分析 · 变上限积分求导 + 反常积分判别 · <span class="diff diff-基础">基础</span> · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题2.</b> 判别 ∫₁^∞ dx/(x²+1) 与 ∫₀¹ dx/√x 的敛散性。</p>
+<p class="q"><b>题2.</b> 判别 \(\int_{1}^{\infty}\) dx/(x²+1) 与 \(\int_{0}^{1}\) dx/\(\sqrt{x}\) 的敛散性。</p>
 <details><summary>提示</summary><p>两个积分一个是无穷区间、一个是瑕点在 0，先各自找主项化成 p 型：无穷端看分母次数，瑕点端看 \(x\) 的指数，判据方向正好相反。</p></details>
 <details><summary>关键步骤</summary><p>无穷端找主项比 p 型（p 与 1 比）→ 瑕点端化 \(x^{-p}\) 比 p 型（方向相反）→ 分别下结论。</p></details>
-<details><summary>完整解答（先做后看）</summary><p>前者主项 1/x²，p=2&gt;1 收敛；后者瑕点0，主项 x^{−1/2}，p=1/2&lt;1 收敛。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>前者主项 1/x²，p=2&gt;1 收敛；后者瑕点0，主项 x<sup>− 0 </sup>，p=\(\frac{1}{2}\)&lt;1 收敛。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-06-1-p2" data-subject="数学分析" data-diff="基础" data-text="判别 ∫₁^∞ dx/x 与 ∫₀¹ dx/x。 变上限积分求导 + 反常积分判别">
 <div class="meta">数学分析 · 变上限积分求导 + 反常积分判别 · <span class="diff diff-基础">基础</span> · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题3.</b> 判别 ∫₁^∞ dx/x 与 ∫₀¹ dx/x。</p>
+<p class="q"><b>题3.</b> 判别 \(\int_{1}^{\infty}\) dx/x 与 \(\int_{0}^{1}\) dx/x。</p>
 <details><summary>提示</summary><p>两个都是 \(\frac1x\) 型、p 恰在临界值上；无穷端与瑕点端的临界结论要分别回忆，别把一边的结论搬到另一边。</p></details>
 <details><summary>关键步骤</summary><p>两积分同为 p=1 临界型 → 分别回忆无穷端与瑕点端的临界结论 → 各自判定。</p></details>
 <details><summary>完整解答（先做后看）</summary><p>都发散：p=1 是临界，两边都不收敛。</p></details>
@@ -1939,10 +1941,10 @@ for (int i = 0; i &lt; rows; i++) {
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-06-2-p1" data-subject="机试" data-diff="进阶" data-text="3×3 矩阵 [[1,3,2],[4,6,5],[7,8,9]] 的 2×2 最大池化结果？ 机试模拟：字符串去重 + 矩阵遍历">
 <div class="meta">机试 · 机试模拟：字符串去重 + 矩阵遍历 · <span class="diff diff-进阶">进阶</span> · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题2.</b> 3×3 矩阵 [[1,3,2],[4,6,5],[7,8,9]] 的 2×2 最大池化结果？</p>
+<p class="q"><b>题2.</b> 3×3 矩阵 \(\begin{pmatrix}1 & 3 & 2\\4 & 6 & 5\\7 & 8 & 9\end{pmatrix}\) 的 2×2 最大池化结果？</p>
 <details><summary>提示</summary><p>步长为 1 的 2×2 窗口左上角只能落在前两行、前两列，共四个窗口；每个窗口单独比较它的四个数取最大。</p></details>
 <details><summary>关键步骤</summary><p>左上角 (i,j) 取 i,j∈{0,1} → 每窗比较 a[i][j]、a[i][j+1]、a[i+1][j]、a[i+1][j+1] → 取最大填入结果对应位置</p></details>
-<details><summary>完整解答（先做后看）</summary><p>四个窗口最大值：6,6 / 8,9，即 [[6,6],[8,9]]。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>四个窗口最大值：6,6 / 8,9，即 \(\begin{pmatrix}6 & 6\\8 & 9\end{pmatrix}\)。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-06-2-p2" data-subject="机试" data-diff="真题难度" data-text="【单词统计】一行文本 "Bupt bupt BUPT cs cs"，单词以空格分隔，统计时不区分大小写。求不同单词个数、出现最多的单词及其次数（并列取先出现者）。 机试模拟：字符串去重 + 矩阵遍历">
@@ -1998,7 +2000,7 @@ for (int i = 0; i &lt; rows; i++) {
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-06-2-p4" data-subject="机试" data-diff="真题难度" data-text="【矩阵池化·非方阵】3 行 4 列矩阵 [[1,9,2,3],[4,5,8,6],[7,1,0,10]]，做 2x2 最大池化，步长 2（窗口不重叠），凑不齐的边丢弃。求结果矩阵并写循环上界。 机试模拟：字符串去重 + 矩阵遍历">
 <div class="meta">机试 · 机试模拟：字符串去重 + 矩阵遍历 · <span class="diff diff-真题难度">真题难度</span> · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题5.</b> 【矩阵池化·非方阵】3 行 4 列矩阵 [[1,9,2,3],[4,5,8,6],[7,1,0,10]]，做 2x2 最大池化，步长 2（窗口不重叠），凑不齐的边丢弃。求结果矩阵并写循环上界。</p>
+<p class="q"><b>题5.</b> 【矩阵池化·非方阵】3 行 4 列矩阵 \(\begin{pmatrix}1 & 9 & 2 & 3\\4 & 5 & 8 & 6\\7 & 1 & 0 & 10\end{pmatrix}\)，做 2x2 最大池化，步长 2（窗口不重叠），凑不齐的边丢弃。求结果矩阵并写循环上界。</p>
 <details><summary>提示</summary><p>3 行 4 列是非方阵、步长 2 不重叠，左上角每次跳 2 格；先想清楚哪些行列凑不齐一窗要丢弃，行循环上界看 rows、列循环看 cols，千万别写反。</p></details>
 <details><summary>关键步骤</summary><p>i 从 0 起、i+1&lt;rows、步长 2 → j 从 0 起、j+1&lt;cols、步长 2 → 每窗四数取最大输出 → 凑不齐的行列自然被上界挡掉</p></details>
 <details><summary>完整解答（先做后看）</summary><p>思路：窗口左上角 (i,j) 取 i=0、j=0 和 j=2 两窗（第 3 行凑不齐一窗丢弃）。窗1 max(1,9,4,5)=9，窗2 max(2,3,8,6)=8，结果一行 [9, 8]。
@@ -2018,7 +2020,7 @@ for (int i = 0; i &lt; rows; i++) {
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-06-2-p5" data-subject="机试" data-diff="进阶" data-text="【螺旋遍历】3 行 4 列矩阵 [[1,2,3,4],[5,6,7,8],[9,10,11,12]]，按顺时针螺旋从左上角输出所有元素。 机试模拟：字符串去重 + 矩阵遍历">
 <div class="meta">机试 · 机试模拟：字符串去重 + 矩阵遍历 · <span class="diff diff-进阶">进阶</span> · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题6.</b> 【螺旋遍历】3 行 4 列矩阵 [[1,2,3,4],[5,6,7,8],[9,10,11,12]]，按顺时针螺旋从左上角输出所有元素。</p>
+<p class="q"><b>题6.</b> 【螺旋遍历】3 行 4 列矩阵 \(\begin{pmatrix}1 & 2 & 3 & 4\\5 & 6 & 7 & 8\\9 & 10 & 11 & 12\end{pmatrix}\)，按顺时针螺旋从左上角输出所有元素。</p>
 <details><summary>提示</summary><p>螺旋题别想着用方向数组硬转，四条边界 top/bottom/left/right 更稳：每走完一边就把对应边界向内收缩一格，走下边和左边前先判边界是否已经交叉。</p></details>
 <details><summary>关键步骤</summary><p>设 top/bottom/left/right → 输出上边后 top++ → 输出右边后 right-- → 判 top≤bottom 再输出下边、bottom-- → 判 left≤right 再输出左边、left++ → 边界交叉停</p></details>
 <details><summary>完整解答（先做后看）</summary><p>思路：维护上下左右四条边界 top/bottom/left/right，每走完一边就收缩对应边界，任一方向越界即停。输出：1 2 3 4 8 12 11 10 9 5 6 7。
@@ -2100,7 +2102,7 @@ for (int i = 0; i &lt; rows; i++) {
 <div class="stitle"><h3>第2节 · 数学分析：公式默写：积分与微分方程</h3>
 <div class="schips"><span class="subj">数学分析</span><span class="tag tag-必做">必做</span><span class="mins">⏱ 50分钟 · 6题（基础→进阶→真题难度）</span></div></div>
 <label class="done"><input type="checkbox" data-done="2027-01-07-1"> 完成</label></header>
-<div class="teach"><h4>目标与知识点</h4><p>微分方程真题4/4卷出现，常与积分结合。可分离变量：dy/dx=g(x)h(y) → dy/h(y)=g(x)dx 两边积分。一阶线性：y′+P(x)y=Q(x)，通解公式 y=e^{−∫P}(∫Qe^{∫P}dx+C)。</p><p>默写清单：基本积分表、泰勒五式、p判别、垫圈/壳层、变上限求导。写不出的当场补进速记页。</p></div>
+<div class="teach"><h4>目标与知识点</h4><p>微分方程真题4/4卷出现，常与积分结合。可分离变量：dy/dx=g(x)h(y) → dy/h(y)=g(x)dx 两边积分。一阶线性：y′+P(x)y=Q(x)，通解公式 y=e<sup>−∫P</sup>(∫Qe<sup>∫P</sup>dx+C)。</p><p>默写清单：基本积分表、泰勒五式、p判别、垫圈/壳层、变上限求导。写不出的当场补进速记页。</p></div>
 <div class="formula"><h4>公式速记</h4><p>可分离：\(\int\frac{dy}{h(y)}=\int g(x)dx\)；一阶线性通解公式见讲解</p></div>
 
 <div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-07-1-p0" data-subject="数学分析" data-diff="基础" data-text="解微分方程 dy/dx=2xy，y(0)=1。 公式默写：积分与微分方程">
@@ -2108,15 +2110,15 @@ for (int i = 0; i &lt; rows; i++) {
 <p class="q"><b>题1.</b> 解微分方程 dy/dx=2xy，y(0)=1。</p>
 <details><summary>提示</summary><p>\(dy/dx=2xy\) 右边是 \(x\) 的函数乘 \(y\) 的函数，可分离变量：把含 \(y\) 的挪到左边、含 \(x\) 的挪到右边再两边积分，最后用 \(y(0)=1\) 定常数。</p></details>
 <details><summary>关键步骤</summary><p>分离变量 \(dy/y=2x\,dx\) → 两边积分得 \(\ln|y|\) 与 \(x^2\) 关系 → 指数化含常数 C → 代 \(y(0)=1\) 定 C</p></details>
-<details><summary>完整解答（先做后看）</summary><p>dy/y=2xdx，ln|y|=x²+C，y=Ce^{x²}，代入得 C=1，y=e^{x²}。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>dy/y=2xdx，ln|y|=x²+C，y=Ce<sup>x²</sup>，代入得 C=1，y=e<sup>x²</sup>。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-07-1-p1" data-subject="数学分析" data-diff="基础" data-text="默写 ∫dx/(1+x²)、∫tan x dx、∫e^x sin x dx 的原函数（最后一个写思路）。 公式默写：积分与微分方程">
 <div class="meta">数学分析 · 公式默写：积分与微分方程 · <span class="diff diff-基础">基础</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题2.</b> 默写 ∫dx/(1+x²)、∫tan x dx、∫e^x sin x dx 的原函数（最后一个写思路）。</p>
+<p class="q"><b>题2.</b> 默写 ∫dx/(1+x²)、∫tan x dx、∫e<sup>x</sup> sin x dx 的原函数（最后一个写思路）。</p>
 <details><summary>提示</summary><p>前两个是基本公式直接默写，注意 \(\tan x\) 要写成 \(\sin x/\cos x\) 凑微分；第三个 \(e^x\sin x\) 分部积分一次会绕回来，设原积分是 \(I\)，分部两次列方程解 \(I\)。</p></details>
 <details><summary>关键步骤</summary><p>前两式默写基本公式（\(\tan x\) 凑 \(\cos x\) 微分）→ 第三式设 I 分部两次 → I 移到一边列方程 → 解出 I 加常数</p></details>
-<details><summary>完整解答（先做后看）</summary><p>arctan x+C；−ln|cos x|+C；分部两次列方程解出 (e^x(sinx−cosx))/2+C。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>arctan x+C；−ln|cos x|+C；分部两次列方程解出 (e<sup>x</sup>(sinx−cosx))/2+C。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-07-1-p2" data-subject="数学分析" data-diff="进阶" data-text="求微分方程 \(y'+2y=e^{-x}\) 的通解。 公式默写：积分与微分方程">
@@ -2163,10 +2165,10 @@ for (int i = 0; i &lt; rows; i++) {
 
 <div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-07-2-p0" data-subject="线性代数" data-diff="基础" data-text="求 [[1,2],[3,4]] 的逆矩阵。 概念题自测：行列式与逆矩阵">
 <div class="meta">线性代数 · 概念题自测：行列式与逆矩阵 · <span class="diff diff-基础">基础</span> · 高频 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题1.</b> 求 [[1,2],[3,4]] 的逆矩阵。</p>
+<p class="q"><b>题1.</b> 求 \(\begin{pmatrix}1 & 2\\3 & 4\end{pmatrix}\) 的逆矩阵。</p>
 <details><summary>提示</summary><p>二阶逆矩阵有现成公式：主对角交换、副对角变号，再除以行列式 \(ad-bc\)；先算行列式确认非零再套。</p></details>
 <details><summary>关键步骤</summary><p>算行列式 \(ad-bc\) 确认非零 → 主对角交换、副对角变号 → 整体除以行列式</p></details>
-<details><summary>完整解答（先做后看）</summary><p>行列式=4−6=−2，逆=(−1/2)[[4,−2],[−3,1]]=[[−2,1],[3/2,−1/2]]。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>行列式=4−6=−2，逆=(−\(\frac{1}{2}\))\(\begin{pmatrix}4 & -2\\-3 & 1\end{pmatrix}\)=\(\begin{pmatrix}-2 & 1\\\frac{3}{2} & -\frac{1}{2}\end{pmatrix}\)。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-07-2-p1" data-subject="线性代数" data-diff="基础" data-text="3阶行列式某行全乘2，行列式变几倍？矩阵整体乘2呢？ 概念题自测：行列式与逆矩阵">
@@ -2379,11 +2381,11 @@ C. long long x = 100000LL * 100000; printf("%lld", x);
 D. long long x = 100000LL * 100000; printf("%d", x);</p>
 <details><summary>提示</summary><p>先估量级：两个十万相乘是 \(10^{10}\)，和 int 上限约 \(2.1\times10^9\) 比一比；再想溢出发生在乘法当下还是赋值时，LL 后缀和输出格式符要一起改。</p></details>
 <details><summary>关键步骤</summary><p>估乘积量级与 int 上限比 → 乘法前用 LL 后缀提升类型 → 输出格式符与 long long 匹配 → 逐项排除</p></details>
-<details><summary>完整解答（先做后看）</summary><p>思路：选 C。A、B 的乘法在 int 里先算：10^10 超 int 上限（约 2.1x10^9）溢出，之后再赋给 long long 也救不回来。C 用 100000LL 把运算提升到 long long，结果 10000000000。D 格式符 %d 与 long long 不匹配。
+<details><summary>完整解答（先做后看）</summary><p>思路：选 C。A、B 的乘法在 int 里先算：10<sup>10</sup> 超 int 上限（约 2.1x10<sup>9</sup>）溢出，之后再赋给 long long 也救不回来。C 用 100000LL 把运算提升到 long long，结果 10000000000。D 格式符 %d 与 long long 不匹配。
 关键代码：
     long long x = 100000LL * 100000;
     printf("%lld\n", x);
-边界：溢出发生在运算当下，不是赋值时；凡是乘法先估量级，超 2x10^9 就加 LL 后缀并配 %lld，两个一起改。</p></details>
+边界：溢出发生在运算当下，不是赋值时；凡是乘法先估量级，超 2x10<sup>9</sup> 就加 LL 后缀并配 %lld，两个一起改。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div></div>
@@ -2549,7 +2551,7 @@ int check(long long h) {
 
 <div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-09-0-p0" data-subject="数学分析" data-diff="进阶" data-text="lim(x→0) sin(2x)/x = ? 数分模拟（一）：填空限时">
 <div class="meta">数学分析 · 数分模拟（一）：填空限时 · <span class="diff diff-进阶">进阶</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题1.</b> lim(x→0) sin(2x)/x = ?</p>
+<p class="q"><b>题1.</b> \(\lim_{x\to 0}\) sin(2x)/x = ?</p>
 <details><summary>提示</summary><p>\(\sin(2x)\) 在 \(x\to0\) 时等价于 \(2x\)，直接用等价无穷小替换分子再约分。</p></details>
 <details><summary>关键步骤</summary><p>\(\sin(2x)\sim2x\) 等价替换 → 约去 x 得极限</p></details>
 <details><summary>完整解答（先做后看）</summary><p>2（sin2x~2x）。</p></details>
@@ -2557,7 +2559,7 @@ int check(long long h) {
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-09-0-p1" data-subject="数学分析" data-diff="进阶" data-text="d/dx ∫₀^{x} cos(t²)dt = ? 数分模拟（一）：填空限时">
 <div class="meta">数学分析 · 数分模拟（一）：填空限时 · <span class="diff diff-进阶">进阶</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题2.</b> d/dx ∫₀^{x} cos(t²)dt = ?</p>
+<p class="q"><b>题2.</b> d/dx \(\int_{0}^{x}\) cos(t²)dt = ?</p>
 <details><summary>提示</summary><p>变上限积分求导：上限是 \(x\) 本身时，导数就是把被积函数里的 \(t\) 换成 \(x\)，即 \(\cos(t^2)\) 变成关于 \(x\) 的式子。</p></details>
 <details><summary>关键步骤</summary><p>变上限求导公式 → 被积函数 t 换成上限 x → 写出导数</p></details>
 <details><summary>完整解答（先做后看）</summary><p>cos(x²)。</p></details>
@@ -2565,7 +2567,7 @@ int check(long long h) {
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-09-0-p2" data-subject="数学分析" data-diff="进阶" data-text="∫₀^{π} sin x dx = ? 数分模拟（一）：填空限时">
 <div class="meta">数学分析 · 数分模拟（一）：填空限时 · <span class="diff diff-进阶">进阶</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题3.</b> ∫₀^{π} sin x dx = ?</p>
+<p class="q"><b>题3.</b> \(\int_{0}^{\pi}\) sin x dx = ?</p>
 <details><summary>提示</summary><p>\(\sin x\) 的原函数是 \(-\cos x\)，写成 \(F(\pi)-F(0)\) 的框架再代入，下限项别心算跳过。</p></details>
 <details><summary>关键步骤</summary><p>原函数 \(F(x)=-\cos x\) → 写 \(F(\pi)-F(0)\) → 分别代入相减</p></details>
 <details><summary>完整解答（先做后看）</summary><p>\([-\cos x]_0^\pi=1+1=2\)。</p></details>
@@ -2573,7 +2575,7 @@ int check(long long h) {
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-09-0-p3" data-subject="数学分析" data-diff="进阶" data-text="反常积分 ∫₂^∞ dx/(x(ln x)²) 敛散？ 数分模拟（一）：填空限时">
 <div class="meta">数学分析 · 数分模拟（一）：填空限时 · <span class="diff diff-进阶">进阶</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题4.</b> 反常积分 ∫₂^∞ dx/(x(ln x)²) 敛散？</p>
+<p class="q"><b>题4.</b> 反常积分 \(\int_{2}^{\infty}\) dx/(x(ln x)²) 敛散？</p>
 <details><summary>提示</summary><p>分母有 \((\ln x)^2\)，令 \(u=\ln x\)，\(dx/x\) 正好凑成 \(du\)，化成 \(p\) 积分再看 \(p\) 与 1 的大小。</p></details>
 <details><summary>关键步骤</summary><p>令 \(u=\ln x\)、\(du=dx/x\) → 化 p 积分 → p 与 1 比较判敛散</p></details>
 <details><summary>完整解答（先做后看）</summary><p>令 u=ln x 化为 ∫du/u²，p=2&gt;1 收敛。</p></details>
@@ -2644,15 +2646,15 @@ int check(long long h) {
 <p class="q"><b>题1.</b> 求 y=x² 与 y=x 围成区域面积，及绕 x 轴旋转体积。</p>
 <details><summary>提示</summary><p>先解 \(x^2=x\) 求交点定积分区间，在区间内判断谁在上谁在下；面积是上减下积分，绕 x 轴体积用垫圈法 \(\pi\int(\text{上}^2-\text{下}^2)dx\)。</p></details>
 <details><summary>关键步骤</summary><p>解 \(x^2=x\) 定区间 → 区间内判上下 → 面积上减下积分 → 体积垫圈法 \(\pi\int(\text{上}^2-\text{下}^2)\)</p></details>
-<details><summary>完整解答（先做后看）</summary><p>交点0,1。面积=∫₀¹(x−x²)dx=1/6。体积=π∫₀¹(x²−x⁴)dx=π(1/3−1/5)=2π/15。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>交点0,1。面积=\(\int_{0}^{1}\)(x−x²)dx=\(\frac{1}{6}\)。体积=π\(\int_{0}^{1}\)(x²−x⁴)dx=π(\(\frac{1}{3}\)−\(\frac{1}{5}\))=\(\frac{2\pi}{15}\)。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-09-1-p1" data-subject="数学分析" data-diff="进阶" data-text="求 f(x)=x e^{−x} 的单调区间与最大值。 数分模拟（二）：解答大题">
 <div class="meta">数学分析 · 数分模拟（二）：解答大题 · <span class="diff diff-进阶">进阶</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题2.</b> 求 f(x)=x e^{−x} 的单调区间与最大值。</p>
+<p class="q"><b>题2.</b> 求 f(x)=x e<sup>−x</sup> 的单调区间与最大值。</p>
 <details><summary>提示</summary><p>求导用乘积法则，\(e^{-x}\) 恒正可以约掉看符号，单调性只由剩下的一次因子决定；最大值在导数变号处取。</p></details>
 <details><summary>关键步骤</summary><p>乘积法则求导 → 约去恒正的 \(e^{-x}\) 看一次因子符号 → 划分单调区间 → 变号点取最大值</p></details>
-<details><summary>完整解答（先做后看）</summary><p>f′=(1−x)e^{−x}：(−∞,1)增、(1,∞)减，最大值 f(1)=1/e。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>f′=(1−x)e<sup>−x</sup>：(−∞,1)增、(1,∞)减，最大值 f(1)=1/e。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-09-1-p2" data-subject="数学分析" data-diff="真题难度" data-text="（面积+旋转体综合）求曲线 \(y=x^2\) 与直线 \(y=2x\) 围成区域的面积，及该区域绕 \(x\) 轴旋转所得立体的体积。 数分模拟（二）：解答大题">
@@ -3003,7 +3005,7 @@ int check(long long h) {
 <p class="q"><b>题1.</b> 默写整链四步和每步公式。</p>
 <details><summary>提示</summary><p>整链四步按数据流记：特征值是入口、对角阵是出口，中间先求方向，再依次处理方向之间的角度与长度；默写时每步配它自己的公式。</p></details>
 <details><summary>关键步骤</summary><p>默四步名称 → 每步补对应公式 → 检查相邻步的输入输出是否衔接 → 重根情形单独想一遍。</p></details>
-<details><summary>完整解答（先做后看）</summary><p>①|A−λE|=0 ②(A−λE)x=0 ③正交化 ④单位化拼P，P⁻¹AP=diag(λ)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>①|A−λE|=0 ②(A−λE)x=0 ③正交化 ④单位化拼P，P⁻¹AP=\(\operatorname{diag}(\lambda)\)。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-12-2-p1" data-subject="线性代数" data-diff="进阶" data-text="【整链默写小版】默写并完成：\(A=\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix}\) 的正交对角化（特征值→特征向量→单位化→P→对角阵），限时 4 分钟。 晚：线代公式+错题1节">
@@ -3043,10 +3045,10 @@ int check(long long h) {
 
 <div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-13-0-p0" data-subject="线性代数" data-diff="基础" data-text="A=[[3,1],[1,3]]，求正交矩阵 P 使 P⁻¹AP 对角。 线代往年题错题重做（一）">
 <div class="meta">线性代数 · 线代往年题错题重做（一） · <span class="diff diff-基础">基础</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题1.</b> A=[[3,1],[1,3]]，求正交矩阵 P 使 P⁻¹AP 对角。</p>
-<details><summary>提示</summary><p>A=[[3,1],[1,3]] 是对称阵，先求特征值再求各自方向；两个方向检查内积是否为零，已正交就只剩单位化拼 P 这一步。</p></details>
+<p class="q"><b>题1.</b> A=\(\begin{pmatrix}3 & 1\\1 & 3\end{pmatrix}\)，求正交矩阵 P 使 P⁻¹AP 对角。</p>
+<details><summary>提示</summary><p>A=\(\begin{pmatrix}3 & 1\\1 & 3\end{pmatrix}\) 是对称阵，先求特征值再求各自方向；两个方向检查内积是否为零，已正交就只剩单位化拼 P 这一步。</p></details>
 <details><summary>关键步骤</summary><p>特征方程求 λ → 逐个解方向 → 查内积正交 → 单位化拼 P → 对角阵与 P 列顺序对应。</p></details>
-<details><summary>完整解答（先做后看）</summary><p>λ=4→(1,1)/√2，λ=2→(1,−1)/√2，P=[[1/√2,1/√2],[1/√2,−1/√2]]，对角 diag(4,2)。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>λ=4→(1,1)/\(\sqrt{2}\)，λ=2→(1,−1)/\(\sqrt{2}\)，P=\(\begin{pmatrix}\frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}}\\\frac{1}{\sqrt{2}} & -\frac{1}{\sqrt{2}}\end{pmatrix}\)，对角 \(\operatorname{diag}(4,2)\)。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-13-0-p1" data-subject="线性代数" data-diff="基础" data-text="f=3x₁²+3x₂²+2x₁x₂ 化标准形。 线代往年题错题重做（一）">
@@ -3054,7 +3056,7 @@ int check(long long h) {
 <p class="q"><b>题2.</b> f=3x₁²+3x₂²+2x₁x₂ 化标准形。</p>
 <details><summary>提示</summary><p>f=3x₁²+3x₂²+2x₁x₂ 先写矩阵，交叉项 2x₁x₂ 对半拆；标准形里 y₁²、y₂² 的系数就是矩阵的两个特征值，不必先求 P。</p></details>
 <details><summary>关键步骤</summary><p>交叉项对半写矩阵 A → 求 A 的特征值 → 标准形系数填特征值。</p></details>
-<details><summary>完整解答（先做后看）</summary><p>A=[[3,1],[1,3]]，λ=4,2，标准形 4y₁²+2y₂²。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>A=\(\begin{pmatrix}3 & 1\\1 & 3\end{pmatrix}\)，λ=4,2，标准形 4y₁²+2y₂²。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-13-0-p2" data-subject="线性代数" data-diff="真题难度" data-text="【完整大题·重根正交化】\(A=\begin{pmatrix}1&amp;1&amp;0\\1&amp;1&amp;0\\0&amp;0&amp;2\end{pmatrix}\)，求正交矩阵 \(P\) 使 \(P^TA P\) 为对角阵。 线代往年题错题重做（一）">
@@ -3101,10 +3103,10 @@ int check(long long h) {
 
 <div class="probs"><h4>练习（先做，后看折叠答案）</h4><div class="prob" data-pid="2027-01-13-1-p0" data-subject="线性代数" data-diff="基础" data-text="行列式 |1 2; 3 4| 与逆矩阵（限时2分钟）。 线代往年题错题重做（二）">
 <div class="meta">线性代数 · 线代往年题错题重做（二） · <span class="diff diff-基础">基础</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题1.</b> 行列式 |1 2; 3 4| 与逆矩阵（限时2分钟）。</p>
+<p class="q"><b>题1.</b> 行列式 \(\begin{vmatrix}1 & 2\\3 & 4\end{vmatrix}\) 与逆矩阵（限时2分钟）。</p>
 <details><summary>提示</summary><p>2分钟限时：二阶行列式对角相乘相减，逆矩阵记口诀“主对角换位、副对角变号、再除以行列式”；算完可用原矩阵乘逆验一遍。</p></details>
 <details><summary>关键步骤</summary><p>对角相乘相减得行列式 → 主对角换位、副对角变号 → 除以行列式得逆 → 可乘回原矩阵验算。</p></details>
-<details><summary>完整解答（先做后看）</summary><p>行列式 −2；逆 [[−2,1],[3/2,−1/2]]。</p></details>
+<details><summary>完整解答（先做后看）</summary><p>行列式 −2；逆 \(\begin{pmatrix}-2 & 1\\\frac{3}{2} & -\frac{1}{2}\end{pmatrix}\)。</p></details>
 <div class="markrow" role="group" aria-label="自评">
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-13-1-p1" data-subject="线性代数" data-diff="基础" data-text="x+y+z=3, x−y=0 的通解。 线代往年题错题重做（二）">
@@ -3174,10 +3176,10 @@ printf("%d\n", ans);</code></pre>
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-13-2-p1" data-subject="机试" data-diff="真题难度" data-text="【矩阵转置·非方阵】2 行 3 列矩阵 [[1,2,3],[4,5,6]]，输出转置矩阵。写出循环，并说明结果是几行几列。 机试整套限时模拟（提前到今天）">
 <div class="meta">机试 · 机试整套限时模拟（提前到今天） · <span class="diff diff-真题难度">真题难度</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题2.</b> 【矩阵转置·非方阵】2 行 3 列矩阵 [[1,2,3],[4,5,6]]，输出转置矩阵。写出循环，并说明结果是几行几列。</p>
+<p class="q"><b>题2.</b> 【矩阵转置·非方阵】2 行 3 列矩阵 \(\begin{pmatrix}1 & 2 & 3\\4 & 5 & 6\end{pmatrix}\)，输出转置矩阵。写出循环，并说明结果是几行几列。</p>
 <details><summary>提示</summary><p>2行3列转置后行列互换，先在纸上写出结果形状再写循环：输出时外层走原矩阵的列、内层走行，取元素时下标也要跟着交换；拿非方阵自测才测得出写反。</p></details>
 <details><summary>关键步骤</summary><p>定结果形状（行列互换） → 外层循环走原列数、内层走原行数 → 输出交换下标的元素 → 每行末换行 → 非方阵自测。</p></details>
-<details><summary>完整解答（先做后看）</summary><p>思路：转置后 3 行 2 列：[[1,4],[2,5],[3,6]]。输出时外层走原列数、内层走原行数，打印 a[j][i]。
+<details><summary>完整解答（先做后看）</summary><p>思路：转置后 3 行 2 列：\(\begin{pmatrix}1 & 4\\2 & 5\\3 & 6\end{pmatrix}\)。输出时外层走原列数、内层走原行数，打印 a[j][i]。
 关键代码：
     for (int i = 0; i &lt; cols; i++) {
         for (int j = 0; j &lt; rows; j++) {
@@ -3342,10 +3344,10 @@ for (int i = 0; i + 1 &lt; rows; i += 2) {
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-14-1-p2" data-subject="机试" data-diff="真题难度" data-text="【平均池化】4x4 矩阵 [[1,2,3,4],[5,6,7,8],[9,10,11,13],[2,4,6,8]]，2x2 平均池化步长 2，结果向下取整。求结果矩阵。 下午：只过模板与易错点清单">
 <div class="meta">机试 · 下午：只过模板与易错点清单 · <span class="diff diff-真题难度">真题难度</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题3.</b> 【平均池化】4x4 矩阵 [[1,2,3,4],[5,6,7,8],[9,10,11,13],[2,4,6,8]]，2x2 平均池化步长 2，结果向下取整。求结果矩阵。</p>
+<p class="q"><b>题3.</b> 【平均池化】4x4 矩阵 \(\begin{pmatrix}1 & 2 & 3 & 4\\5 & 6 & 7 & 8\\9 & 10 & 11 & 13\\2 & 4 & 6 & 8\end{pmatrix}\)，2x2 平均池化步长 2，结果向下取整。求结果矩阵。</p>
 <details><summary>提示</summary><p>4x4 按步长2切成四个 2x2 窗口，逐窗四数求和除以4；整数除法对正数即向下取整，写循环时窗口左上角的行列上界分清 rows 与 cols。</p></details>
 <details><summary>关键步骤</summary><p>窗口左上角按步长2遍历 → 每窗四数求和 → 整数除以4取整 → 按行输出 → 查 rows/cols 上界。</p></details>
-<details><summary>完整解答（先做后看）</summary><p>思路：四窗分别求和除 4 取整：左上 (1+2+5+6)/4=3（14/4=3.5 取整 3），右上 (3+4+7+8)/4=5，左下 (9+10+2+4)/4=6（25/4=6.25→6），右下 (11+13+6+8)/4=9。结果 [[3,5],[6,9]]。
+<details><summary>完整解答（先做后看）</summary><p>思路：四窗分别求和除 4 取整：左上 (1+2+5+6)/4=3（14/4=3.5 取整 3），右上 (3+4+7+8)/4=5，左下 (9+10+2+4)/4=6（25/4=6.25→6），右下 (11+13+6+8)/4=9。结果 \(\begin{pmatrix}3 & 5\\6 & 9\end{pmatrix}\)。
 关键代码：
     for (int i = 0; i + 1 &lt; rows; i += 2) {
         for (int j = 0; j + 1 &lt; cols; j += 2) {
@@ -3386,10 +3388,10 @@ for (int i = 0; i + 1 &lt; rows; i += 2) {
 <button data-mark="ok">会了</button><button data-mark="fuzzy">模糊</button><button data-mark="wrong">错了</button>
 <span class="markstate"></span></div></div><div class="prob" data-pid="2027-01-14-1-p4" data-subject="机试" data-diff="基础" data-text="【计数进位·量级】有 2^20 个 0（约一百万个），两个 x 合并成 x+1。最终最大数是多少？cnt 数组和扫描上界至少开多大？ 下午：只过模板与易错点清单">
 <div class="meta">机试 · 下午：只过模板与易错点清单 · <span class="diff diff-基础">基础</span> · 常规 · 来源：自整理（考点据BYR Docs频次，题目自编）</div>
-<p class="q"><b>题5.</b> 【计数进位·量级】有 2^20 个 0（约一百万个），两个 x 合并成 x+1。最终最大数是多少？cnt 数组和扫描上界至少开多大？</p>
+<p class="q"><b>题5.</b> 【计数进位·量级】有 2<sup>20</sup> 个 0（约一百万个），两个 x 合并成 x+1。最终最大数是多少？cnt 数组和扫描上界至少开多大？</p>
 <details><summary>提示</summary><p>量级题先想减半链：每升一级个数减半，\(2^{20}\) 个 0 要升多少级才剩一个；cnt 数组扫描上界要留到最高级之上，每格计数上限决定用不用 long long。</p></details>
 <details><summary>关键步骤</summary><p>减半链数级数定最大数 → cnt 上界留到最高级之上 → 每格量级定 int/long long → 大数组放 static/全局 → 多组仍 memset。</p></details>
-<details><summary>完整解答（先做后看）</summary><p>思路：每进一层个数减半，2^20 个 0 → 2^19 个 1 → …… → 1 个 20，最大数 20。扫描上界至少到 20 以上，实际开 MAXV=原最大值+30 或直接开 200005+30 量级留足余量；cnt 每格最大存约 2^20，int 够，但 n 更大时先估量级，拿不准用 long long。
+<details><summary>完整解答（先做后看）</summary><p>思路：每进一层个数减半，2<sup>20</sup> 个 0 → 2<sup>19</sup> 个 1 → …… → 1 个 20，最大数 20。扫描上界至少到 20 以上，实际开 MAXV=原最大值+30 或直接开 200005+30 量级留足余量；cnt 每格最大存约 2<sup>20</sup>，int 够，但 n 更大时先估量级，拿不准用 long long。
 关键代码：
     static long long cnt[MAXV + 5];   /* static 自动清零且不爆栈 */
     for (int i = 0; i &lt; MAXV; i++) {
@@ -3626,7 +3628,7 @@ D. int 用 %lld</p>
 
 <section class="block" id="cheat">
 <div class="block-head"><span class="block-no">6</span><h2>考场速查</h2><span class="block-desc">公式速记 + 易错点，可打印</span></div>
-<div class="panel" style="margin:0"><div class="cheat-grid"><div class="cheat-sub"><h3>数学分析</h3><p><b>导数、微分与泰勒展开</b>：\(e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+o(x^3)\)；\(\sin x=x-\frac{x^3}{6}+o(x^3)\)；\(\cos x=1-\frac{x^2}{2}+o(x^2)\)；\(\ln(1+x)=x-\frac{x^2}{2}+o(x^2)\)；\(\frac1{1-x}=1+x+x^2+o(x^2)\)</p><p class="dim">易错：展开阶数不够：分母是几阶，分子至少展开到几阶；o(x^n) 不是一个数，是比 x^n 更高阶的小量，不能约掉乱算</p><p><b>不定积分与定积分计算（强制框架）</b>：\(\int_a^b f=F(b)-F(a)\)；换元必换限；分部积分 \(\int u\,dv=uv-\int v\,du\)</p><p class="dim">易错：换元不换限、或换限后又代回原变量重复算；∫ln x dx 的原函数是 x ln x − x，不是 (ln x)/2</p><p><b>旋转体体积：垫圈法（真题4/4）</b>：绕x轴：\(V=\pi\int_a^b f(x)^2dx\)；垫圈：\(V=\pi\int_a^b(R^2-r^2)dx\)；面积 \(A=\int_a^b|f-g|dx\)（别和体积混）</p><p class="dim">易错：半径要平方，漏平方是最常见错；上下曲线谁是 R 谁是 r：离轴远的是 R；积分限是区域的 x 范围，先求交点</p><p><b>旋转体体积：壳层法（绕 y 轴优先）</b>：壳层：\(V=2\pi\int_a^b x\,f(x)dx\)（绕y轴）；口诀：绕谁轴、切片垂直于谁用垫圈，平行于谁用壳层</p><p class="dim">易错：壳层法 x 是到旋转轴的距离，绕 x=1 转时距离是 |x−1|；高是竖条长度，上下两曲线时高=上−下</p><p><b>极值、拐点、渐近线（真题3/4）</b>：极值：f′变号；拐点：f″变号；水平渐近线 \(\lim_{x\to\infty}f(x)=c\)</p><p class="dim">易错：f′=0 的点不一定是极值，要看变号；拐点要写坐标 (x0,f(x0))，不只写 x0</p><p><b>变上限积分求导 + 反常积分判别</b>：\(\frac{d}{dx}\int_a^{\varphi(x)}f(t)dt=f(\varphi(x))\varphi'(x)\)；p判别：无穷远 p&gt;1 收敛，瑕点 p&lt;1 收敛</p><p class="dim">易错：变上限求导漏链式因子 φ′(x)；p判别两个方向记反</p><p><b>公式默写：积分与微分方程</b>：可分离：\(\int\frac{dy}{h(y)}=\int g(x)dx\)；一阶线性通解公式见讲解</p><p class="dim">易错：分离变量时漏掉 h(y)=0 的常数解；通解漏 +C</p><p><b>数分模拟（一）：填空限时</b>：填空先想套路再动笔：等价无穷小、泰勒、p判别、变上限</p><p class="dim">易错：填空算对过程写错答案：最后检查符号和系数</p><p><b>数分模拟（二）：解答大题</b>：大题先写公式框架再计算，算错不全丢</p><p class="dim">易错：跳步导致一步错全题错；关键步分行写</p><p><b>晚：数分错题本1节，早睡</b>：垫圈/壳层/p判别/变上限求导 四件套</p><p class="dim">易错：今晚不做新难题</p></div><div class="cheat-sub"><h3>线性代数</h3><p><b>向量组与线性方程组</b>：通解 = 特解 + \(k_1\xi_1+\cdots+k_{n-r}\xi_{n-r}\)；有解 ⟺ \(r(A)=r(A|b)\)；唯一解 ⟺ \(r(A)=n\)</p><p class="dim">易错：通解漏写特解，或把特解也乘系数 k；自由变量选完要逐个令一个为1、其余为0求基础解系</p><p><b>特征值与特征向量（整链第一环）</b>：\(|A-\lambda E|=0\) 求 λ；\((A-\lambda E)x=0\) 求方向；实对称矩阵特征值全实数、不同 λ 的特征向量正交</p><p class="dim">易错：特征向量不能是零向量，写通解时系数 k≠0；重特征值要看 (A−λE)x=0 的基础解系个数够不够</p><p><b>特征值整链：正交对角化</b>：\(P^{-1}AP=\mathrm{diag}(\lambda_1,\dots,\lambda_n)\)；P 列顺序 ↔ 对角元顺序；正交矩阵 \(P^{-1}=P^T\)</p><p class="dim">易错：单位化漏除模长；P 的列和对角元顺序对不上；重特征值时同 λ 向量要正交化，不能直接拼</p><p><b>二次型化标准形</b>：交叉项系数/2 放 A 的非对角；标准形系数=特征值；正定 ⟺ λ 全&gt;0</p><p class="dim">易错：交叉项忘劈一半，A 写成 [[2,2],[2,2]] 就全错；标准形写成 λ 的平方</p><p><b>概念题自测：行列式与逆矩阵</b>：2阶逆：\(\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}^{-1}=\frac1{ad-bc}\begin{pmatrix}d&amp;-b\\-c&amp;a\end{pmatrix}\)</p><p class="dim">易错：行列式某行乘 k 只乘一次，矩阵乘 k 是每行都乘；伴随矩阵要转置</p><p><b>线代限时小模拟：方程组结构（25分钟）</b>：有解 ⟺ r(A)=r(A|b)；通解结构默写</p><p class="dim">易错：含参数题漏讨论临界值；基础解系个数写错</p><p><b>晚：线代公式+错题1节</b>：整链四步+通解结构</p><p class="dim">易错：单位化漏除模长</p><p><b>线代往年题错题重做（一）</b>：整链限时，步骤分行</p><p class="dim">易错：P列顺序与对角元对应</p><p><b>线代往年题错题重做（二）</b>：r(A) vs r(A|b) 判有解</p><p class="dim">易错：参数临界值漏讨论</p></div><div class="cheat-sub"><h3>机试</h3><p><b>机考错题重做：栈消去 + 计数进位</b>：栈：与栈顶配对则 pop，否则 push；进位：\(cnt[x+1] \mathrel{+}= cnt[x]/2\)，扫描上界要留到 200099（n、ai≤200000 还会继续进位）</p><p class="dim">易错：计数进位输出的是最大盒子编号 anx，不是 cnt[anx]（你上次错在这里）；扫描上界 200003 不够，进位能一路涨上去；栈题别用反复标记删除，会超时</p><p><b>栈限时2题（保底模板）</b>：配对类问题统一套路：栈顶配对则弹，否则入栈/判错</p><p class="dim">易错：空栈时来右括号要先判空再取栈顶，防越界；最后忘了检查栈是否为空</p><p><b>机试模拟：字符串去重 + 矩阵遍历</b>：去重：visited 标记+首次输出；矩阵：rows/cols 分开，非方阵自测</p><p class="dim">易错：visited 数组没清零（多组数据时）；池化窗口边界写成 i&lt;rows 越界</p><p><b>机考易错点清单过一遍</b>：提交前30秒扫：格式符/函数名/循环等号/行列上界/溢出/清零</p><p class="dim">易错：long long 用 %d 输出（账本错过）；strcmp 比较字符串用 == 代替</p><p><b>二分答案+模拟：游戏通关重做</b>：check 模拟：补给 min(U,h+a)；伤害 h&lt;U/2 时扣 2|a| 否则扣 |a|；h&lt;0 失败</p><p class="dim">易错：半血条件是严格低于 U/2，等于不翻倍；补给封顶 U 别漏；2*a[i] 乘号别漏（上次的错）</p><p><b>机试整套限时模拟（提前到今天）</b>：识别信号三条默念</p><p class="dim">易错：二分配套不混</p><p><b>下午：只过模板与易错点清单</b>：自测：样例+边界+非方阵</p><p class="dim">易错：多组数据清零；long long %lld</p><p><b>晚：只看易错点清单</b>：格式符/函数名/循环等号/行列上界/溢出/清零</p><p class="dim">易错：今晚不写新题</p><p><b>考前：模板与扫描清单</b>：先看范围，再定套路，最后写代码</p><p class="dim">易错：没看数据范围就开 int 溢出</p></div><div class="cheat-sub"><h3>混合小测</h3><p><b>30分钟混合小测（数分+线代）</b>：定积分先写 \(F(b)-F(a)\) 框架；特征值先解 \(|A-\lambda E|=0\)</p><p class="dim">易错：漏减下限（账本里错过两次）；凑微分漏链式因子</p></div><div class="cheat-sub"><h3>错题回顾</h3><p><b>错题账本到期项过一遍</b>：识别信号：相邻消去→栈；相同合并→计数进位；求最小值且越大越容易→二分答案+模拟</p><p class="dim">易错：只看不说不算复习，要能自己讲出来；粗心错不是不会，是提交前没扫</p></div><div class="cheat-sub"><h3>英语</h3><p><b>阅读精读限时 + 词汇</b>：阅读35分钟：Matching约12分钟+Close Reading每篇约11分钟；定位词→原文句→同义改写</p><p class="dim">易错：凭印象选，不回原文定位；在一道题上耗超过3分钟，先跳过</p><p><b>听力三部分 + 选词/词汇限时</b>：听力20分钟不回头；选词先标词性；词汇30秒一题不会就猜</p><p class="dim">易错：听力边听边纠结上一题；阅读选项原词陷阱</p><p><b>英语模拟：按120分钟结构限时</b>：笔试100分钟：词汇10+阅读35+选词10+翻译20+写作25，到点就走</p><p class="dim">易错：写作超时挤占阅读时间；模板句和内容脱节、语法错误连篇；翻译逐字硬译丢主干</p><p><b>作文模板默写 + 听力热身</b>：模板：背景—观点—理由×2—结论；现象类：描述—原因—建议</p><p class="dim">易错：今晚别刷新题，保状态</p></div><div class="cheat-sub"><h3>周测</h3><p><b>周测（一）：数分+线代混合，限时50分钟</b>：先易后难，卡住超过8分钟先跳</p><p class="dim">易错：周测错题不归类等于白测</p><p><b>周测（二）：机试模板默写，限时50分钟</b>：二分答案模板：lo 不可行、hi 可行，mid=(lo+hi)/2，可行则 hi=mid 否则 lo=mid+1（按题意调整）</p><p class="dim">易错：二分两套配套不能混：区间写法和更新规则要配套；模拟函数里血量封顶 U、半血伤害翻倍别漏</p></div><div class="cheat-sub"><h3>错题归类</h3><p><b>周测错题归类，排第二周重点</b>：错因四类：概念/计算/审题/方法；先补方法不会，再治计算失误</p><p class="dim">易错：把方法不会误记成粗心，下周还会错</p></div><div class="cheat-sub"><h3>思政</h3><p><b>思政开卷：给课本做定位索引</b>：开卷三件套：章节索引标签 + 核心论断眼熟 + 答题框架（论断→展开→联系实际）</p><p class="dim">易错：开卷≠不用复习：客观题逐题翻书必超时；只带书不做索引，考场翻不到等于没带</p><p><b>思政开卷速查：索引+答题框架演练</b>：简答：论断+分点；论述：论断+展开+自身实际；材料：材料关键词→章节论断→怎么做</p><p class="dim">易错：熬夜挤占睡眠，明天两科；速查页只写索引和框架，不抄整段课文</p></div></div></div></section>
+<div class="panel" style="margin:0"><div class="cheat-grid"><div class="cheat-sub"><h3>数学分析</h3><p><b>导数、微分与泰勒展开</b>：\(e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+o(x^3)\)；\(\sin x=x-\frac{x^3}{6}+o(x^3)\)；\(\cos x=1-\frac{x^2}{2}+o(x^2)\)；\(\ln(1+x)=x-\frac{x^2}{2}+o(x^2)\)；\(\frac1{1-x}=1+x+x^2+o(x^2)\)</p><p class="dim">易错：展开阶数不够：分母是几阶，分子至少展开到几阶；o(x<sup>n</sup>) 不是一个数，是比 x<sup>n</sup> 更高阶的小量，不能约掉乱算</p><p><b>不定积分与定积分计算（强制框架）</b>：\(\int_a^b f=F(b)-F(a)\)；换元必换限；分部积分 \(\int u\,dv=uv-\int v\,du\)</p><p class="dim">易错：换元不换限、或换限后又代回原变量重复算；∫ln x dx 的原函数是 x ln x − x，不是 (ln x)/2</p><p><b>旋转体体积：垫圈法（真题4/4）</b>：绕x轴：\(V=\pi\int_a^b f(x)^2dx\)；垫圈：\(V=\pi\int_a^b(R^2-r^2)dx\)；面积 \(A=\int_a^b|f-g|dx\)（别和体积混）</p><p class="dim">易错：半径要平方，漏平方是最常见错；上下曲线谁是 R 谁是 r：离轴远的是 R；积分限是区域的 x 范围，先求交点</p><p><b>旋转体体积：壳层法（绕 y 轴优先）</b>：壳层：\(V=2\pi\int_a^b x\,f(x)dx\)（绕y轴）；口诀：绕谁轴、切片垂直于谁用垫圈，平行于谁用壳层</p><p class="dim">易错：壳层法 x 是到旋转轴的距离，绕 x=1 转时距离是 |x−1|；高是竖条长度，上下两曲线时高=上−下</p><p><b>极值、拐点、渐近线（真题3/4）</b>：极值：f′变号；拐点：f″变号；水平渐近线 \(\lim_{x\to\infty}f(x)=c\)</p><p class="dim">易错：f′=0 的点不一定是极值，要看变号；拐点要写坐标 (x<sub>0</sub>,f(x<sub>0</sub>))，不只写 x<sub>0</sub></p><p><b>变上限积分求导 + 反常积分判别</b>：\(\frac{d}{dx}\int_a^{\varphi(x)}f(t)dt=f(\varphi(x))\varphi'(x)\)；p判别：无穷远 p&gt;1 收敛，瑕点 p&lt;1 收敛</p><p class="dim">易错：变上限求导漏链式因子 φ′(x)；p判别两个方向记反</p><p><b>公式默写：积分与微分方程</b>：可分离：\(\int\frac{dy}{h(y)}=\int g(x)dx\)；一阶线性通解公式见讲解</p><p class="dim">易错：分离变量时漏掉 h(y)=0 的常数解；通解漏 +C</p><p><b>数分模拟（一）：填空限时</b>：填空先想套路再动笔：等价无穷小、泰勒、p判别、变上限</p><p class="dim">易错：填空算对过程写错答案：最后检查符号和系数</p><p><b>数分模拟（二）：解答大题</b>：大题先写公式框架再计算，算错不全丢</p><p class="dim">易错：跳步导致一步错全题错；关键步分行写</p><p><b>晚：数分错题本1节，早睡</b>：垫圈/壳层/p判别/变上限求导 四件套</p><p class="dim">易错：今晚不做新难题</p></div><div class="cheat-sub"><h3>线性代数</h3><p><b>向量组与线性方程组</b>：通解 = 特解 + \(k_1\xi_1+\cdots+k_{n-r}\xi_{n-r}\)；有解 ⟺ \(r(A)=r(A|b)\)；唯一解 ⟺ \(r(A)=n\)</p><p class="dim">易错：通解漏写特解，或把特解也乘系数 k；自由变量选完要逐个令一个为1、其余为0求基础解系</p><p><b>特征值与特征向量（整链第一环）</b>：\(|A-\lambda E|=0\) 求 λ；\((A-\lambda E)x=0\) 求方向；实对称矩阵特征值全实数、不同 λ 的特征向量正交</p><p class="dim">易错：特征向量不能是零向量，写通解时系数 k≠0；重特征值要看 (A−λE)x=0 的基础解系个数够不够</p><p><b>特征值整链：正交对角化</b>：\(P^{-1}AP=\mathrm{diag}(\lambda_1,\dots,\lambda_n)\)；P 列顺序 ↔ 对角元顺序；正交矩阵 \(P^{-1}=P^T\)</p><p class="dim">易错：单位化漏除模长；P 的列和对角元顺序对不上；重特征值时同 λ 向量要正交化，不能直接拼</p><p><b>二次型化标准形</b>：交叉项系数/2 放 A 的非对角；标准形系数=特征值；正定 ⟺ λ 全&gt;0</p><p class="dim">易错：交叉项忘劈一半，A 写成 \(\begin{pmatrix}2 & 2\\2 & 2\end{pmatrix}\) 就全错；标准形写成 λ 的平方</p><p><b>概念题自测：行列式与逆矩阵</b>：2阶逆：\(\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}^{-1}=\frac1{ad-bc}\begin{pmatrix}d&amp;-b\\-c&amp;a\end{pmatrix}\)</p><p class="dim">易错：行列式某行乘 k 只乘一次，矩阵乘 k 是每行都乘；伴随矩阵要转置</p><p><b>线代限时小模拟：方程组结构（25分钟）</b>：有解 ⟺ r(A)=r(A|b)；通解结构默写</p><p class="dim">易错：含参数题漏讨论临界值；基础解系个数写错</p><p><b>晚：线代公式+错题1节</b>：整链四步+通解结构</p><p class="dim">易错：单位化漏除模长</p><p><b>线代往年题错题重做（一）</b>：整链限时，步骤分行</p><p class="dim">易错：P列顺序与对角元对应</p><p><b>线代往年题错题重做（二）</b>：r(A) vs r(A|b) 判有解</p><p class="dim">易错：参数临界值漏讨论</p></div><div class="cheat-sub"><h3>机试</h3><p><b>机考错题重做：栈消去 + 计数进位</b>：栈：与栈顶配对则 pop，否则 push；进位：\(cnt[x+1] \mathrel{+}= cnt[x]/2\)，扫描上界要留到 200099（n、ai≤200000 还会继续进位）</p><p class="dim">易错：计数进位输出的是最大盒子编号 anx，不是 cnt[anx]（你上次错在这里）；扫描上界 200003 不够，进位能一路涨上去；栈题别用反复标记删除，会超时</p><p><b>栈限时2题（保底模板）</b>：配对类问题统一套路：栈顶配对则弹，否则入栈/判错</p><p class="dim">易错：空栈时来右括号要先判空再取栈顶，防越界；最后忘了检查栈是否为空</p><p><b>机试模拟：字符串去重 + 矩阵遍历</b>：去重：visited 标记+首次输出；矩阵：rows/cols 分开，非方阵自测</p><p class="dim">易错：visited 数组没清零（多组数据时）；池化窗口边界写成 i&lt;rows 越界</p><p><b>机考易错点清单过一遍</b>：提交前30秒扫：格式符/函数名/循环等号/行列上界/溢出/清零</p><p class="dim">易错：long long 用 %d 输出（账本错过）；strcmp 比较字符串用 == 代替</p><p><b>二分答案+模拟：游戏通关重做</b>：check 模拟：补给 min(U,h+a)；伤害 h&lt;U/2 时扣 2|a| 否则扣 |a|；h&lt;0 失败</p><p class="dim">易错：半血条件是严格低于 U/2，等于不翻倍；补给封顶 U 别漏；2*a[i] 乘号别漏（上次的错）</p><p><b>机试整套限时模拟（提前到今天）</b>：识别信号三条默念</p><p class="dim">易错：二分配套不混</p><p><b>下午：只过模板与易错点清单</b>：自测：样例+边界+非方阵</p><p class="dim">易错：多组数据清零；long long %lld</p><p><b>晚：只看易错点清单</b>：格式符/函数名/循环等号/行列上界/溢出/清零</p><p class="dim">易错：今晚不写新题</p><p><b>考前：模板与扫描清单</b>：先看范围，再定套路，最后写代码</p><p class="dim">易错：没看数据范围就开 int 溢出</p></div><div class="cheat-sub"><h3>混合小测</h3><p><b>30分钟混合小测（数分+线代）</b>：定积分先写 \(F(b)-F(a)\) 框架；特征值先解 \(|A-\lambda E|=0\)</p><p class="dim">易错：漏减下限（账本里错过两次）；凑微分漏链式因子</p></div><div class="cheat-sub"><h3>错题回顾</h3><p><b>错题账本到期项过一遍</b>：识别信号：相邻消去→栈；相同合并→计数进位；求最小值且越大越容易→二分答案+模拟</p><p class="dim">易错：只看不说不算复习，要能自己讲出来；粗心错不是不会，是提交前没扫</p></div><div class="cheat-sub"><h3>英语</h3><p><b>阅读精读限时 + 词汇</b>：阅读35分钟：Matching约12分钟+Close Reading每篇约11分钟；定位词→原文句→同义改写</p><p class="dim">易错：凭印象选，不回原文定位；在一道题上耗超过3分钟，先跳过</p><p><b>听力三部分 + 选词/词汇限时</b>：听力20分钟不回头；选词先标词性；词汇30秒一题不会就猜</p><p class="dim">易错：听力边听边纠结上一题；阅读选项原词陷阱</p><p><b>英语模拟：按120分钟结构限时</b>：笔试100分钟：词汇10+阅读35+选词10+翻译20+写作25，到点就走</p><p class="dim">易错：写作超时挤占阅读时间；模板句和内容脱节、语法错误连篇；翻译逐字硬译丢主干</p><p><b>作文模板默写 + 听力热身</b>：模板：背景—观点—理由×2—结论；现象类：描述—原因—建议</p><p class="dim">易错：今晚别刷新题，保状态</p></div><div class="cheat-sub"><h3>周测</h3><p><b>周测（一）：数分+线代混合，限时50分钟</b>：先易后难，卡住超过8分钟先跳</p><p class="dim">易错：周测错题不归类等于白测</p><p><b>周测（二）：机试模板默写，限时50分钟</b>：二分答案模板：lo 不可行、hi 可行，mid=(lo+hi)/2，可行则 hi=mid 否则 lo=mid+1（按题意调整）</p><p class="dim">易错：二分两套配套不能混：区间写法和更新规则要配套；模拟函数里血量封顶 U、半血伤害翻倍别漏</p></div><div class="cheat-sub"><h3>错题归类</h3><p><b>周测错题归类，排第二周重点</b>：错因四类：概念/计算/审题/方法；先补方法不会，再治计算失误</p><p class="dim">易错：把方法不会误记成粗心，下周还会错</p></div><div class="cheat-sub"><h3>思政</h3><p><b>思政开卷：给课本做定位索引</b>：开卷三件套：章节索引标签 + 核心论断眼熟 + 答题框架（论断→展开→联系实际）</p><p class="dim">易错：开卷≠不用复习：客观题逐题翻书必超时；只带书不做索引，考场翻不到等于没带</p><p><b>思政开卷速查：索引+答题框架演练</b>：简答：论断+分点；论述：论断+展开+自身实际；材料：材料关键词→章节论断→怎么做</p><p class="dim">易错：熬夜挤占睡眠，明天两科；速查页只写索引和框架，不抄整段课文</p></div></div></div></section>
 
 <p class="dim" style="margin-top:22px">排期留缓冲：1月1日、1月10日轻量；考前48小时不塞新章节，只回炉错题与速记。最后一晚只看清单。后续增量：改 content.py / extra_*.py 跑 build.py 重新生成，只替换 review/index.html 与 review/materials.html，不动 lanqiao/ptroj。</p>
 </div>
@@ -3703,6 +3705,42 @@ file.text().then(t=>{state=JSON.parse(t);save();location.reload()})};
 showDay(false);
 if(location.hash.startsWith('#day-')){const d=document.querySelector(location.hash);
 if(d){cur=d.dataset.date;showDay(false);d.scrollIntoView()}}
-window.addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,
-{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'$$',right:'$$',display:true}],throwOnError:false})});
+window.addEventListener('load',()=>{
+const render=()=>{if(window.renderMathInElement){renderMathInElement(document.body,
+{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'$$',right:'$$',display:true}],throwOnError:false});return true}return false};
+if(render())return;
+// KaTeX CDN 不可达时：先试 unpkg 备线，再不行用本地文本回退，公式不空白
+const load=(src)=>new Promise(r=>{const t=document.createElement('script');t.src=src;t.onload=()=>r(1);t.onerror=()=>r(0);document.head.appendChild(t)});
+(async()=>{
+const css=document.createElement('link');css.rel='stylesheet';
+css.href='https://unpkg.com/katex@0.16.11/dist/katex.min.css';document.head.appendChild(css);
+if(await load('https://unpkg.com/katex@0.16.11/dist/katex.min.js')&&
+   await load('https://unpkg.com/katex@0.16.11/dist/contrib/auto-render.min.js')&&render())return;
+const escT=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const plain=tex=>{
+let t=tex;
+t=t.replace(/\begin\{[a-z]*matrix\}([\s\S]*?)\end\{[a-z]*matrix\}/g,(m,b)=>'['+b.split('\\\\').map(r=>r.split('&').join(' ')).join('; ')+']');
+t=t.replace(/\begin\{cases\}([\s\S]*?)\end\{cases\}/g,(m,b)=>b.split('\\\\').join('；'));
+for(let i=0;i<4;i++)t=t.replace(/\d?frac\{([^{}]*)\}\{([^{}]*)\}/g,'($1)/($2)');
+t=t.replace(/\sqrt\{([^{}]*)\}/g,'√($1)');
+t=t.replace(/\lim_\{([^{}]*)\}/g,'lim<sub>$1</sub>');
+t=t.replace(/\int_\{([^{}]*)\}\^\{([^{}]*)\}/g,'∫<sub>$1</sub><sup>$2</sup>');
+t=t.replace(/\sum_\{([^{}]*)\}\^\{([^{}]*)\}/g,'Σ<sub>$1</sub><sup>$2</sup>');
+const sym={pi:'π',infty:'∞',to:'→',le:'≤',ge:'≥',ne:'≠',cdot:'·',times:'×',alpha:'α',beta:'β',lambda:'λ',theta:'θ',Delta:'Δ',eta:'η',xi:'ξ',mu:'μ',Phi:'Φ',pm:'±',approx:'≈',in:'∈',notin:'∉',subset:'⊂',cup:'∪',cap:'∩',emptyset:'∅',forall:'∀',exists:'∃',partial:'∂',nabla:'∇',perp:'⊥',parallel:'∥',angle:'∠',degree:'°',ldots:'…',cdots:'⋯',quad:' ',qquad:'  ',left:'',right:'',displaystyle:'',limits:'',operatorname:'',mathrm:'',text:'',mathbf:'',mathbb:'',mathcal:'',hat:'',bar:'',vec:'',tilde:''};
+t=t.replace(/\\([a-zA-Z]+)/g,(m,c)=>sym[c]!==undefined?sym[c]:c);
+t=t.replace(/\^\{([^{}]*)\}/g,'<sup>$1</sup>').replace(/_\{([^{}]*)\}/g,'<sub>$1</sub>');
+t=t.replace(/\^(-?\d+|[a-zA-Z∞])/g,'<sup>$1</sup>').replace(/_(-?\d+|[a-zA-Z])/g,'<sub>$1</sub>');
+t=t.replace(/[{}]/g,'').replace(/\\/g,'');
+return t};
+const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+const p=n.parentElement;if(!p||['SCRIPT','STYLE','PRE','CODE','TEXTAREA'].includes(p.tagName))return NodeFilter.FILTER_REJECT;
+return (n.nodeValue.includes('\\(')||n.nodeValue.includes('$$'))?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+nodes.forEach(n=>{const span=document.createElement('span');
+span.innerHTML=escT(n.nodeValue)
+ .replace(/\\\(([\s\S]*?)\\\)/g,(m,t)=>plain(t))
+ .replace(/\$\$([\s\S]*?)\$\$/g,(m,t)=>plain(t));
+n.replaceWith(span)});
+})();
+});
 </script></body></html>
